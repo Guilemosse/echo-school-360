@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { gestorMenu } from "@/lib/navigation/gestor";
@@ -13,6 +15,24 @@ export default function Page() {
     >
       <div
         style={{
+          marginBottom: 18,
+          display: "flex",
+          justifyContent: "flex-end",
+        }}
+      >
+        <Link
+          href="/gestor/academico/turmas"
+          className="turmas-button primary"
+          style={{
+            textDecoration: "none",
+          }}
+        >
+          Gerenciar turmas
+        </Link>
+      </div>
+
+      <div
+        style={{
           display: "grid",
           gridTemplateColumns:
             "repeat(2,minmax(0,1fr))",
@@ -21,27 +41,31 @@ export default function Page() {
       >
         <ContentCard
           title="Cursos"
-          description="Cadastro e manutenção de cursos e modalidades"
+          description="Cadastro e manutenção de cursos e modalidades."
           status="ATIVO"
         />
-<ContentCard
+
+        <ContentCard
           title="Matrizes Curriculares"
-          description="Organização das disciplinas por períodos"
+          description="Organização das disciplinas por períodos."
           status="ATIVO"
         />
-<ContentCard
+
+        <ContentCard
           title="Disciplinas"
-          description="Ementas, cargas horárias e pré-requisitos"
+          description="Ementas, cargas horárias e pré-requisitos."
           status="ATIVO"
         />
-<ContentCard
+
+        <ContentCard
           title="Turmas"
-          description="Vagas, professores, horários e salas"
+          description="Cadastro, edição e organização das turmas."
           status="ATIVO"
         />
-<ContentCard
+
+        <ContentCard
           title="Aulas Excepcionais"
-          description="Análise e decisão das solicitações docentes"
+          description="Análise das solicitações docentes."
           status="8 PENDENTES"
         />
       </div>
