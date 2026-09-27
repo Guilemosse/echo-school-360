@@ -1025,3 +1025,31 @@ button {
     justify-content: flex-end;
   }
 }
+
+/* ==========================================================
+   TASK #156 - CONFLITOS DE HORÁRIO
+========================================================== */
+
+.horarios-info.conflict-ready {
+  border: 1px solid #dce6f2;
+  background: #f5f8fc;
+  color: #526780;
+}
+
+.horarios-panel
+.turmas-message.error {
+  margin-top: 16px;
+  margin-right: 0;
+  border: 1px solid #f2cccc;
+  background: #fff4f4;
+  color: #a43939;
+}
+
+.horarios-panel
+.turmas-message.success {
+  margin-top: 16px;
+  margin-right: 0;
+  border: 1px solid #cde9db;
+  background: #f1faf6;
+  color: #287258;
+}

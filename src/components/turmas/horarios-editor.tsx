@@ -12,8 +12,13 @@ import type {
   Turma,
 } from "@/lib/turmas/types";
 
+import {
+  findHorarioConflict,
+} from "@/lib/turmas/conflicts";
+
 type Props = {
   turma: Turma;
+  turmas: Turma[];
   onChange: (
     horarios: HorarioTurma[]
   ) => void;
@@ -53,6 +58,7 @@ const emptyForm: HorarioForm = {
 
 export function HorariosEditor({
   turma,
+  turmas,
   onChange,
   onClose,
 }: Props) {
@@ -121,6 +127,29 @@ export function HorariosEditor({
 
     if (validationError) {
       setError(validationError);
+      return;
+    }
+
+    const conflict =
+      findHorarioConflict({
+        turma,
+        turmas,
+        candidate: {
+          diaSemana:
+            form.diaSemana,
+          inicio:
+            form.inicio,
+          fim:
+            form.fim,
+        },
+        ignoreHorarioId:
+          editingId,
+      });
+
+    if (conflict) {
+      setError(
+        conflict.message
+      );
       return;
     }
 
@@ -432,10 +461,11 @@ export function HorariosEditor({
         )}
       </div>
 
-      <div className="horarios-info">
-        A validação de conflitos entre
-        horários será tratada na próxima
-        etapa da sprint.
+      <div className="horarios-info conflict-ready">
+        O sistema bloqueia sobreposição
+        dentro da própria turma e uso
+        simultâneo da mesma sala por
+        turmas diferentes.
       </div>
     </section>
   );

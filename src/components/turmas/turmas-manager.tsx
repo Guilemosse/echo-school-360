@@ -1106,6 +1106,7 @@ export function TurmasManager() {
       {horarioTurma && (
         <HorariosEditor
           turma={horarioTurma}
+          turmas={turmas}
           onChange={(horarios) =>
             updateHorarios(
               horarioTurma.id,
