@@ -816,3 +816,212 @@ button {
   }
 }
 
+
+/* ==========================================================
+   TASK #153 - DEFINIÇÃO DE HORÁRIOS
+========================================================== */
+
+.horarios-panel {
+  padding: 24px;
+  border: 1px solid #dfe6ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 5px 18px rgba(15,32,65,.04);
+}
+
+.horarios-header {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.horarios-header h2 {
+  margin: 6px 0;
+  color: #10254a;
+  font-size: 22px;
+}
+
+.horarios-header p {
+  margin: 0;
+  color: #8793a5;
+  font-size: 11px;
+}
+
+.horarios-form {
+  display: grid;
+  grid-template-columns:
+    1.5fr 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.horarios-form label {
+  display: grid;
+  gap: 7px;
+  color: #42526a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.horarios-form input,
+.horarios-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #d9e1eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #20334f;
+  font-size: 12px;
+  outline: none;
+}
+
+.horarios-form input:focus,
+.horarios-form select:focus {
+  border-color: #5374a7;
+  box-shadow:
+    0 0 0 3px rgba(83,116,167,.1);
+}
+
+.horarios-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.horarios-list {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #edf0f4;
+}
+
+.horarios-list-title {
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.horarios-list-title strong {
+  color: #1e3556;
+  font-size: 13px;
+}
+
+.horarios-list-title span {
+  color: #8b97a8;
+  font-size: 10px;
+}
+
+.horarios-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0,1fr));
+  gap: 10px;
+}
+
+.horario-card {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #e4e9f0;
+  border-radius: 11px;
+  background: #f9fbfd;
+}
+
+.horario-dia {
+  margin-bottom: 5px;
+  display: block;
+  color: #6a7b94;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.horario-card strong {
+  color: #152d51;
+  font-size: 13px;
+}
+
+.horario-card-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.horario-card-actions button {
+  border: 0;
+  background: transparent;
+  color: #35629b;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.horario-card-actions button:last-child {
+  color: #b95454;
+}
+
+.horarios-empty {
+  padding: 26px;
+  border: 1px dashed #d7dfe9;
+  border-radius: 11px;
+  color: #8c98a9;
+  text-align: center;
+  font-size: 11px;
+}
+
+.horarios-info {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f3f6fa;
+  color: #718096;
+  font-size: 10px;
+}
+
+.turmas-row-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.horarios-count {
+  width: 30px;
+  height: 26px;
+  display: grid !important;
+  place-items: center;
+  border-radius: 999px;
+  background: #edf3fa;
+  color: #315d93 !important;
+  font-size: 9px !important;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .horarios-form {
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+
+  .horarios-grid {
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .horarios-header {
+    flex-direction: column;
+  }
+
+  .horarios-form,
+  .horarios-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .horarios-actions {
+    justify-content: flex-end;
+  }
+}

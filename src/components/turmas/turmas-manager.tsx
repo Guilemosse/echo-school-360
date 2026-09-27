@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+import { HorariosEditor } from "@/components/turmas/horarios-editor";
 
 import {
   getOcupacaoPercentual,
@@ -55,7 +56,19 @@ function loadTurmas(): Turma[] {
     const parsed = JSON.parse(stored);
 
     return Array.isArray(parsed)
-      ? parsed
+      ? parsed.map((turma) => ({
+          ...turma,
+          horarios: Array.isArray(
+            turma.horarios
+          )
+            ? turma.horarios.filter(
+                (horario: unknown) =>
+                  typeof horario ===
+                    "object" &&
+                  horario !== null
+              )
+            : [],
+        }))
       : turmasMock;
   } catch {
     return turmasMock;
@@ -82,6 +95,11 @@ export function TurmasManager() {
 
   const [search, setSearch] =
     useState("");
+
+  const [
+    horarioTurmaId,
+    setHorarioTurmaId,
+  ] = useState<string | null>(null);
 
   useEffect(() => {
     const timer =
@@ -330,6 +348,32 @@ export function TurmasManager() {
     setEditingId(null);
     setForm(emptyForm);
   }
+
+  function updateHorarios(
+    turmaId: string,
+    horarios: Turma["horarios"]
+  ) {
+    const next = turmas.map(
+      (turma) =>
+        turma.id === turmaId
+          ? {
+              ...turma,
+              horarios,
+            }
+          : turma
+    );
+
+    persist(next);
+  }
+
+  const horarioTurma =
+    horarioTurmaId
+      ? turmas.find(
+          (turma) =>
+            turma.id ===
+            horarioTurmaId
+        ) ?? null
+      : null;
 
   const filteredTurmas =
     useMemo(() => {
@@ -860,7 +904,10 @@ export function TurmasManager() {
                   Situação
                 </th>
                 <th>
-                  Ação
+                  Horários
+                </th>
+                <th>
+                  Ações
                 </th>
               </tr>
             </thead>
@@ -991,17 +1038,48 @@ export function TurmasManager() {
                       </td>
 
                       <td>
-                        <button
-                          type="button"
-                          className="turmas-edit"
-                          onClick={() =>
-                            editTurma(
-                              turma
-                            )
+                        <span className="horarios-count">
+                          {
+                            turma.horarios
+                              .length
                           }
-                        >
-                          Editar
-                        </button>
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="turmas-row-actions">
+                          <button
+                            type="button"
+                            className="turmas-edit"
+                            onClick={() =>
+                              editTurma(
+                                turma
+                              )
+                            }
+                          >
+                            Editar
+                          </button>
+
+                          <button
+                            type="button"
+                            className="turmas-edit"
+                            onClick={() => {
+                              setHorarioTurmaId(
+                                turma.id
+                              );
+
+                              window.scrollTo({
+                                top:
+                                  document.body
+                                    .scrollHeight,
+                                behavior:
+                                  "smooth",
+                              });
+                            }}
+                          >
+                            Horários
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1013,7 +1091,7 @@ export function TurmasManager() {
                 0 && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="turmas-empty"
                   >
                     Nenhuma turma encontrada.
@@ -1024,6 +1102,23 @@ export function TurmasManager() {
           </table>
         </div>
       </section>
+
+      {horarioTurma && (
+        <HorariosEditor
+          turma={horarioTurma}
+          onChange={(horarios) =>
+            updateHorarios(
+              horarioTurma.id,
+              horarios
+            )
+          }
+          onClose={() =>
+            setHorarioTurmaId(
+              null
+            )
+          }
+        />
+      )}
     </div>
   );
 }

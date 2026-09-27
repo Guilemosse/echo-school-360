@@ -13,6 +13,27 @@ export type VagaStatus =
   | "Quase lotada"
   | "Lotada";
 
+export type DiaSemana =
+  | "Segunda-feira"
+  | "Terça-feira"
+  | "Quarta-feira"
+  | "Quinta-feira"
+  | "Sexta-feira";
+
+export type HorarioTurma = {
+  id: string;
+  diaSemana: DiaSemana;
+  inicio: string;
+  fim: string;
+
+  /*
+   * Preparação para integração com a #154,
+   * que tratará disciplina/professor.
+   */
+  disciplinaId?: string;
+  professorId?: string;
+};
+
 export type Turma = {
   id: string;
   nome: string;
@@ -27,10 +48,7 @@ export type Turma = {
   limiteVagas: number;
   matriculados: number;
 
-  /*
-   * Será utilizado na Task #153.
-   */
-  horarios: string[];
+  horarios: HorarioTurma[];
 };
 
 export type TurmaFormData = {
@@ -53,8 +71,7 @@ export function getVagasDisponiveis(
   >
 ) {
   return Math.max(
-    turma.limiteVagas -
-      turma.matriculados,
+    turma.limiteVagas - turma.matriculados,
     0
   );
 }
