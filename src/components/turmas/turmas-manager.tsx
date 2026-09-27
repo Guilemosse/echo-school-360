@@ -8,6 +8,13 @@ import {
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+
+import {
+  getOcupacaoPercentual,
+  getVagasDisponiveis,
+  getVagaStatus,
+} from "@/lib/turmas/types";
+
 import type {
   Turma,
   TurmaFormData,
@@ -26,6 +33,8 @@ const emptyForm: TurmaFormData = {
   anoLetivo: "2026",
   sala: "",
   status: "Ativa",
+  limiteVagas: "30",
+  matriculados: "0",
 };
 
 function loadTurmas(): Turma[] {
@@ -34,7 +43,9 @@ function loadTurmas(): Turma[] {
   }
 
   const stored =
-    window.localStorage.getItem(STORAGE_KEY);
+    window.localStorage.getItem(
+      STORAGE_KEY
+    );
 
   if (!stored) {
     return turmasMock;
@@ -56,7 +67,9 @@ export function TurmasManager() {
     useState<Turma[]>(turmasMock);
 
   const [form, setForm] =
-    useState<TurmaFormData>(emptyForm);
+    useState<TurmaFormData>(
+      emptyForm
+    );
 
   const [editingId, setEditingId] =
     useState<string | null>(null);
@@ -71,9 +84,10 @@ export function TurmasManager() {
     useState("");
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setTurmas(loadTurmas());
-    }, 0);
+    const timer =
+      window.setTimeout(() => {
+        setTurmas(loadTurmas());
+      }, 0);
 
     return () => {
       window.clearTimeout(timer);
@@ -111,11 +125,12 @@ export function TurmasManager() {
       return "Informe a unidade escolar.";
     }
 
-    if (!form.anoLetivo.trim()) {
-      return "Informe o ano letivo.";
+    if (!form.sala.trim()) {
+      return "Informe a sala.";
     }
 
-    const year = Number(form.anoLetivo);
+    const year =
+      Number(form.anoLetivo);
 
     if (
       !Number.isInteger(year) ||
@@ -125,8 +140,32 @@ export function TurmasManager() {
       return "Informe um ano letivo válido.";
     }
 
-    if (!form.sala.trim()) {
-      return "Informe a sala.";
+    const limite =
+      Number(form.limiteVagas);
+
+    if (
+      !Number.isInteger(limite) ||
+      limite <= 0
+    ) {
+      return "O limite de vagas deve ser maior que zero.";
+    }
+
+    const matriculados =
+      Number(form.matriculados);
+
+    if (
+      !Number.isInteger(
+        matriculados
+      ) ||
+      matriculados < 0
+    ) {
+      return "A quantidade de matriculados não pode ser negativa.";
+    }
+
+    if (
+      matriculados > limite
+    ) {
+      return "A quantidade de matriculados não pode ultrapassar o limite de vagas.";
     }
 
     return null;
@@ -138,47 +177,72 @@ export function TurmasManager() {
     event.preventDefault();
     clearMessages();
 
-    const validationError = validate();
+    const validationError =
+      validate();
 
     if (validationError) {
       setError(validationError);
       return;
     }
 
+    const limite =
+      Number(form.limiteVagas);
+
+    const matriculados =
+      Number(form.matriculados);
+
     if (editingId) {
-      const next = turmas.map((turma) =>
-        turma.id === editingId
-          ? {
-              ...turma,
-              nome: form.nome.trim(),
-              anoSerie: form.anoSerie.trim(),
-              curso: form.curso.trim(),
-              unidade: form.unidade.trim(),
-              turno: form.turno,
-              anoLetivo:
-                Number(form.anoLetivo),
-              sala: form.sala.trim(),
-              status: form.status,
-            }
-          : turma
+      const next = turmas.map(
+        (turma) =>
+          turma.id === editingId
+            ? {
+                ...turma,
+                nome:
+                  form.nome.trim(),
+                anoSerie:
+                  form.anoSerie.trim(),
+                curso:
+                  form.curso.trim(),
+                unidade:
+                  form.unidade.trim(),
+                turno: form.turno,
+                anoLetivo:
+                  Number(
+                    form.anoLetivo
+                  ),
+                sala:
+                  form.sala.trim(),
+                status:
+                  form.status,
+                limiteVagas:
+                  limite,
+                matriculados,
+              }
+            : turma
       );
 
       persist(next);
+
       setSuccess(
         "Turma atualizada com sucesso."
       );
     } else {
-      const duplicate = turmas.some(
-        (turma) =>
-          turma.nome.toLowerCase() ===
-            form.nome.trim().toLowerCase() &&
-          turma.unidade.toLowerCase() ===
-            form.unidade
-              .trim()
-              .toLowerCase() &&
-          turma.anoLetivo ===
-            Number(form.anoLetivo)
-      );
+      const duplicate =
+        turmas.some(
+          (turma) =>
+            turma.nome.toLowerCase() ===
+              form.nome
+                .trim()
+                .toLowerCase() &&
+            turma.unidade.toLowerCase() ===
+              form.unidade
+                .trim()
+                .toLowerCase() &&
+            turma.anoLetivo ===
+              Number(
+                form.anoLetivo
+              )
+        );
 
       if (duplicate) {
         setError(
@@ -190,26 +254,22 @@ export function TurmasManager() {
       const newTurma: Turma = {
         id: `TUR-${Date.now()}`,
         nome: form.nome.trim(),
-        anoSerie: form.anoSerie.trim(),
-        curso: form.curso.trim(),
-        unidade: form.unidade.trim(),
+        anoSerie:
+          form.anoSerie.trim(),
+        curso:
+          form.curso.trim(),
+        unidade:
+          form.unidade.trim(),
         turno: form.turno,
         anoLetivo:
-          Number(form.anoLetivo),
-        sala: form.sala.trim(),
+          Number(
+            form.anoLetivo
+          ),
+        sala:
+          form.sala.trim(),
         status: form.status,
-
-        /*
-         * Valores iniciais temporários.
-         * A UI completa será feita na #152.
-         */
-        limiteVagas: 30,
-        matriculados: 0,
-
-        /*
-         * A definição de horários será
-         * implementada na #153.
-         */
+        limiteVagas: limite,
+        matriculados,
         horarios: [],
       };
 
@@ -223,25 +283,40 @@ export function TurmasManager() {
       );
     }
 
-    setForm(emptyForm);
     setEditingId(null);
+    setForm(emptyForm);
   }
 
-  function editTurma(turma: Turma) {
+  function editTurma(
+    turma: Turma
+  ) {
     clearMessages();
 
     setEditingId(turma.id);
 
     setForm({
       nome: turma.nome,
-      anoSerie: turma.anoSerie,
+      anoSerie:
+        turma.anoSerie,
       curso: turma.curso,
-      unidade: turma.unidade,
+      unidade:
+        turma.unidade,
       turno: turma.turno,
       anoLetivo:
-        String(turma.anoLetivo),
+        String(
+          turma.anoLetivo
+        ),
       sala: turma.sala,
-      status: turma.status,
+      status:
+        turma.status,
+      limiteVagas:
+        String(
+          turma.limiteVagas
+        ),
+      matriculados:
+        String(
+          turma.matriculados
+        ),
     });
 
     window.scrollTo({
@@ -256,32 +331,131 @@ export function TurmasManager() {
     setForm(emptyForm);
   }
 
-  const filteredTurmas = useMemo(() => {
-    const normalized =
-      search.trim().toLowerCase();
+  const filteredTurmas =
+    useMemo(() => {
+      const normalized =
+        search
+          .trim()
+          .toLowerCase();
 
-    if (!normalized) {
-      return turmas;
-    }
+      if (!normalized) {
+        return turmas;
+      }
 
-    return turmas.filter((turma) =>
-      [
-        turma.nome,
-        turma.anoSerie,
-        turma.curso,
-        turma.unidade,
-        turma.turno,
-        turma.sala,
-        turma.status,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized)
-    );
-  }, [search, turmas]);
+      return turmas.filter(
+        (turma) =>
+          [
+            turma.nome,
+            turma.anoSerie,
+            turma.curso,
+            turma.unidade,
+            turma.turno,
+            turma.sala,
+            turma.status,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(
+              normalized
+            )
+      );
+    }, [search, turmas]);
+
+  const resumo =
+    useMemo(() => {
+      const totalVagas =
+        turmas.reduce(
+          (total, turma) =>
+            total +
+            turma.limiteVagas,
+          0
+        );
+
+      const totalMatriculados =
+        turmas.reduce(
+          (total, turma) =>
+            total +
+            turma.matriculados,
+          0
+        );
+
+      const disponiveis =
+        Math.max(
+          totalVagas -
+            totalMatriculados,
+          0
+        );
+
+      const lotadas =
+        turmas.filter(
+          (turma) =>
+            getVagasDisponiveis(
+              turma
+            ) === 0
+        ).length;
+
+      return {
+        totalVagas,
+        totalMatriculados,
+        disponiveis,
+        lotadas,
+      };
+    }, [turmas]);
 
   return (
     <div className="turmas-stack">
+      <section className="turmas-capacity-grid">
+        <article>
+          <span>
+            Capacidade total
+          </span>
+          <strong>
+            {resumo.totalVagas}
+          </strong>
+          <p>
+            Vagas configuradas
+          </p>
+        </article>
+
+        <article>
+          <span>
+            Matriculados
+          </span>
+          <strong>
+            {
+              resumo.totalMatriculados
+            }
+          </strong>
+          <p>
+            Ocupação atual
+          </p>
+        </article>
+
+        <article>
+          <span>
+            Vagas disponíveis
+          </span>
+          <strong>
+            {resumo.disponiveis}
+          </strong>
+          <p>
+            Na rede cadastrada
+          </p>
+        </article>
+
+        <article>
+          <span>
+            Turmas lotadas
+          </span>
+          <strong>
+            {resumo.lotadas}
+          </strong>
+          <p>
+            Sem vagas livres
+          </p>
+        </article>
+      </section>
+
       <section className="turmas-panel">
         <div className="turmas-panel-header">
           <div>
@@ -298,9 +472,9 @@ export function TurmasManager() {
             </h2>
 
             <p>
-              Preencha os dados básicos da
-              turma. Vagas e horários serão
-              detalhados nas próximas etapas.
+              Defina os dados
+              acadêmicos e a
+              capacidade da turma.
             </p>
           </div>
 
@@ -308,7 +482,9 @@ export function TurmasManager() {
             <button
               type="button"
               className="turmas-button secondary"
-              onClick={cancelEdit}
+              onClick={
+                cancelEdit
+              }
             >
               Cancelar edição
             </button>
@@ -317,7 +493,9 @@ export function TurmasManager() {
 
         <form
           className="turmas-form"
-          onSubmit={handleSubmit}
+          onSubmit={
+            handleSubmit
+          }
           noValidate
         >
           <label>
@@ -325,11 +503,20 @@ export function TurmasManager() {
             <input
               value={form.nome}
               placeholder="Ex.: 8º Ano A"
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  nome: event.target.value,
-                }))
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    nome:
+                      event
+                        .target
+                        .value,
+                  })
+                )
               }
             />
           </label>
@@ -337,14 +524,24 @@ export function TurmasManager() {
           <label>
             Ano / Série *
             <input
-              value={form.anoSerie}
+              value={
+                form.anoSerie
+              }
               placeholder="Ex.: 8º Ano"
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  anoSerie:
-                    event.target.value,
-                }))
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    anoSerie:
+                      event
+                        .target
+                        .value,
+                  })
+                )
               }
             />
           </label>
@@ -352,13 +549,23 @@ export function TurmasManager() {
           <label>
             Curso / Modalidade *
             <select
-              value={form.curso}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  curso:
-                    event.target.value,
-                }))
+              value={
+                form.curso
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    curso:
+                      event
+                        .target
+                        .value,
+                  })
+                )
               }
             >
               <option>
@@ -376,14 +583,24 @@ export function TurmasManager() {
           <label>
             Unidade escolar *
             <input
-              value={form.unidade}
+              value={
+                form.unidade
+              }
               placeholder="Ex.: E.M. Prof. João Silva"
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  unidade:
-                    event.target.value,
-                }))
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    unidade:
+                      event
+                        .target
+                        .value,
+                  })
+                )
               }
             />
           </label>
@@ -391,19 +608,34 @@ export function TurmasManager() {
           <label>
             Turno *
             <select
-              value={form.turno}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  turno:
-                    event.target
-                      .value as Turno,
-                }))
+              value={
+                form.turno
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    turno:
+                      event
+                        .target
+                        .value as Turno,
+                  })
+                )
               }
             >
-              <option>Matutino</option>
-              <option>Vespertino</option>
-              <option>Noturno</option>
+              <option>
+                Matutino
+              </option>
+              <option>
+                Vespertino
+              </option>
+              <option>
+                Noturno
+              </option>
             </select>
           </label>
 
@@ -413,13 +645,23 @@ export function TurmasManager() {
               type="number"
               min="2000"
               max="2100"
-              value={form.anoLetivo}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  anoLetivo:
-                    event.target.value,
-                }))
+              value={
+                form.anoLetivo
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    anoLetivo:
+                      event
+                        .target
+                        .value,
+                  })
+                )
               }
             />
           </label>
@@ -429,11 +671,20 @@ export function TurmasManager() {
             <input
               value={form.sala}
               placeholder="Ex.: 08"
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  sala: event.target.value,
-                }))
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    sala:
+                      event
+                        .target
+                        .value,
+                  })
+                )
               }
             />
           </label>
@@ -441,20 +692,87 @@ export function TurmasManager() {
           <label>
             Status *
             <select
-              value={form.status}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  status:
-                    event.target
-                      .value as TurmaStatus,
-                }))
+              value={
+                form.status
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    status:
+                      event
+                        .target
+                        .value as TurmaStatus,
+                  })
+                )
               }
             >
-              <option>Ativa</option>
-              <option>Planejada</option>
-              <option>Encerrada</option>
+              <option>
+                Ativa
+              </option>
+              <option>
+                Planejada
+              </option>
+              <option>
+                Encerrada
+              </option>
             </select>
+          </label>
+
+          <label>
+            Limite de vagas *
+            <input
+              type="number"
+              min="1"
+              value={
+                form.limiteVagas
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    limiteVagas:
+                      event
+                        .target
+                        .value,
+                  })
+                )
+              }
+            />
+          </label>
+
+          <label>
+            Matriculados *
+            <input
+              type="number"
+              min="0"
+              value={
+                form.matriculados
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (
+                    current
+                  ) => ({
+                    ...current,
+                    matriculados:
+                      event
+                        .target
+                        .value,
+                  })
+                )
+              }
+            />
           </label>
 
           <div className="turmas-form-actions">
@@ -497,7 +815,8 @@ export function TurmasManager() {
 
             <h2>
               {turmas.length} turma
-              {turmas.length === 1
+              {turmas.length ===
+              1
                 ? ""
                 : "s"}
             </h2>
@@ -507,8 +826,13 @@ export function TurmasManager() {
             className="turmas-search"
             placeholder="Buscar turma..."
             value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
+            onChange={(
+              event
+            ) =>
+              setSearch(
+                event.target
+                  .value
+              )
             }
           />
         </div>
@@ -517,77 +841,175 @@ export function TurmasManager() {
           <table className="turmas-table">
             <thead>
               <tr>
-                <th>Turma</th>
-                <th>Unidade</th>
-                <th>Turno</th>
-                <th>Ano</th>
-                <th>Sala</th>
-                <th>Status</th>
-                <th>Ação</th>
+                <th>
+                  Turma
+                </th>
+                <th>
+                  Unidade
+                </th>
+                <th>
+                  Turno
+                </th>
+                <th>
+                  Vagas
+                </th>
+                <th>
+                  Ocupação
+                </th>
+                <th>
+                  Situação
+                </th>
+                <th>
+                  Ação
+                </th>
               </tr>
             </thead>
 
             <tbody>
               {filteredTurmas.map(
-                (turma) => (
-                  <tr key={turma.id}>
-                    <td>
-                      <strong>
-                        {turma.nome}
-                      </strong>
-                      <span>
-                        {turma.anoSerie}
-                      </span>
-                    </td>
+                (turma) => {
+                  const disponiveis =
+                    getVagasDisponiveis(
+                      turma
+                    );
 
-                    <td>
-                      {turma.unidade}
-                    </td>
+                  const ocupacao =
+                    getOcupacaoPercentual(
+                      turma
+                    );
 
-                    <td>
-                      {turma.turno}
-                    </td>
+                  const vagaStatus =
+                    getVagaStatus(
+                      turma
+                    );
 
-                    <td>
-                      {turma.anoLetivo}
-                    </td>
+                  const statusClass =
+                    vagaStatus ===
+                    "Lotada"
+                      ? "lotada"
+                      : vagaStatus ===
+                          "Quase lotada"
+                        ? "quase-lotada"
+                        : "disponivel";
 
-                    <td>
-                      {turma.sala}
-                    </td>
+                  return (
+                    <tr
+                      key={
+                        turma.id
+                      }
+                    >
+                      <td>
+                        <strong>
+                          {
+                            turma.nome
+                          }
+                        </strong>
 
-                    <td>
-                      <span
-                        className={
-                          "turmas-status " +
-                          turma.status
-                            .toLowerCase()
-                            .replace(
-                              " ",
-                              "-"
+                        <span>
+                          {
+                            turma.anoSerie
+                          }{" "}
+                          · Sala{" "}
+                          {
+                            turma.sala
+                          }
+                        </span>
+                      </td>
+
+                      <td>
+                        {
+                          turma.unidade
+                        }
+                      </td>
+
+                      <td>
+                        {
+                          turma.turno
+                        }
+                      </td>
+
+                      <td>
+                        <strong>
+                          {
+                            turma.matriculados
+                          }
+                          /
+                          {
+                            turma.limiteVagas
+                          }
+                        </strong>
+
+                        <span>
+                          {
+                            disponiveis
+                          }{" "}
+                          disponível
+                          {disponiveis ===
+                          1
+                            ? ""
+                            : "is"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="vaga-progress">
+                          <div className="vaga-progress-header">
+                            <span>
+                              {
+                                ocupacao
+                              }
+                              %
+                            </span>
+                          </div>
+
+                          <div className="vaga-progress-track">
+                            <div
+                              className={
+                                "vaga-progress-fill " +
+                                statusClass
+                              }
+                              style={{
+                                width:
+                                  `${ocupacao}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span
+                          className={
+                            "vaga-badge " +
+                            statusClass
+                          }
+                        >
+                          {
+                            vagaStatus
+                          }
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="turmas-edit"
+                          onClick={() =>
+                            editTurma(
+                              turma
                             )
-                        }
-                      >
-                        {turma.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <button
-                        type="button"
-                        className="turmas-edit"
-                        onClick={() =>
-                          editTurma(turma)
-                        }
-                      >
-                        Editar
-                      </button>
-                    </td>
-                  </tr>
-                )
+                          }
+                        >
+                          Editar
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                }
               )}
 
-              {filteredTurmas.length ===
+              {filteredTurmas
+                .length ===
                 0 && (
                 <tr>
                   <td
