@@ -1,0 +1,64 @@
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { ContentCard } from "@/components/profile/content-card";
+import { alunoMenu } from "@/lib/navigation/aluno";
+
+export default function AlunoPage() {
+  return (
+    <ProfileShell
+      roleLabel="Aluno"
+      userName="João Pedro Santos"
+      title="Minha Página"
+      subtitle="Acompanhe sua jornada acadêmica."
+      menu={alunoMenu}
+      metrics={[
+        {
+          label: "Média geral",
+          value: "7,8",
+          description: "Período atual",
+        },
+        {
+          label: "Frequência",
+          value: "92%",
+          description: "Presença acumulada",
+        },
+        {
+          label: "Atividades",
+          value: "3",
+          description: "Pendentes",
+        },
+        {
+          label: "Próxima avaliação",
+          value: "02/10",
+          description: "Matemática",
+        },
+      ]}
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(3,minmax(0,1fr))",
+          gap: 14,
+        }}
+      >
+        <ContentCard
+          title="Próxima aula"
+          description="Matemática · 13:30 · Sala 08"
+          status="HOJE"
+        />
+
+        <ContentCard
+          title="Atividades pendentes"
+          description="Existem 3 atividades com entrega prevista para os próximos dias."
+          status="PENDENTE"
+        />
+
+        <ContentCard
+          title="Minha frequência"
+          description="Sua frequência acumulada no período está em 92%."
+          status="ACOMPANHAMENTO"
+        />
+      </div>
+    </ProfileShell>
+  );
+}
