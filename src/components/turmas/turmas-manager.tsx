@@ -8,6 +8,10 @@ import {
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+
+import {
+  findTurmaScheduleConflict,
+} from "@/lib/turmas/conflicts";
 import { HorariosEditor } from "@/components/turmas/horarios-editor";
 
 import {
@@ -210,34 +214,74 @@ export function TurmasManager() {
       Number(form.matriculados);
 
     if (editingId) {
-      const next = turmas.map(
-        (turma) =>
-          turma.id === editingId
-            ? {
-                ...turma,
-                nome:
-                  form.nome.trim(),
-                anoSerie:
-                  form.anoSerie.trim(),
-                curso:
-                  form.curso.trim(),
-                unidade:
-                  form.unidade.trim(),
-                turno: form.turno,
-                anoLetivo:
-                  Number(
-                    form.anoLetivo
-                  ),
-                sala:
-                  form.sala.trim(),
-                status:
-                  form.status,
-                limiteVagas:
-                  limite,
-                matriculados,
-              }
-            : turma
-      );
+      const currentTurma =
+        turmas.find(
+          (turma) =>
+            turma.id ===
+            editingId
+        );
+
+      if (!currentTurma) {
+        setError(
+          "Não foi possível localizar a turma para edição."
+        );
+        return;
+      }
+
+      const updatedTurma: Turma = {
+        ...currentTurma,
+        nome:
+          form.nome.trim(),
+        anoSerie:
+          form.anoSerie.trim(),
+        curso:
+          form.curso.trim(),
+        unidade:
+          form.unidade.trim(),
+        turno:
+          form.turno,
+        anoLetivo:
+          Number(
+            form.anoLetivo
+          ),
+        sala:
+          form.sala.trim(),
+        status:
+          form.status,
+        limiteVagas:
+          limite,
+        matriculados,
+      };
+
+      /*
+       * Se a turma já possui grade,
+       * alterações de unidade, sala
+       * ou ano letivo não podem
+       * introduzir conflito.
+       */
+      const scheduleConflict =
+        findTurmaScheduleConflict({
+          turma:
+            updatedTurma,
+          turmas,
+        });
+
+      if (scheduleConflict) {
+        setError(
+          "Não foi possível salvar a turma. " +
+          scheduleConflict.message
+        );
+        return;
+      }
+
+      const next =
+        turmas.map(
+          (turma) =>
+            turma.id ===
+            editingId
+              ? updatedTurma
+              : turma
+        );
 
       persist(next);
 

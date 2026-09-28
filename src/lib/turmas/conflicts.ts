@@ -29,12 +29,10 @@ function overlaps(
   fimB: string
 ) {
   /*
-   * Intervalos que apenas se encostam
-   * não são conflito.
+   * Horários apenas encostados são permitidos:
    *
    * 08:00-08:50
    * 08:50-09:40
-   * => permitido
    */
   return (
     inicioA < fimB &&
@@ -42,11 +40,13 @@ function overlaps(
   );
 }
 
-function sameRoom(
+function sameRoomContext(
   turmaA: Turma,
   turmaB: Turma
 ) {
   return (
+    turmaA.anoLetivo ===
+      turmaB.anoLetivo &&
     turmaA.unidade
       .trim()
       .toLowerCase() ===
@@ -106,9 +106,13 @@ export function findHorarioConflict({
   }
 
   /*
-   * 2. Conflito de sala:
-   * mesma unidade + mesma sala +
-   * mesmo dia + intervalo sobreposto.
+   * 2. Conflito de sala.
+   *
+   * Mesmo ano letivo
+   * + mesma unidade
+   * + mesma sala
+   * + mesmo dia
+   * + horários sobrepostos.
    */
   for (
     const otherTurma of turmas
@@ -120,7 +124,7 @@ export function findHorarioConflict({
     }
 
     if (
-      !sameRoom(
+      !sameRoomContext(
         turma,
         otherTurma
       )
@@ -155,6 +159,40 @@ export function findHorarioConflict({
           `${otherTurma.nome} em ${candidate.diaSemana}, ` +
           `${roomConflict.inicio}–${roomConflict.fim}.`,
       };
+    }
+  }
+
+  return null;
+}
+
+export function findTurmaScheduleConflict({
+  turma,
+  turmas,
+}: {
+  turma: Turma;
+  turmas: Turma[];
+}): HorarioConflict | null {
+  for (
+    const horario of turma.horarios
+  ) {
+    const conflict =
+      findHorarioConflict({
+        turma,
+        turmas,
+        candidate: {
+          diaSemana:
+            horario.diaSemana,
+          inicio:
+            horario.inicio,
+          fim:
+            horario.fim,
+        },
+        ignoreHorarioId:
+          horario.id,
+      });
+
+    if (conflict) {
+      return conflict;
     }
   }
 
