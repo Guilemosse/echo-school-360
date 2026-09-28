@@ -1,32 +1,40 @@
-import { ProfessorModulePage } from "@/components/professor/professor-module-page";
+import { DiarioEletronico } from "@/components/professor/diario-eletronico";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { professorMenu } from "@/lib/navigation/professor";
 
-export default function Page() {
+type SearchParams = Promise<{
+  turma?: string;
+  data?: string;
+  aula?: string;
+}>;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params =
+    await searchParams;
+
   return (
-    <ProfessorModulePage
-      title='Diário Eletrônico'
-      subtitle='Registre e acompanhe as atividades acadêmicas das suas turmas.'
-      cards={[
-        {
-          title: '8º Ano A · Matemática',
-          description: 'Última aula registrada em 26/09 · frequência concluída',
-          status: 'ATUALIZADO',
-        },
-        {
-          title: '8º Ano B · Matemática',
-          description: 'Conteúdo da aula de 27/09 ainda não informado',
-          status: 'PENDENTE',
-        },
-        {
-          title: '9º Ano A · Matemática',
-          description: 'Notas da avaliação bimestral aguardando lançamento',
-          status: 'PENDENTE',
-        },
-        {
-          title: '7º Ano C · Matemática',
-          description: 'Diário atualizado e sem pendências',
-          status: 'ATUALIZADO',
+    <ProfileShell
+      roleLabel="Professor"
+      userName="Carlos Almeida"
+      title="Diário Eletrônico"
+      subtitle="Registre e acompanhe as atividades acadêmicas das suas turmas."
+      menu={professorMenu}
+    >
+      <DiarioEletronico
+        turmaId={
+          params.turma
         }
-      ]}
-    />
+        data={
+          params.data
+        }
+        aulaId={
+          params.aula
+        }
+      />
+    </ProfileShell>
   );
 }

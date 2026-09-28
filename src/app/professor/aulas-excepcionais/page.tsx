@@ -1,32 +1,40 @@
-import { ProfessorModulePage } from "@/components/professor/professor-module-page";
+import { AulasExcepcionaisManager } from "@/components/professor/aulas-excepcionais-manager";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { professorMenu } from "@/lib/navigation/professor";
 
-export default function Page() {
+type SearchParams = Promise<{
+  turma?: string;
+  data?: string;
+  inicio?: string;
+}>;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params =
+    await searchParams;
+
   return (
-    <ProfessorModulePage
-      title='Aulas Excepcionais'
-      subtitle='Solicite reposições, aulas adicionais ou alterações excepcionais.'
-      cards={[
-        {
-          title: 'SOL-021',
-          description: 'Reposição · 8º Ano A · 03/10 · 14:00',
-          status: 'EM ANÁLISE',
-        },
-        {
-          title: 'SOL-018',
-          description: 'Aula adicional · 9º Ano A · 30/09 · 15:30',
-          status: 'DEFERIDA',
-        },
-        {
-          title: 'SOL-014',
-          description: 'Reposição · 7º Ano C · 28/09 · 08:00',
-          status: 'DEFERIDA',
-        },
-        {
-          title: 'Nova solicitação',
-          description: 'Crie uma nova solicitação de aula excepcional',
-          status: 'AÇÃO',
+    <ProfileShell
+      roleLabel="Professor"
+      userName="Carlos Almeida"
+      title="Aulas Excepcionais"
+      subtitle="Solicite reposições e antecipações de aula."
+      menu={professorMenu}
+    >
+      <AulasExcepcionaisManager
+        initialTurma={
+          params.turma
         }
-      ]}
-    />
+        initialData={
+          params.data
+        }
+        initialInicio={
+          params.inicio
+        }
+      />
+    </ProfileShell>
   );
 }

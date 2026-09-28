@@ -39,6 +39,18 @@ export default function Page() {
           </Link>
 
           <Link
+            href="/gestor/academico/aulas-excepcionais"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Aulas excepcionais
+          </Link>
+
+          <Link
             href="/gestor/academico/turmas"
             className="turmas-button primary"
             style={{

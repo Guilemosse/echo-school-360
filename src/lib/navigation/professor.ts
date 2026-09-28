@@ -5,6 +5,11 @@ export const professorMenu = [
     href: "/professor",
   },
   {
+    icon: "🗓",
+    label: "Calendário",
+    href: "/professor/calendario",
+  },
+  {
     icon: "📖",
     label: "Diário Eletrônico",
     href: "/professor/diario",
@@ -35,7 +40,7 @@ export const professorMenu = [
     href: "/professor/atencao",
   },
   {
-    icon: "🗓",
+    icon: "▣",
     label: "Planejamento",
     href: "/professor/planejamento",
   },
@@ -50,7 +55,7 @@ export const professorMenu = [
     href: "/professor/carga-horaria",
   },
   {
-    icon: "+",
+    icon: "↔",
     label: "Aulas Excepcionais",
     href: "/professor/aulas-excepcionais",
   },
