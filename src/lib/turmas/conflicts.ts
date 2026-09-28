@@ -1,6 +1,5 @@
 import type {
   DiaSemana,
-  HorarioTurma,
   Turma,
 } from "./types";
 
@@ -8,11 +7,13 @@ export type HorarioCandidate = {
   diaSemana: DiaSemana;
   inicio: string;
   fim: string;
+  professorId?: string;
 };
 
 export type ConflictType =
   | "TURMA"
-  | "SALA";
+  | "SALA"
+  | "PROFESSOR";
 
 export type HorarioConflict = {
   type: ConflictType;
@@ -29,7 +30,7 @@ function overlaps(
   fimB: string
 ) {
   /*
-   * Horários apenas encostados são permitidos:
+   * Intervalos apenas encostados são válidos:
    *
    * 08:00-08:50
    * 08:50-09:40
@@ -40,6 +41,14 @@ function overlaps(
   );
 }
 
+function normalize(
+  value: string
+) {
+  return value
+    .trim()
+    .toLowerCase();
+}
+
 function sameRoomContext(
   turmaA: Turma,
   turmaB: Turma
@@ -47,18 +56,18 @@ function sameRoomContext(
   return (
     turmaA.anoLetivo ===
       turmaB.anoLetivo &&
-    turmaA.unidade
-      .trim()
-      .toLowerCase() ===
-      turmaB.unidade
-        .trim()
-        .toLowerCase() &&
-    turmaA.sala
-      .trim()
-      .toLowerCase() ===
-      turmaB.sala
-        .trim()
-        .toLowerCase()
+    normalize(
+      turmaA.unidade
+    ) ===
+      normalize(
+        turmaB.unidade
+      ) &&
+    normalize(
+      turmaA.sala
+    ) ===
+      normalize(
+        turmaB.sala
+      )
   );
 }
 
@@ -74,7 +83,8 @@ export function findHorarioConflict({
   ignoreHorarioId?: string | null;
 }): HorarioConflict | null {
   /*
-   * 1. Conflito dentro da própria turma.
+   * 1. A própria turma não pode ter
+   * dois blocos simultâneos.
    */
   const ownConflict =
     turma.horarios.find(
@@ -94,25 +104,21 @@ export function findHorarioConflict({
   if (ownConflict) {
     return {
       type: "TURMA",
-      turmaId: turma.id,
-      turmaNome: turma.nome,
+      turmaId:
+        turma.id,
+      turmaNome:
+        turma.nome,
       horarioId:
         ownConflict.id,
       message:
-        `${turma.nome} já possui horário ` +
+        `${turma.nome} já possui uma aula ` +
         `${ownConflict.diaSemana}, ` +
         `${ownConflict.inicio}–${ownConflict.fim}.`,
     };
   }
 
   /*
-   * 2. Conflito de sala.
-   *
-   * Mesmo ano letivo
-   * + mesma unidade
-   * + mesma sala
-   * + mesmo dia
-   * + horários sobrepostos.
+   * 2. Analisa outras turmas.
    */
   for (
     const otherTurma of turmas
@@ -123,42 +129,90 @@ export function findHorarioConflict({
       continue;
     }
 
+    /*
+     * Conflitos de grade são avaliados
+     * dentro do mesmo ano letivo.
+     */
     if (
-      !sameRoomContext(
-        turma,
-        otherTurma
-      )
+      otherTurma.anoLetivo !==
+      turma.anoLetivo
     ) {
       continue;
     }
 
-    const roomConflict =
-      otherTurma.horarios.find(
-        (horario) =>
-          horario.diaSemana ===
-            candidate.diaSemana &&
-          overlaps(
-            candidate.inicio,
-            candidate.fim,
-            horario.inicio,
-            horario.fim
-          )
-      );
+    for (
+      const horario of
+        otherTurma.horarios
+    ) {
+      if (
+        horario.diaSemana !==
+        candidate.diaSemana
+      ) {
+        continue;
+      }
 
-    if (roomConflict) {
-      return {
-        type: "SALA",
-        turmaId:
-          otherTurma.id,
-        turmaNome:
-          otherTurma.nome,
-        horarioId:
-          roomConflict.id,
-        message:
-          `A sala ${turma.sala} já está ocupada por ` +
-          `${otherTurma.nome} em ${candidate.diaSemana}, ` +
-          `${roomConflict.inicio}–${roomConflict.fim}.`,
-      };
+      if (
+        !overlaps(
+          candidate.inicio,
+          candidate.fim,
+          horario.inicio,
+          horario.fim
+        )
+      ) {
+        continue;
+      }
+
+      /*
+       * 2A. Professor não pode estar
+       * em duas turmas simultaneamente.
+       */
+      if (
+        candidate.professorId &&
+        horario.professorId &&
+        candidate.professorId ===
+          horario.professorId
+      ) {
+        return {
+          type:
+            "PROFESSOR",
+          turmaId:
+            otherTurma.id,
+          turmaNome:
+            otherTurma.nome,
+          horarioId:
+            horario.id,
+          message:
+            `O professor selecionado já está alocado em ` +
+            `${otherTurma.nome} em ${candidate.diaSemana}, ` +
+            `${horario.inicio}–${horario.fim}.`,
+        };
+      }
+
+      /*
+       * 2B. A mesma sala da mesma
+       * unidade não pode receber duas
+       * turmas simultaneamente.
+       */
+      if (
+        sameRoomContext(
+          turma,
+          otherTurma
+        )
+      ) {
+        return {
+          type: "SALA",
+          turmaId:
+            otherTurma.id,
+          turmaNome:
+            otherTurma.nome,
+          horarioId:
+            horario.id,
+          message:
+            `A sala ${turma.sala} já está ocupada por ` +
+            `${otherTurma.nome} em ${candidate.diaSemana}, ` +
+            `${horario.inicio}–${horario.fim}.`,
+        };
+      }
     }
   }
 
@@ -173,7 +227,8 @@ export function findTurmaScheduleConflict({
   turmas: Turma[];
 }): HorarioConflict | null {
   for (
-    const horario of turma.horarios
+    const horario of
+      turma.horarios
   ) {
     const conflict =
       findHorarioConflict({
@@ -186,6 +241,8 @@ export function findTurmaScheduleConflict({
             horario.inicio,
           fim:
             horario.fim,
+          professorId:
+            horario.professorId,
         },
         ignoreHorarioId:
           horario.id,

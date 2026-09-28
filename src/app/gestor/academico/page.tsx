@@ -20,15 +20,36 @@ export default function Page() {
           justifyContent: "flex-end",
         }}
       >
-        <Link
-          href="/gestor/academico/turmas"
-          className="turmas-button primary"
+        <div
           style={{
-            textDecoration: "none",
+            display: "flex",
+            gap: 10,
           }}
         >
-          Gerenciar turmas
-        </Link>
+          <Link
+            href="/gestor/academico/grade"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Grade curricular
+          </Link>
+
+          <Link
+            href="/gestor/academico/turmas"
+            className="turmas-button primary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Gerenciar turmas
+          </Link>
+        </div>
       </div>
 
       <div

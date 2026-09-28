@@ -6,15 +6,22 @@ import {
   useState,
 } from "react";
 
+import {
+  disciplinasMock,
+  getDisciplinaNome,
+  getProfessorNome,
+  professoresMock,
+} from "@/lib/academico/mock-data";
+
+import {
+  findHorarioConflict,
+} from "@/lib/turmas/conflicts";
+
 import type {
   DiaSemana,
   HorarioTurma,
   Turma,
 } from "@/lib/turmas/types";
-
-import {
-  findHorarioConflict,
-} from "@/lib/turmas/conflicts";
 
 type Props = {
   turma: Turma;
@@ -48,12 +55,16 @@ type HorarioForm = {
   diaSemana: DiaSemana;
   inicio: string;
   fim: string;
+  disciplinaId: string;
+  professorId: string;
 };
 
 const emptyForm: HorarioForm = {
   diaSemana: "Segunda-feira",
   inicio: "08:00",
   fim: "08:50",
+  disciplinaId: "",
+  professorId: "",
 };
 
 export function HorariosEditor({
@@ -68,21 +79,45 @@ export function HorariosEditor({
     );
 
   const [editingId, setEditingId] =
-    useState<string | null>(null);
+    useState<string | null>(
+      null
+    );
 
   const [error, setError] =
-    useState<string | null>(null);
+    useState<string | null>(
+      null
+    );
 
   const [success, setSuccess] =
-    useState<string | null>(null);
+    useState<string | null>(
+      null
+    );
+
+  const professoresDisponiveis =
+    useMemo(() => {
+      if (!form.disciplinaId) {
+        return professoresMock;
+      }
+
+      return professoresMock.filter(
+        (professor) =>
+          professor.disciplinas.includes(
+            form.disciplinaId
+          )
+      );
+    }, [form.disciplinaId]);
 
   const horariosOrdenados =
     useMemo(() => {
       return [...turma.horarios].sort(
         (a, b) => {
           const dia =
-            ordemDias[a.diaSemana] -
-            ordemDias[b.diaSemana];
+            ordemDias[
+              a.diaSemana
+            ] -
+            ordemDias[
+              b.diaSemana
+            ];
 
           if (dia !== 0) {
             return dia;
@@ -101,6 +136,14 @@ export function HorariosEditor({
   }
 
   function validate() {
+    if (!form.disciplinaId) {
+      return "Selecione a disciplina.";
+    }
+
+    if (!form.professorId) {
+      return "Selecione o professor.";
+    }
+
     if (!form.inicio) {
       return "Informe o horário inicial.";
     }
@@ -109,8 +152,26 @@ export function HorariosEditor({
       return "Informe o horário final.";
     }
 
-    if (form.fim <= form.inicio) {
+    if (
+      form.fim <= form.inicio
+    ) {
       return "O horário final deve ser posterior ao horário inicial.";
+    }
+
+    const professor =
+      professoresMock.find(
+        (item) =>
+          item.id ===
+          form.professorId
+      );
+
+    if (
+      professor &&
+      !professor.disciplinas.includes(
+        form.disciplinaId
+      )
+    ) {
+      return "O professor selecionado não está associado à disciplina.";
     }
 
     return null;
@@ -126,7 +187,9 @@ export function HorariosEditor({
       validate();
 
     if (validationError) {
-      setError(validationError);
+      setError(
+        validationError
+      );
       return;
     }
 
@@ -141,6 +204,8 @@ export function HorariosEditor({
             form.inicio,
           fim:
             form.fim,
+          professorId:
+            form.professorId,
         },
         ignoreHorarioId:
           editingId,
@@ -157,7 +222,8 @@ export function HorariosEditor({
       const next =
         turma.horarios.map(
           (horario) =>
-            horario.id === editingId
+            horario.id ===
+            editingId
               ? {
                   ...horario,
                   diaSemana:
@@ -166,6 +232,10 @@ export function HorariosEditor({
                     form.inicio,
                   fim:
                     form.fim,
+                  disciplinaId:
+                    form.disciplinaId,
+                  professorId:
+                    form.professorId,
                 }
               : horario
         );
@@ -177,11 +247,18 @@ export function HorariosEditor({
       );
     } else {
       const novoHorario: HorarioTurma = {
-        id: `HOR-${Date.now()}`,
+        id:
+          `HOR-${Date.now()}`,
         diaSemana:
           form.diaSemana,
-        inicio: form.inicio,
-        fim: form.fim,
+        inicio:
+          form.inicio,
+        fim:
+          form.fim,
+        disciplinaId:
+          form.disciplinaId,
+        professorId:
+          form.professorId,
       };
 
       onChange([
@@ -190,7 +267,7 @@ export function HorariosEditor({
       ]);
 
       setSuccess(
-        "Horário adicionado com sucesso."
+        "Disciplina e professor alocados com sucesso."
       );
     }
 
@@ -203,7 +280,9 @@ export function HorariosEditor({
   ) {
     clearMessages();
 
-    setEditingId(horario.id);
+    setEditingId(
+      horario.id
+    );
 
     setForm({
       diaSemana:
@@ -212,6 +291,12 @@ export function HorariosEditor({
         horario.inicio,
       fim:
         horario.fim,
+      disciplinaId:
+        horario.disciplinaId ??
+        "",
+      professorId:
+        horario.professorId ??
+        "",
     });
   }
 
@@ -220,26 +305,28 @@ export function HorariosEditor({
   ) {
     clearMessages();
 
-    const next =
+    onChange(
       turma.horarios.filter(
         (horario) =>
           horario.id !== id
-      );
+      )
+    );
 
-    onChange(next);
-
-    if (editingId === id) {
+    if (
+      editingId === id
+    ) {
       setEditingId(null);
       setForm(emptyForm);
     }
 
     setSuccess(
-      "Horário removido."
+      "Alocação removida."
     );
   }
 
   function cancelEdit() {
     clearMessages();
+
     setEditingId(null);
     setForm(emptyForm);
   }
@@ -249,7 +336,7 @@ export function HorariosEditor({
       <div className="horarios-header">
         <div>
           <span className="turmas-kicker">
-            DEFINIÇÃO DE HORÁRIOS
+            GRADE / ALOCAÇÃO
           </span>
 
           <h2>
@@ -257,8 +344,10 @@ export function HorariosEditor({
           </h2>
 
           <p>
-            {turma.unidade} ·{" "}
-            {turma.turno} · Sala{" "}
+            {turma.unidade}
+            {" · "}
+            {turma.turno}
+            {" · Sala "}
             {turma.sala}
           </p>
         </div>
@@ -268,16 +357,103 @@ export function HorariosEditor({
           className="turmas-button secondary"
           onClick={onClose}
         >
-          Fechar horários
+          Fechar
         </button>
       </div>
 
       <form
-        className="horarios-form"
-        onSubmit={handleSubmit}
+        className="horarios-form horarios-form-allocation"
+        onSubmit={
+          handleSubmit
+        }
       >
         <label>
-          Dia da semana *
+          Disciplina *
+          <select
+            value={
+              form.disciplinaId
+            }
+            onChange={(event) => {
+              const disciplinaId =
+                event.target.value;
+
+              setForm(
+                (current) => ({
+                  ...current,
+                  disciplinaId,
+                  professorId: "",
+                })
+              );
+            }}
+          >
+            <option value="">
+              Selecione...
+            </option>
+
+            {disciplinasMock.map(
+              (disciplina) => (
+                <option
+                  key={
+                    disciplina.id
+                  }
+                  value={
+                    disciplina.id
+                  }
+                >
+                  {
+                    disciplina.nome
+                  }
+                </option>
+              )
+            )}
+          </select>
+        </label>
+
+        <label>
+          Professor *
+          <select
+            value={
+              form.professorId
+            }
+            disabled={
+              !form.disciplinaId
+            }
+            onChange={(event) =>
+              setForm(
+                (current) => ({
+                  ...current,
+                  professorId:
+                    event.target
+                      .value,
+                })
+              )
+            }
+          >
+            <option value="">
+              Selecione...
+            </option>
+
+            {professoresDisponiveis.map(
+              (professor) => (
+                <option
+                  key={
+                    professor.id
+                  }
+                  value={
+                    professor.id
+                  }
+                >
+                  {
+                    professor.nome
+                  }
+                </option>
+              )
+            )}
+          </select>
+        </label>
+
+        <label>
+          Dia *
           <select
             value={
               form.diaSemana
@@ -293,14 +469,16 @@ export function HorariosEditor({
               )
             }
           >
-            {dias.map((dia) => (
-              <option
-                key={dia}
-                value={dia}
-              >
-                {dia}
-              </option>
-            ))}
+            {dias.map(
+              (dia) => (
+                <option
+                  key={dia}
+                  value={dia}
+                >
+                  {dia}
+                </option>
+              )
+            )}
           </select>
         </label>
 
@@ -308,13 +486,16 @@ export function HorariosEditor({
           Início *
           <input
             type="time"
-            value={form.inicio}
+            value={
+              form.inicio
+            }
             onChange={(event) =>
               setForm(
                 (current) => ({
                   ...current,
                   inicio:
-                    event.target.value,
+                    event.target
+                      .value,
                 })
               )
             }
@@ -325,13 +506,16 @@ export function HorariosEditor({
           Fim *
           <input
             type="time"
-            value={form.fim}
+            value={
+              form.fim
+            }
             onChange={(event) =>
               setForm(
                 (current) => ({
                   ...current,
                   fim:
-                    event.target.value,
+                    event.target
+                      .value,
                 })
               )
             }
@@ -343,7 +527,9 @@ export function HorariosEditor({
             <button
               type="button"
               className="turmas-button secondary"
-              onClick={cancelEdit}
+              onClick={
+                cancelEdit
+              }
             >
               Cancelar
             </button>
@@ -354,8 +540,8 @@ export function HorariosEditor({
             className="turmas-button primary"
           >
             {editingId
-              ? "Salvar horário"
-              : "Adicionar horário"}
+              ? "Salvar"
+              : "Adicionar à grade"}
           </button>
         </div>
       </form>
@@ -389,7 +575,7 @@ export function HorariosEditor({
               turma.horarios
                 .length
             }{" "}
-            horário
+            aula
             {turma.horarios
               .length === 1
               ? ""
@@ -400,8 +586,8 @@ export function HorariosEditor({
         {horariosOrdenados.length ===
         0 ? (
           <div className="horarios-empty">
-            Nenhum horário definido
-            para esta turma.
+            Nenhuma disciplina
+            alocada nesta turma.
           </div>
         ) : (
           <div className="horarios-grid">
@@ -411,7 +597,7 @@ export function HorariosEditor({
                   key={
                     horario.id
                   }
-                  className="horario-card"
+                  className="horario-card horario-card-academic"
                 >
                   <div>
                     <span className="horario-dia">
@@ -422,13 +608,29 @@ export function HorariosEditor({
 
                     <strong>
                       {
+                        getDisciplinaNome(
+                          horario.disciplinaId
+                        )
+                      }
+                    </strong>
+
+                    <p>
+                      {
+                        getProfessorNome(
+                          horario.professorId
+                        )
+                      }
+                    </p>
+
+                    <small>
+                      {
                         horario.inicio
-                      }{" "}
-                      —{" "}
+                      }
+                      {" — "}
                       {
                         horario.fim
                       }
-                    </strong>
+                    </small>
                   </div>
 
                   <div className="horario-card-actions">
@@ -459,13 +661,6 @@ export function HorariosEditor({
             )}
           </div>
         )}
-      </div>
-
-      <div className="horarios-info conflict-ready">
-        O sistema bloqueia sobreposição
-        dentro da própria turma e uso
-        simultâneo da mesma sala por
-        turmas diferentes.
       </div>
     </section>
   );
