@@ -27,6 +27,18 @@ export default function Page() {
           }}
         >
           <Link
+            href="/gestor/academico/calendario"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Calendário acadêmico
+          </Link>
+
+          <Link
             href="/gestor/academico/grade"
             className="turmas-button secondary"
             style={{
