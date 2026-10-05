@@ -6,9 +6,10 @@ import {
 } from "react";
 
 import {
+  cloneEmentasMock,
   disciplinasMock,
   getDisciplinaNome,
-} from "@/lib/academico/mock-data";
+} from "@/lib/curriculo/mock-data";
 
 import {
   createEmenta,
@@ -33,7 +34,10 @@ export function EmentasManager() {
   const [
     ementas,
     setEmentas,
-  ] = useState<Ementa[]>([]);
+  ] = useState<Ementa[]>(
+    () =>
+      cloneEmentasMock()
+  );
 
   const [
     error,
@@ -324,13 +328,13 @@ export function EmentasManager() {
             </span>
 
             <h2>
-              Registros da sessão
+              Registros demonstrativos
             </h2>
 
             <p>
-              Os registros criados
-              nesta etapa ainda não
-              representam dados reais.
+              Dados mockados centralizados
+              para demonstração do
+              fluxo curricular.
             </p>
           </div>
 

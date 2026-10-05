@@ -11,7 +11,7 @@ import {
   getDisciplinaNome,
   getProfessorNome,
   professoresMock,
-} from "@/lib/academico/mock-data";
+} from "@/lib/curriculo/mock-data";
 
 import {
   findHorarioConflict,

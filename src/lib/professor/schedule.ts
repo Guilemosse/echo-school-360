@@ -7,7 +7,7 @@ import type {
 import {
   getDisciplinaNome,
   getProfessorNome,
-} from "@/lib/academico/mock-data";
+} from "@/lib/curriculo/mock-data";
 
 export const PROFESSOR_MOCK_ID =
   "PROF-001";
