@@ -1,6 +1,7 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { gestorMenu } from "@/lib/navigation/gestor";
+import { DashboardExecutivo } from "@/components/gestor/dashboard-executivo";
 
 export default function GestorPage() {
   return (
@@ -33,6 +34,8 @@ export default function GestorPage() {
         },
       ]}
     >
+      <DashboardExecutivo />
+
       <div
         style={{
           display: "grid",
