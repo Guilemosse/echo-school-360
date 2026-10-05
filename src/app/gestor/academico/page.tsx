@@ -63,6 +63,18 @@ export default function Page() {
           </Link>
 
           <Link
+            href="/gestor/academico/ementas"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Ementas
+          </Link>
+
+          <Link
             href="/gestor/academico/turmas"
             className="turmas-button primary"
             style={{
