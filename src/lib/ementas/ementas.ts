@@ -1,6 +1,6 @@
 import {
   disciplinasMock,
-} from "@/lib/academico/mock-data";
+} from "@/lib/curriculo/mock-data";
 
 export type Ementa = {
   id: string;
