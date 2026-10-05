@@ -2409,3 +2409,239 @@ button {
     flex-direction: column;
   }
 }
+
+
+/* ==========================================================
+   Task #147 — Cadastro e validação de ementas
+   ========================================================== */
+
+.ementas-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.ementas-form-card,
+.ementas-list-card {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ementas-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.ementas-heading h2 {
+  margin: 5px 0 0;
+  color: #0f2041;
+}
+
+.ementas-heading p {
+  margin: 7px 0 0;
+  color: #718096;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.ementas-demo-tag,
+.ementas-status {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #edf2f7;
+  color: #4a5568;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ementas-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(180px, 0.4fr);
+  gap: 16px;
+}
+
+.ementas-field {
+  display: grid;
+  gap: 7px;
+  color: #4a5568;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ementas-field-full {
+  grid-column: 1 / -1;
+}
+
+.ementas-field select,
+.ementas-field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e0;
+  border-radius: 9px;
+  background: #fff;
+  color: #1a202c;
+  font: inherit;
+}
+
+.ementas-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.ementas-field select:focus,
+.ementas-field textarea:focus {
+  border-color: #2b6cb0;
+  outline: 2px solid
+    rgba(43, 108, 176, 0.12);
+  outline-offset: 1px;
+}
+
+.ementas-field small {
+  justify-self: end;
+  color: #a0aec0;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.ementas-discipline-info {
+  display: grid;
+  align-content: center;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.ementas-discipline-info span,
+.ementas-item-content span {
+  color: #718096;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ementas-discipline-info strong {
+  margin-top: 4px;
+  color: #0f2041;
+  font-size: 1.25rem;
+}
+
+.ementas-discipline-info small {
+  margin-top: 3px;
+  color: #a0aec0;
+  font-size: 0.67rem;
+}
+
+.ementas-form .turmas-message {
+  grid-column: 1 / -1;
+}
+
+.ementas-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ementas-count {
+  min-width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f4f7fb;
+  color: #0f2041;
+}
+
+.ementas-basic-empty {
+  padding: 22px;
+  border: 1px dashed #cbd5e0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #718096;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.ementas-list {
+  display: grid;
+  gap: 12px;
+}
+
+.ementas-item {
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.ementas-item-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.ementas-item-header > div {
+  display: grid;
+  gap: 3px;
+}
+
+.ementas-item-header > div > span {
+  color: #0f2041;
+  font-weight: 800;
+}
+
+.ementas-item-header > div > strong {
+  color: #718096;
+  font-size: 0.74rem;
+}
+
+.ementas-item-content {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ementas-item-content > div {
+  padding: 12px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.ementas-item-content p {
+  margin: 6px 0 0;
+  color: #4a5568;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .ementas-heading {
+    flex-direction: column;
+  }
+
+  .ementas-form,
+  .ementas-item-content {
+    grid-template-columns: 1fr;
+  }
+
+  .ementas-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .ementas-form-actions button {
+    width: 100%;
+  }
+}
