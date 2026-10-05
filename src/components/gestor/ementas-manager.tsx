@@ -9,6 +9,7 @@ import {
   cloneEmentasMock,
   disciplinasMock,
   getDisciplinaNome,
+  validateCurriculoMockRelations,
 } from "@/lib/curriculo/mock-data";
 
 import {
@@ -22,6 +23,39 @@ import type {
   EmentaFormData,
 } from "@/lib/ementas/ementas";
 
+type EmentasDataState = {
+  items: Ementa[];
+  error: string;
+};
+
+function loadDemoEmentas():
+  EmentasDataState {
+  try {
+    const relations =
+      validateCurriculoMockRelations();
+
+    if (!relations.valid) {
+      return {
+        items: [],
+        error:
+          "Não foi possível carregar as ementas demonstrativas. Existem relações curriculares inválidas.",
+      };
+    }
+
+    return {
+      items:
+        cloneEmentasMock(),
+      error: "",
+    };
+  } catch {
+    return {
+      items: [],
+      error:
+        "Não foi possível carregar as ementas demonstrativas. Tente novamente.",
+    };
+  }
+}
+
 export function EmentasManager() {
   const [
     form,
@@ -32,22 +66,39 @@ export function EmentasManager() {
     );
 
   const [
-    ementas,
-    setEmentas,
-  ] = useState<Ementa[]>(
-    () =>
-      cloneEmentasMock()
-  );
+    dataState,
+    setDataState,
+  ] =
+    useState<EmentasDataState>(
+      loadDemoEmentas
+    );
 
   const [
-    error,
-    setError,
+    editingId,
+    setEditingId,
+  ] =
+    useState<string | null>(
+      null
+    );
+
+  const [
+    formError,
+    setFormError,
   ] = useState("");
 
   const [
     success,
     setSuccess,
   ] = useState("");
+
+  const ementas =
+    dataState.items;
+
+  const dataError =
+    dataState.error;
+
+  const isEditing =
+    editingId !== null;
 
   const disciplinaSelecionada =
     useMemo(
@@ -72,8 +123,83 @@ export function EmentasManager() {
       })
     );
 
-    setError("");
+    setFormError("");
     setSuccess("");
+  }
+
+  function clearForm() {
+    setForm(
+      emptyEmentaForm
+    );
+
+    setEditingId(null);
+    setFormError("");
+    setSuccess("");
+  }
+
+  function startEdit(
+    item: Ementa
+  ) {
+    setEditingId(
+      item.id
+    );
+
+    setForm({
+      disciplinaId:
+        item.disciplinaId,
+      ementa:
+        item.ementa,
+      conteudoProgramatico:
+        item
+          .conteudoProgramatico,
+    });
+
+    setFormError("");
+    setSuccess("");
+
+    window.requestAnimationFrame(
+      () => {
+        document
+          .getElementById(
+            "ementa-form-card"
+          )
+          ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+      }
+    );
+  }
+
+  function cancelEdit() {
+    setForm(
+      emptyEmentaForm
+    );
+
+    setEditingId(null);
+    setFormError("");
+
+    setSuccess(
+      "Edição cancelada. Nenhuma alteração foi aplicada."
+    );
+  }
+
+  function retryLoad() {
+    const next =
+      loadDemoEmentas();
+
+    setDataState(
+      next
+    );
+
+    if (next.error) {
+      setSuccess("");
+      return;
+    }
+
+    setSuccess(
+      "Dados demonstrativos recarregados."
+    );
   }
 
   function handleSubmit(
@@ -82,14 +208,26 @@ export function EmentasManager() {
   ) {
     event.preventDefault();
 
+    if (dataError) {
+      setFormError(
+        "Os dados curriculares não estão disponíveis para alteração. Tente recarregar os registros."
+      );
+
+      setSuccess("");
+
+      return;
+    }
+
     const validation =
       validateEmenta(
         form,
-        ementas
+        ementas,
+        editingId ??
+          undefined
       );
 
     if (!validation.valid) {
-      setError(
+      setFormError(
         validation.message
       );
 
@@ -98,44 +236,118 @@ export function EmentasManager() {
       return;
     }
 
-    const novaEmenta =
-      createEmenta(form);
+    try {
+      if (editingId) {
+        const current =
+          ementas.find(
+            (item) =>
+              item.id ===
+              editingId
+          );
 
-    setEmentas(
-      (current) => [
-        ...current,
-        novaEmenta,
-      ]
-    );
+        if (!current) {
+          setFormError(
+            "A ementa selecionada para edição não está mais disponível."
+          );
 
-    setForm(
-      emptyEmentaForm
-    );
+          setSuccess("");
 
-    setError("");
+          return;
+        }
 
-    setSuccess(
-      "Ementa cadastrada com sucesso."
-    );
+        setDataState(
+          (state) => ({
+            ...state,
+            items:
+              state.items.map(
+                (item) =>
+                  item.id ===
+                  editingId
+                    ? {
+                        ...item,
+                        disciplinaId:
+                          form.disciplinaId,
+                        ementa:
+                          form.ementa.trim(),
+                        conteudoProgramatico:
+                          form
+                            .conteudoProgramatico
+                            .trim(),
+                      }
+                    : item
+              ),
+          })
+        );
+
+        setForm(
+          emptyEmentaForm
+        );
+
+        setEditingId(null);
+        setFormError("");
+
+        setSuccess(
+          "Ementa atualizada com sucesso."
+        );
+
+        return;
+      }
+
+      const novaEmenta =
+        createEmenta(form);
+
+      setDataState(
+        (state) => ({
+          ...state,
+          items: [
+            ...state.items,
+            novaEmenta,
+          ],
+        })
+      );
+
+      setForm(
+        emptyEmentaForm
+      );
+
+      setFormError("");
+
+      setSuccess(
+        "Ementa cadastrada com sucesso."
+      );
+    } catch {
+      setFormError(
+        "Não foi possível processar a alteração. Os dados digitados foram preservados para uma nova tentativa."
+      );
+
+      setSuccess("");
+    }
   }
 
   return (
     <div className="ementas-stack">
-      <section className="ementas-form-card">
+      <section
+        id="ementa-form-card"
+        className="ementas-form-card"
+      >
         <div className="ementas-heading">
           <div>
             <span className="turmas-kicker">
-              CADASTRO
+              {isEditing
+                ? "EDIÇÃO"
+                : "CADASTRO"}
             </span>
 
             <h2>
-              Nova ementa
+              {isEditing
+                ? "Editar ementa"
+                : "Nova ementa"}
             </h2>
 
             <p>
-              Vincule a ementa e o
-              conteúdo programático
-              a uma disciplina.
+              {isEditing
+                ? "Atualize os dados da ementa selecionada."
+                : "Vincule a ementa e o conteúdo programático a uma disciplina."}
             </p>
           </div>
 
@@ -143,6 +355,23 @@ export function EmentasManager() {
             Ambiente demonstrativo
           </span>
         </div>
+
+        {isEditing && (
+          <div
+            className="turmas-message success"
+            role="status"
+            style={{
+              marginBottom: 16,
+            }}
+          >
+            Editando:{" "}
+            <strong>
+              {getDisciplinaNome(
+                form.disciplinaId
+              )}
+            </strong>
+          </div>
+        )}
 
         <form
           className="ementas-form"
@@ -277,12 +506,12 @@ export function EmentasManager() {
             </small>
           </label>
 
-          {error && (
+          {formError && (
             <div
               className="turmas-message error"
               role="alert"
             >
-              {error}
+              {formError}
             </div>
           )}
 
@@ -296,26 +525,45 @@ export function EmentasManager() {
           )}
 
           <div className="ementas-form-actions">
-            <button
-              type="button"
-              className="turmas-button secondary"
-              onClick={() => {
-                setForm(
-                  emptyEmentaForm
-                );
-                setError("");
-                setSuccess("");
-              }}
-            >
-              Limpar
-            </button>
+            {isEditing ? (
+              <>
+                <button
+                  type="button"
+                  className="turmas-button secondary"
+                  onClick={
+                    cancelEdit
+                  }
+                >
+                  Cancelar edição
+                </button>
 
-            <button
-              type="submit"
-              className="turmas-button primary"
-            >
-              Cadastrar ementa
-            </button>
+                <button
+                  type="submit"
+                  className="turmas-button primary"
+                >
+                  Salvar alterações
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="turmas-button secondary"
+                  onClick={
+                    clearForm
+                  }
+                >
+                  Limpar
+                </button>
+
+                <button
+                  type="submit"
+                  className="turmas-button primary"
+                >
+                  Cadastrar ementa
+                </button>
+              </>
+            )}
           </div>
         </form>
       </section>
@@ -343,10 +591,39 @@ export function EmentasManager() {
           </strong>
         </div>
 
-        {ementas.length === 0 ? (
+        {dataError ? (
+          <div
+            className="ementas-basic-empty"
+            role="alert"
+          >
+            <strong>
+              Não foi possível carregar os registros
+            </strong>
+
+            <p>
+              {dataError}
+            </p>
+
+            <button
+              type="button"
+              className="turmas-button secondary"
+              onClick={
+                retryLoad
+              }
+            >
+              Tentar novamente
+            </button>
+          </div>
+        ) : ementas.length === 0 ? (
           <div className="ementas-basic-empty">
-            Cadastre uma ementa
-            para visualizar o registro.
+            <strong>
+              Nenhuma ementa cadastrada.
+            </strong>
+
+            <p>
+              Utilize o formulário acima
+              para criar o primeiro registro.
+            </p>
           </div>
         ) : (
           <div className="ementas-list">
@@ -354,8 +631,8 @@ export function EmentasManager() {
               (item) => {
                 const disciplina =
                   disciplinasMock.find(
-                    (disciplina) =>
-                      disciplina.id ===
+                    (candidate) =>
+                      candidate.id ===
                       item.disciplinaId
                   );
 
@@ -383,9 +660,34 @@ export function EmentasManager() {
                         </strong>
                       </div>
 
-                      <span className="ementas-status">
-                        CADASTRADA
-                      </span>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems:
+                            "center",
+                          gap: 8,
+                          flexWrap:
+                            "wrap",
+                          justifyContent:
+                            "flex-end",
+                        }}
+                      >
+                        <span className="ementas-status">
+                          CADASTRADA
+                        </span>
+
+                        <button
+                          type="button"
+                          className="turmas-button secondary"
+                          onClick={() =>
+                            startEdit(
+                              item
+                            )
+                          }
+                        >
+                          Editar
+                        </button>
+                      </div>
                     </div>
 
                     <div className="ementas-item-content">

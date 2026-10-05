@@ -33,7 +33,8 @@ export type EmentaValidationResult =
 
 export function validateEmenta(
   form: EmentaFormData,
-  existing: Ementa[]
+  existing: Ementa[],
+  editingId?: string
 ): EmentaValidationResult {
   const disciplina =
     disciplinasMock.find(
@@ -116,7 +117,8 @@ export function validateEmenta(
     existing.some(
       (item) =>
         item.disciplinaId ===
-        form.disciplinaId
+          form.disciplinaId &&
+        item.id !== editingId
     );
 
   if (duplicate) {
