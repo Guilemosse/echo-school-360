@@ -102,3 +102,117 @@ export function validateCurriculoMockRelations() {
     invalidEmentaIds,
   };
 }
+
+/*
+ * Task #144 — Cursos e modalidades
+ *
+ * Dados MOCK/DEMO para o fluxo acadêmico.
+ * Não representam dados reais da SEDUC.
+ */
+
+export type CursoModalidadeStatus =
+  | "Ativo"
+  | "Inativo";
+
+export type CursoModalidadeTipo =
+  | "Curso"
+  | "Modalidade";
+
+export type CursoModalidade = {
+  id: string;
+  codigo: string;
+  nome: string;
+  tipo: CursoModalidadeTipo;
+  etapas: string[];
+  status: CursoModalidadeStatus;
+};
+
+export const cursosModalidadesMock:
+  CursoModalidade[] = [
+  {
+    id: "CUR-EF",
+    codigo: "EF",
+    nome: "Ensino Fundamental",
+    tipo: "Curso",
+    etapas: [
+      "6º Ano",
+      "7º Ano",
+      "8º Ano",
+      "9º Ano",
+    ],
+    status: "Ativo",
+  },
+  {
+    id: "CUR-EI",
+    codigo: "EI",
+    nome: "Educação Infantil",
+    tipo: "Curso",
+    etapas: [
+      "Pré-escola",
+    ],
+    status: "Ativo",
+  },
+  {
+    id: "MOD-EJA",
+    codigo: "EJA",
+    nome:
+      "Educação de Jovens e Adultos",
+    tipo: "Modalidade",
+    etapas: [
+      "Etapa I",
+      "Etapa II",
+    ],
+    status: "Ativo",
+  },
+  {
+    id: "CUR-EM",
+    codigo: "EM",
+    nome: "Ensino Médio",
+    tipo: "Curso",
+    etapas: [
+      "1º Ano",
+      "2º Ano",
+      "3º Ano",
+    ],
+    status: "Ativo",
+  },
+];
+
+export function cloneCursosModalidadesMock() {
+  return cursosModalidadesMock.map(
+    (item) => ({
+      ...item,
+      etapas: [...item.etapas],
+    })
+  );
+}
+
+export function getCursoModalidadeById(
+  id?: string
+) {
+  return cursosModalidadesMock.find(
+    (item) =>
+      item.id === id
+  );
+}
+
+export function getCursoModalidadeByNome(
+  nome?: string
+) {
+  const normalized =
+    nome
+      ?.trim()
+      .toLowerCase();
+
+  if (!normalized) {
+    return undefined;
+  }
+
+  return cursosModalidadesMock.find(
+    (item) =>
+      item.nome
+        .toLowerCase() ===
+      normalized
+  );
+}
+

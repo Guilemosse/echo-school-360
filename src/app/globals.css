@@ -2827,3 +2827,211 @@ button {
     width: 100%;
   }
 }
+
+
+/* TASK #144 — CURSOS E MODALIDADES */
+
+.cursos-stack {
+  display: grid;
+  gap: 22px;
+}
+
+.cursos-panel {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px
+    rgba(15, 32, 65, 0.03);
+}
+
+.cursos-panel-header {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.cursos-panel-header h2 {
+  margin: 6px 0;
+  color: #0f2041;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.cursos-panel-header p {
+  max-width: 680px;
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.cursos-form {
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 0.7fr)
+    minmax(220px, 1.5fr)
+    minmax(150px, 0.8fr)
+    minmax(140px, 0.7fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.cursos-form label {
+  display: grid;
+  gap: 7px;
+  color: #42526a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cursos-form input,
+.cursos-form select,
+.cursos-form textarea {
+  width: 100%;
+  border: 1px solid #d7e0eb;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #20334f;
+  font: inherit;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background 140ms ease;
+}
+
+.cursos-form input,
+.cursos-form select {
+  min-height: 42px;
+  padding: 0 11px;
+}
+
+.cursos-form textarea {
+  min-height: 82px;
+  padding: 11px 12px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.cursos-form input::placeholder,
+.cursos-form textarea::placeholder {
+  color: #a0aec0;
+}
+
+.cursos-form input:focus,
+.cursos-form select:focus,
+.cursos-form textarea:focus {
+  border-color: #5374a7;
+  box-shadow:
+    0 0 0 3px
+    rgba(83, 116, 167, 0.1);
+}
+
+.cursos-full {
+  grid-column: 1 / -1;
+}
+
+.cursos-form .turmas-form-actions {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cursos-form .turmas-message {
+  margin-right: auto;
+}
+
+.cursos-status {
+  display: inline-flex;
+  min-width: 54px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.cursos-status.active {
+  border: 1px solid #cae9da;
+  background: #edf8f2;
+  color: #287258;
+}
+
+.cursos-status.inactive {
+  border: 1px solid #f0cece;
+  background: #fff1f1;
+  color: #a53b3b;
+}
+
+.cursos-empty {
+  padding: 30px;
+  border: 1px dashed #cbd5e0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #718096;
+  text-align: center;
+  font-size: 12px;
+}
+
+.cursos-panel .turmas-list-header {
+  margin-bottom: 18px;
+}
+
+.cursos-panel .turmas-search {
+  min-width: 260px;
+}
+
+.cursos-panel .turmas-table td,
+.cursos-panel .turmas-table th {
+  vertical-align: middle;
+}
+
+@media (max-width: 1100px) {
+  .cursos-form {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+}
+
+@media (max-width: 700px) {
+  .cursos-panel {
+    padding: 18px;
+  }
+
+  .cursos-panel-header {
+    flex-direction: column;
+  }
+
+  .cursos-form {
+    grid-template-columns: 1fr;
+  }
+
+  .cursos-full {
+    grid-column: auto;
+  }
+
+  .cursos-form
+  .turmas-form-actions {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cursos-panel
+  .turmas-search {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
