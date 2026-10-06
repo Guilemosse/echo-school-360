@@ -1,3 +1,5 @@
+import type { Disciplina } from "@/lib/academico/mock-data";
+
 import {
   disciplinasMock,
   professoresMock,
@@ -213,6 +215,94 @@ export function getCursoModalidadeByNome(
       item.nome
         .toLowerCase() ===
       normalized
+  );
+}
+
+/*
+ * Task #145 — Matriz Curricular
+ *
+ * Dados MOCK/DEMO.
+ * Não representam dados reais da SEDUC.
+ */
+
+export type MatrizCurricularStatus =
+  | "Ativa"
+  | "Inativa";
+
+export type MatrizCurricular = {
+  id: string;
+  codigo: string;
+  nome: string;
+  cursoId: string;
+  etapa: string;
+  disciplinaIds: string[];
+  status: MatrizCurricularStatus;
+};
+
+export const matrizesCurricularesMock:
+  MatrizCurricular[] = [
+  {
+    id: "MAT-EF-6",
+    codigo: "EF-6",
+    nome: "Matriz do 6º Ano",
+    cursoId: "CUR-EF",
+    etapa: "6º Ano",
+    disciplinaIds: [
+      "DISC-MAT",
+      "DISC-POR",
+      "DISC-CIE",
+      "DISC-HIS",
+      "DISC-GEO",
+      "DISC-EDF",
+    ],
+    status: "Ativa",
+  },
+];
+
+export function cloneMatrizesCurricularesMock() {
+  return matrizesCurricularesMock.map(
+    (item) => ({
+      ...item,
+      disciplinaIds: [
+        ...item.disciplinaIds,
+      ],
+    })
+  );
+}
+
+export function getMatrizCurricularById(
+  id?: string
+) {
+  return matrizesCurricularesMock.find(
+    (item) =>
+      item.id === id
+  );
+}
+
+export function getMatrizCargaHoraria(
+  matriz: MatrizCurricular,
+  disciplinas:
+    Disciplina[] = disciplinasMock
+) {
+  return matriz.disciplinaIds.reduce(
+    (total, disciplinaId) => {
+      const disciplina =
+        disciplinas.find(
+          (item) =>
+            item.id ===
+            disciplinaId
+        );
+
+      return (
+        total +
+        (
+          disciplina
+            ?.cargaHoraria ??
+          0
+        )
+      );
+    },
+    0
   );
 }
 

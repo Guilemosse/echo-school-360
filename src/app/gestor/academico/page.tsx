@@ -39,6 +39,18 @@ export default function Page() {
           </Link>
 
           <Link
+            href="/gestor/academico/matrizes"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Matrizes curriculares
+          </Link>
+
+          <Link
             href="/gestor/academico/grade"
             className="turmas-button secondary"
             style={{
