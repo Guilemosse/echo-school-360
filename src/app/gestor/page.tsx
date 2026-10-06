@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { DashboardMacroIndicators } from "@/components/dashboard/dashboard-macro-indicators";
 import { gestorMenu } from "@/lib/navigation/gestor";
 
 export default function GestorPage() {
@@ -10,34 +11,14 @@ export default function GestorPage() {
       title="Dashboard Executivo"
       subtitle="Visão integrada da rede educacional."
       menu={gestorMenu}
-      metrics={[
-        {
-          label: "Escolas",
-          value: "127",
-          description: "Unidades monitoradas",
-        },
-        {
-          label: "Alunos",
-          value: "45.832",
-          description: "Matrículas ativas",
-        },
-        {
-          label: "Alertas",
-          value: "18",
-          description: "4 em situação crítica",
-        },
-        {
-          label: "Frequência",
-          value: "91%",
-          description: "Média da rede",
-        },
-      ]}
     >
+      <DashboardMacroIndicators />
+
       <div
         style={{
+          marginTop: 28,
           display: "grid",
-          gridTemplateColumns:
-            "repeat(3,minmax(0,1fr))",
+          gridTemplateColumns: "repeat(3,minmax(0,1fr))",
           gap: 14,
         }}
       >
