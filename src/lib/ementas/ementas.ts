@@ -2,6 +2,10 @@ import {
   disciplinasMock,
 } from "@/lib/curriculo/mock-data";
 
+import type {
+  Disciplina,
+} from "@/lib/curriculo/mock-data";
+
 export type Ementa = {
   id: string;
   disciplinaId: string;
@@ -34,10 +38,12 @@ export type EmentaValidationResult =
 export function validateEmenta(
   form: EmentaFormData,
   existing: Ementa[],
-  editingId?: string
+  editingId?: string,
+  availableDisciplinas:
+    Disciplina[] = disciplinasMock
 ): EmentaValidationResult {
   const disciplina =
-    disciplinasMock.find(
+    availableDisciplinas.find(
       (item) =>
         item.id ===
         form.disciplinaId

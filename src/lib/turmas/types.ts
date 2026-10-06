@@ -39,6 +39,8 @@ export type Turma = {
   nome: string;
   anoSerie: string;
   curso: string;
+  cursoId?: string;
+  matrizId?: string;
   unidade: string;
   turno: Turno;
   anoLetivo: number;
@@ -55,6 +57,8 @@ export type TurmaFormData = {
   nome: string;
   anoSerie: string;
   curso: string;
+  cursoId: string;
+  matrizId: string;
   unidade: string;
   turno: Turno;
   anoLetivo: string;

@@ -3,6 +3,7 @@ export type Disciplina = {
   codigo?: string;
   nome: string;
   cargaHoraria: number;
+  cursoId?: string;
   curso?: string;
   etapa?: string;
   status?: "Ativa" | "Inativa";
@@ -23,6 +24,7 @@ export const disciplinasMock: Disciplina[] = [
     codigo: "MAT-001",
     nome: "Matemática",
     cargaHoraria: 80,
+    cursoId: "CUR-EF",
     curso: "Ensino Fundamental",
     etapa: "6º Ano",
     status: "Ativa",
@@ -35,6 +37,7 @@ export const disciplinasMock: Disciplina[] = [
     codigo: "POR-001",
     nome: "Português",
     cargaHoraria: 80,
+    cursoId: "CUR-EF",
     curso: "Ensino Fundamental",
     etapa: "6º Ano",
     status: "Ativa",
@@ -47,6 +50,7 @@ export const disciplinasMock: Disciplina[] = [
     codigo: "CIE-001",
     nome: "Ciências",
     cargaHoraria: 60,
+    cursoId: "CUR-EF",
     curso: "Ensino Fundamental",
     etapa: "6º Ano",
     status: "Ativa",
@@ -59,6 +63,7 @@ export const disciplinasMock: Disciplina[] = [
     codigo: "HIS-001",
     nome: "História",
     cargaHoraria: 60,
+    cursoId: "CUR-EF",
     curso: "Ensino Fundamental",
     etapa: "6º Ano",
     status: "Ativa",
@@ -71,6 +76,7 @@ export const disciplinasMock: Disciplina[] = [
     codigo: "GEO-001",
     nome: "Geografia",
     cargaHoraria: 60,
+    cursoId: "CUR-EF",
     curso: "Ensino Fundamental",
     etapa: "6º Ano",
     status: "Ativa",
@@ -83,6 +89,7 @@ export const disciplinasMock: Disciplina[] = [
     codigo: "EDF-001",
     nome: "Educação Física",
     cargaHoraria: 40,
+    cursoId: "CUR-EF",
     curso: "Ensino Fundamental",
     etapa: "6º Ano",
     status: "Ativa",

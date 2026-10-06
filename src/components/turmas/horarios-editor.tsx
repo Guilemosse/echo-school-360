@@ -7,11 +7,16 @@ import {
 } from "react";
 
 import {
-  disciplinasMock,
   getDisciplinaNome,
   getProfessorNome,
   professoresMock,
 } from "@/lib/curriculo/mock-data";
+
+import {
+  loadCursosModalidades,
+  loadDisciplinas,
+  loadMatrizesCurriculares,
+} from "@/lib/curriculo/storage";
 
 import {
   findHorarioConflict,
@@ -73,6 +78,27 @@ export function HorariosEditor({
   onChange,
   onClose,
 }: Props) {
+  const [
+    disciplinas,
+  ] = useState(
+    () =>
+      loadDisciplinas()
+  );
+
+  const [
+    cursos,
+  ] = useState(
+    () =>
+      loadCursosModalidades()
+  );
+
+  const [
+    matrizes,
+  ] = useState(
+    () =>
+      loadMatrizesCurriculares()
+  );
+
   const [form, setForm] =
     useState<HorarioForm>(
       emptyForm
@@ -92,6 +118,86 @@ export function HorariosEditor({
     useState<string | null>(
       null
     );
+
+  const disciplinasDisponiveis =
+    useMemo(() => {
+      const curso =
+        cursos.find(
+          (item) =>
+            item.id ===
+            turma.cursoId
+        ) ??
+        cursos.find(
+          (item) =>
+            item.nome ===
+            turma.curso
+        );
+
+      const matriz =
+        matrizes.find(
+          (item) =>
+            item.id ===
+            turma.matrizId
+        ) ??
+        matrizes.find(
+          (item) =>
+            item.status ===
+              "Ativa" &&
+            item.cursoId ===
+              curso?.id &&
+            item.etapa ===
+              turma.anoSerie
+        );
+
+      if (matriz) {
+        return disciplinas.filter(
+          (item) =>
+            matriz
+              .disciplinaIds
+              .includes(
+                item.id
+              ) &&
+            (
+              item.status ??
+              "Ativa"
+            ) === "Ativa"
+        );
+      }
+
+      const compatíveis =
+        disciplinas.filter(
+          (item) =>
+            (
+              item.status ??
+              "Ativa"
+            ) === "Ativa" &&
+            (
+              !item.curso ||
+              item.curso ===
+                turma.curso
+            ) &&
+            (
+              !item.etapa ||
+              item.etapa ===
+                turma.anoSerie
+            )
+        );
+
+      return compatíveis.length
+        ? compatíveis
+        : disciplinas.filter(
+            (item) =>
+              (
+                item.status ??
+                "Ativa"
+              ) === "Ativa"
+          );
+    }, [
+      cursos,
+      disciplinas,
+      matrizes,
+      turma,
+    ]);
 
   const professoresDisponiveis =
     useMemo(() => {
@@ -390,7 +496,7 @@ export function HorariosEditor({
               Selecione...
             </option>
 
-            {disciplinasMock.map(
+            {disciplinasDisponiveis.map(
               (disciplina) => (
                 <option
                   key={

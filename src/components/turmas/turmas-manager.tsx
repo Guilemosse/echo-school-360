@@ -10,6 +10,16 @@ import {
 import { turmasMock } from "@/lib/turmas/mock-data";
 
 import {
+  loadCursosModalidades,
+  loadMatrizesCurriculares,
+} from "@/lib/curriculo/storage";
+
+import type {
+  CursoModalidade,
+  MatrizCurricular,
+} from "@/lib/curriculo/mock-data";
+
+import {
   findTurmaScheduleConflict,
 } from "@/lib/turmas/conflicts";
 import { HorariosEditor } from "@/components/turmas/horarios-editor";
@@ -32,7 +42,9 @@ const STORAGE_KEY = "echo_school_turmas";
 const emptyForm: TurmaFormData = {
   nome: "",
   anoSerie: "",
-  curso: "Ensino Fundamental",
+  curso: "",
+  cursoId: "",
+  matrizId: "",
   unidade: "",
   turno: "Matutino",
   anoLetivo: "2026",
@@ -80,6 +92,20 @@ function loadTurmas(): Turma[] {
 }
 
 export function TurmasManager() {
+  const [
+    cursos,
+    setCursos,
+  ] = useState<
+    CursoModalidade[]
+  >([]);
+
+  const [
+    matrizes,
+    setMatrizes,
+  ] = useState<
+    MatrizCurricular[]
+  >([]);
+
   const [turmas, setTurmas] =
     useState<Turma[]>(turmasMock);
 
@@ -108,7 +134,98 @@ export function TurmasManager() {
   useEffect(() => {
     const timer =
       window.setTimeout(() => {
-        setTurmas(loadTurmas());
+        const loadedCursos =
+          loadCursosModalidades();
+
+        const loadedMatrizes =
+          loadMatrizesCurriculares();
+
+        const loadedTurmas =
+          loadTurmas().map(
+            (turma) => {
+              const curso =
+                loadedCursos.find(
+                  (item) =>
+                    item.id ===
+                    turma.cursoId
+                ) ??
+                loadedCursos.find(
+                  (item) =>
+                    item.nome ===
+                    turma.curso
+                );
+
+              const matriz =
+                loadedMatrizes.find(
+                  (item) =>
+                    item.id ===
+                    turma.matrizId
+                ) ??
+                loadedMatrizes.find(
+                  (item) =>
+                    item.cursoId ===
+                      curso?.id &&
+                    item.etapa ===
+                      turma.anoSerie &&
+                    item.status ===
+                      "Ativa"
+                );
+
+              return {
+                ...turma,
+                cursoId:
+                  curso?.id ??
+                  turma.cursoId,
+                matrizId:
+                  matriz?.id ??
+                  turma.matrizId,
+              };
+            }
+          );
+
+        setCursos(
+          loadedCursos
+        );
+
+        setMatrizes(
+          loadedMatrizes
+        );
+
+        setTurmas(
+          loadedTurmas
+        );
+
+        const firstCourse =
+          loadedCursos.find(
+            (item) =>
+              item.status ===
+              "Ativo"
+          );
+
+        setForm(
+          (current) => {
+            if (
+              current.cursoId
+            ) {
+              return current;
+            }
+
+            return {
+              ...current,
+              curso:
+                firstCourse
+                  ?.nome ?? "",
+              cursoId:
+                firstCourse
+                  ?.id ?? "",
+              anoSerie:
+                firstCourse
+                  ?.etapas[0] ??
+                "",
+              matrizId: "",
+            };
+          }
+        );
       }, 0);
 
     return () => {
@@ -130,17 +247,129 @@ export function TurmasManager() {
     setSuccess(null);
   }
 
+  const selectedCourse =
+    useMemo(
+      () =>
+        cursos.find(
+          (item) =>
+            item.id ===
+            form.cursoId
+        ) ?? null,
+      [
+        cursos,
+        form.cursoId,
+      ]
+    );
+
+  const matrizesDisponiveis =
+    useMemo(
+      () =>
+        matrizes.filter(
+          (item) =>
+            item.status ===
+              "Ativa" &&
+            item.cursoId ===
+              form.cursoId &&
+            item.etapa ===
+              form.anoSerie
+        ),
+      [
+        matrizes,
+        form.cursoId,
+        form.anoSerie,
+      ]
+    );
+
+  function handleCursoChange(
+    cursoId: string
+  ) {
+    const curso =
+      cursos.find(
+        (item) =>
+          item.id ===
+          cursoId
+      );
+
+    const etapa =
+      curso?.etapas[0] ??
+      "";
+
+    const matriz =
+      matrizes.find(
+        (item) =>
+          item.status ===
+            "Ativa" &&
+          item.cursoId ===
+            cursoId &&
+          item.etapa ===
+            etapa
+      );
+
+    setForm(
+      (current) => ({
+        ...current,
+        curso:
+          curso?.nome ??
+          "",
+        cursoId,
+        anoSerie:
+          etapa,
+        matrizId:
+          matriz?.id ??
+          "",
+      })
+    );
+
+    clearMessages();
+  }
+
+  function handleEtapaChange(
+    etapa: string
+  ) {
+    const matriz =
+      matrizes.find(
+        (item) =>
+          item.status ===
+            "Ativa" &&
+          item.cursoId ===
+            form.cursoId &&
+          item.etapa ===
+            etapa
+      );
+
+    setForm(
+      (current) => ({
+        ...current,
+        anoSerie:
+          etapa,
+        matrizId:
+          matriz?.id ??
+          "",
+      })
+    );
+
+    clearMessages();
+  }
+
   function validate() {
     if (!form.nome.trim()) {
       return "Informe o nome da turma.";
     }
 
-    if (!form.anoSerie.trim()) {
-      return "Informe o ano ou série.";
+    if (
+      !form.cursoId ||
+      !selectedCourse
+    ) {
+      return "Selecione um curso ou modalidade válido.";
     }
 
-    if (!form.curso.trim()) {
-      return "Informe o curso ou modalidade.";
+    if (
+      !form.anoSerie ||
+      !selectedCourse.etapas.includes(
+        form.anoSerie
+      )
+    ) {
+      return "Selecione uma etapa/período válida.";
     }
 
     if (!form.unidade.trim()) {
@@ -235,7 +464,13 @@ export function TurmasManager() {
         anoSerie:
           form.anoSerie.trim(),
         curso:
+          selectedCourse?.nome ??
           form.curso.trim(),
+        cursoId:
+          form.cursoId,
+        matrizId:
+          form.matrizId ||
+          undefined,
         unidade:
           form.unidade.trim(),
         turno:
@@ -319,7 +554,13 @@ export function TurmasManager() {
         anoSerie:
           form.anoSerie.trim(),
         curso:
+          selectedCourse?.nome ??
           form.curso.trim(),
+        cursoId:
+          form.cursoId,
+        matrizId:
+          form.matrizId ||
+          undefined,
         unidade:
           form.unidade.trim(),
         turno: form.turno,
@@ -360,7 +601,35 @@ export function TurmasManager() {
       nome: turma.nome,
       anoSerie:
         turma.anoSerie,
-      curso: turma.curso,
+      curso:
+        turma.curso,
+      cursoId:
+        turma.cursoId ??
+        cursos.find(
+          (item) =>
+            item.nome ===
+            turma.curso
+        )?.id ??
+        "",
+      matrizId:
+        turma.matrizId ??
+        matrizes.find(
+          (item) =>
+            item.cursoId ===
+              (
+                turma.cursoId ??
+                cursos.find(
+                  (course) =>
+                    course.nome ===
+                    turma.curso
+                )?.id
+              ) &&
+            item.etapa ===
+              turma.anoSerie &&
+            item.status ===
+              "Ativa"
+        )?.id ??
+        "",
       unidade:
         turma.unidade,
       turno: turma.turno,
@@ -610,61 +879,133 @@ export function TurmasManager() {
           </label>
 
           <label>
-            Ano / Série *
-            <input
-              value={
-                form.anoSerie
-              }
-              placeholder="Ex.: 8º Ano"
-              onChange={(
-                event
-              ) =>
-                setForm(
-                  (
-                    current
-                  ) => ({
-                    ...current,
-                    anoSerie:
-                      event
-                        .target
-                        .value,
-                  })
-                )
-              }
-            />
-          </label>
-
-          <label>
             Curso / Modalidade *
             <select
               value={
-                form.curso
+                form.cursoId
+              }
+              onChange={(
+                event
+              ) =>
+                handleCursoChange(
+                  event.target
+                    .value
+                )
+              }
+            >
+              <option value="">
+                Selecione
+              </option>
+
+              {cursos
+                .filter(
+                  (item) =>
+                    item.status ===
+                      "Ativo" ||
+                    item.id ===
+                      form.cursoId
+                )
+                .map(
+                  (item) => (
+                    <option
+                      key={
+                        item.id
+                      }
+                      value={
+                        item.id
+                      }
+                    >
+                      {
+                        item.nome
+                      }
+                    </option>
+                  )
+                )}
+            </select>
+          </label>
+
+          <label>
+            Etapa / Série *
+            <select
+              value={
+                form.anoSerie
+              }
+              disabled={
+                !selectedCourse
+              }
+              onChange={(
+                event
+              ) =>
+                handleEtapaChange(
+                  event.target
+                    .value
+                )
+              }
+            >
+              <option value="">
+                Selecione
+              </option>
+
+              {selectedCourse
+                ?.etapas
+                .map(
+                  (etapa) => (
+                    <option
+                      key={
+                        etapa
+                      }
+                      value={
+                        etapa
+                      }
+                    >
+                      {etapa}
+                    </option>
+                  )
+                )}
+            </select>
+          </label>
+
+          <label>
+            Matriz curricular
+            <select
+              value={
+                form.matrizId
               }
               onChange={(
                 event
               ) =>
                 setForm(
-                  (
-                    current
-                  ) => ({
+                  (current) => ({
                     ...current,
-                    curso:
-                      event
-                        .target
+                    matrizId:
+                      event.target
                         .value,
                   })
                 )
               }
             >
-              <option>
-                Ensino Fundamental
+              <option value="">
+                {matrizesDisponiveis.length
+                  ? "Selecione"
+                  : "Sem matriz cadastrada"}
               </option>
-              <option>
-                Educação Infantil
-              </option>
-              <option>
-                Educação de Jovens e Adultos
-              </option>
+
+              {matrizesDisponiveis.map(
+                (matriz) => (
+                  <option
+                    key={
+                      matriz.id
+                    }
+                    value={
+                      matriz.id
+                    }
+                  >
+                    {
+                      matriz.nome
+                    }
+                  </option>
+                )
+              )}
             </select>
           </label>
 

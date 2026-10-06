@@ -1,16 +1,20 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
 
-import {
-  cloneEmentasMock,
-  disciplinasMock,
-  getDisciplinaNome,
-  validateCurriculoMockRelations,
+import type {
+  Disciplina,
 } from "@/lib/curriculo/mock-data";
+
+import {
+  loadDisciplinas,
+  loadEmentas,
+  saveEmentas,
+} from "@/lib/curriculo/storage";
 
 import {
   createEmenta,
@@ -28,13 +32,24 @@ type EmentasDataState = {
   error: string;
 };
 
-function loadDemoEmentas():
-  EmentasDataState {
+function loadDemoEmentas(
+  disciplinas: Disciplina[]
+): EmentasDataState {
   try {
-    const relations =
-      validateCurriculoMockRelations();
+    const items =
+      loadEmentas();
 
-    if (!relations.valid) {
+    const invalid =
+      items.some(
+        (ementa) =>
+          !disciplinas.some(
+            (disciplina) =>
+              disciplina.id ===
+              ementa.disciplinaId
+          )
+      );
+
+    if (invalid) {
       return {
         items: [],
         error:
@@ -43,8 +58,7 @@ function loadDemoEmentas():
     }
 
     return {
-      items:
-        cloneEmentasMock(),
+      items,
       error: "",
     };
   } catch {
@@ -58,6 +72,14 @@ function loadDemoEmentas():
 
 export function EmentasManager() {
   const [
+    disciplinas,
+  ] =
+    useState<Disciplina[]>(
+      () =>
+        loadDisciplinas()
+    );
+
+  const [
     form,
     setForm,
   ] =
@@ -70,7 +92,10 @@ export function EmentasManager() {
     setDataState,
   ] =
     useState<EmentasDataState>(
-      loadDemoEmentas
+      () =>
+        loadDemoEmentas(
+          disciplinas
+        )
     );
 
   const [
@@ -91,6 +116,27 @@ export function EmentasManager() {
     setSuccess,
   ] = useState("");
 
+  useEffect(() => {
+    if (!dataState.error) {
+      saveEmentas(
+        dataState.items
+      );
+    }
+  }, [dataState]);
+
+  function getDisciplinaNomeAtual(
+    disciplinaId?: string
+  ) {
+    return (
+      disciplinas.find(
+        (item) =>
+          item.id ===
+          disciplinaId
+      )?.nome ??
+      "Não definida"
+    );
+  }
+
   const ementas =
     dataState.items;
 
@@ -103,12 +149,15 @@ export function EmentasManager() {
   const disciplinaSelecionada =
     useMemo(
       () =>
-        disciplinasMock.find(
+        disciplinas.find(
           (item) =>
             item.id ===
             form.disciplinaId
         ),
-      [form.disciplinaId]
+      [
+        disciplinas,
+        form.disciplinaId,
+      ]
     );
 
   function updateField(
@@ -186,7 +235,7 @@ export function EmentasManager() {
 
   function retryLoad() {
     const next =
-      loadDemoEmentas();
+      loadDemoEmentas(disciplinas);
 
     setDataState(
       next
@@ -223,7 +272,8 @@ export function EmentasManager() {
         form,
         ementas,
         editingId ??
-          undefined
+          undefined,
+        disciplinas
       );
 
     if (!validation.valid) {
@@ -366,7 +416,7 @@ export function EmentasManager() {
           >
             Editando:{" "}
             <strong>
-              {getDisciplinaNome(
+              {getDisciplinaNomeAtual(
                 form.disciplinaId
               )}
             </strong>
@@ -403,7 +453,7 @@ export function EmentasManager() {
                 Selecione
               </option>
 
-              {disciplinasMock.map(
+              {disciplinas.map(
                 (disciplina) => (
                   <option
                     key={
@@ -630,7 +680,7 @@ export function EmentasManager() {
             {ementas.map(
               (item) => {
                 const disciplina =
-                  disciplinasMock.find(
+                  disciplinas.find(
                     (candidate) =>
                       candidate.id ===
                       item.disciplinaId
@@ -647,7 +697,7 @@ export function EmentasManager() {
                       <div>
                         <span>
                           {
-                            getDisciplinaNome(
+                            getDisciplinaNomeAtual(
                               item.disciplinaId
                             )
                           }
