@@ -23,6 +23,15 @@ import type {
 } from "@/lib/professor/schedule";
 
 import {
+  formatDecisionDateTime,
+  getDecisionHistoryFor,
+} from "@/lib/professor/decision-history";
+
+import type {
+  DecisionHistoryEntry,
+} from "@/lib/professor/decision-history";
+
+import {
   turmasMock,
 } from "@/lib/turmas/mock-data";
 
@@ -81,6 +90,14 @@ export function SolicitacaoDetail({
   const [loaded, setLoaded] =
     useState(false);
 
+  const [
+    decisionHistory,
+    setDecisionHistory,
+  ] =
+    useState<
+      DecisionHistoryEntry[]
+    >([]);
+
   useEffect(() => {
     const timer =
       window.setTimeout(
@@ -93,6 +110,12 @@ export function SolicitacaoDetail({
             loadTurmas()
           );
 
+          setDecisionHistory(
+            getDecisionHistoryFor(
+              solicitacaoId
+            )
+          );
+
           setLoaded(true);
         },
         0
@@ -102,7 +125,7 @@ export function SolicitacaoDetail({
       window.clearTimeout(
         timer
       );
-  }, []);
+  }, [solicitacaoId]);
 
   const solicitacao =
     ajustes.find(
@@ -357,12 +380,10 @@ export function SolicitacaoDetail({
           </h3>
 
           <p>
-            O detalhe está preparado
-            para o fluxo administrativo.
-            A evolução das ações formais
-            de deferimento e
-            indeferimento pertence à
-            task #166.
+            O status abaixo representa
+            a decisão administrativa
+            atualmente registrada para
+            esta solicitação.
           </p>
         </div>
 
@@ -377,6 +398,67 @@ export function SolicitacaoDetail({
             solicitacao.status
           }
         </span>
+      </section>
+
+      <section className="request-observation-panel">
+        <span className="turmas-kicker">
+          HISTÓRICO / STATUS
+        </span>
+
+        <h3>
+          Movimentações da decisão
+        </h3>
+
+        {decisionHistory.length ===
+        0 ? (
+          <p>
+            Nenhuma transição foi
+            registrada após a ativação
+            do histórico. O status atual{" "}
+            <strong>
+              {solicitacao.status}
+            </strong>{" "}
+            foi migrado do registro
+            demonstrativo já existente.
+          </p>
+        ) : (
+          <div className="request-detail-grid">
+            {decisionHistory.map(
+              (entry) => (
+                <article
+                  key={
+                    entry.id
+                  }
+                >
+                  <span>
+                    {
+                      formatDecisionDateTime(
+                        entry.decidedAt
+                      )
+                    }
+                  </span>
+
+                  <strong>
+                    {
+                      entry.fromStatus
+                    }
+                    {" → "}
+                    {
+                      entry.toStatus
+                    }
+                  </strong>
+
+                  <small>
+                    Decisão registrada por{" "}
+                    {
+                      entry.decidedBy
+                    }
+                  </small>
+                </article>
+              )
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

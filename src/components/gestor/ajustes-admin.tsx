@@ -24,6 +24,11 @@ import {
   findExceptionalAdjustmentConflict,
 } from "@/lib/professor/adjustment-conflicts";
 
+import {
+  appendDecisionHistory,
+  getCurrentDecisionActor,
+} from "@/lib/professor/decision-history";
+
 import type {
   AjusteAula,
   StatusAjusteAula,
@@ -174,6 +179,13 @@ export function AjustesAdmin() {
       return;
     }
 
+    if (
+      target.status ===
+      status
+    ) {
+      return;
+    }
+
     /*
      * #168
      * Antes de deferir, valida
@@ -214,6 +226,21 @@ export function AjustesAdmin() {
               }
             : ajuste
       );
+
+    /*
+     * #169
+     * Registra somente decisões efetivadas.
+     * Tentativas bloqueadas por conflito
+     * não entram no histórico.
+     */
+    appendDecisionHistory({
+      ajusteId: id,
+      fromStatus:
+        target.status,
+      toStatus: status,
+      decidedBy:
+        getCurrentDecisionActor(),
+    });
 
     setConflictMessage(null);
     setAjustes(next);
