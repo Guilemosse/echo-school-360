@@ -7,6 +7,15 @@ import {
   loadDisciplinas,
 } from "@/lib/curriculo/storage";
 
+import {
+  findAcademicCalendarConflicts,
+  getAcademicCalendarEventConflicts,
+} from "@/lib/academico/calendar-conflicts";
+
+import type {
+  AcademicCalendarConflict,
+} from "@/lib/academico/calendar-conflicts";
+
 import { turmasMock } from "@/lib/turmas/mock-data";
 
 import type {
@@ -40,6 +49,7 @@ export type AcademicCalendarEvent = {
   disciplinaNome: string;
   professorId?: string;
   professorNome: string;
+  conflicts: AcademicCalendarConflict[];
 };
 
 function normalizeTurmas(
@@ -99,6 +109,11 @@ export function buildAcademicCalendarEvents(
   const disciplinas =
     loadDisciplinas();
 
+  const conflicts =
+    findAcademicCalendarConflicts(
+      turmas
+    );
+
   return turmas
     .flatMap((turma) =>
       turma.horarios.map(
@@ -139,6 +154,15 @@ export function buildAcademicCalendarEvents(
             getProfessorNome(
               horario.professorId
             ),
+
+          conflicts:
+            getAcademicCalendarEventConflicts({
+              conflicts,
+              turmaId:
+                turma.id,
+              horarioId:
+                horario.id,
+            }),
         })
       )
     )

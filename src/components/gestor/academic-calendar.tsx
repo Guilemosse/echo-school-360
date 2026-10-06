@@ -212,6 +212,28 @@ export function AcademicCalendar() {
       [eventosFiltrados]
     );
 
+  const conflitosCalendario =
+    useMemo(() => {
+      const unique =
+        new Map(
+          eventos
+            .flatMap(
+              (evento) =>
+                evento.conflicts
+            )
+            .map(
+              (conflict) => [
+                conflict.id,
+                conflict,
+              ]
+            )
+        );
+
+      return Array.from(
+        unique.values()
+      );
+    }, [eventos]);
+
   const hasFilters =
     Boolean(
       periodo ||
@@ -227,6 +249,72 @@ export function AcademicCalendar() {
 
   return (
     <div className="academic-calendar-stack">
+      <section
+        className={
+          "academic-calendar-conflicts " +
+          (
+            conflitosCalendario.length
+              ? "has-conflicts"
+              : "no-conflicts"
+          )
+        }
+      >
+        <div>
+          <span className="turmas-kicker">
+            VALIDAÇÃO DE CONFLITOS
+          </span>
+
+          <h2>
+            {conflitosCalendario.length
+              ? `${conflitosCalendario.length} conflito(s) identificado(s)`
+              : "Nenhum conflito identificado"}
+          </h2>
+
+          <p>
+            Verificação reutilizável de turma,
+            sala e professor antes de alterações
+            no calendário.
+          </p>
+        </div>
+
+        {conflitosCalendario.length > 0 && (
+          <div className="academic-calendar-conflict-list">
+            {conflitosCalendario
+              .slice(0, 5)
+              .map(
+                (conflict) => (
+                  <article
+                    key={
+                      conflict.id
+                    }
+                  >
+                    <strong>
+                      {
+                        conflict.type
+                      }
+                    </strong>
+
+                    <span>
+                      {
+                        conflict.message
+                      }
+                    </span>
+                  </article>
+                )
+              )}
+
+            {conflitosCalendario.length > 5 && (
+              <small>
+                +
+                {conflitosCalendario.length - 5}
+                {" "}
+                conflito(s) adicional(is).
+              </small>
+            )}
+          </div>
+        )}
+      </section>
+
       <section className="academic-calendar-summary">
         <article>
           <span>
