@@ -2409,3 +2409,186 @@ button {
     flex-direction: column;
   }
 }
+
+/* ==========================================================
+   DASHBOARD EXECUTIVO - INDICADORES MACRO
+========================================================== */
+
+.dashboard-section-heading {
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dashboard-section-kicker {
+  color: #5272a4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.dashboard-section-heading h2 {
+  margin: 5px 0 4px;
+  color: #142b52;
+  font-size: 18px;
+}
+
+.dashboard-section-heading p {
+  margin: 0;
+  color: #7a8799;
+  font-size: 11px;
+}
+
+.dashboard-section-note {
+  color: #98a2b3;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.dashboard-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dashboard-macro-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-macro-card {
+  min-height: 164px;
+  padding: 17px;
+  border: 1px solid #e0e6ee;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.dashboard-macro-card-link:hover .dashboard-macro-card {
+  border-color: #cbd6e5;
+  box-shadow: 0 8px 20px rgba(15, 32, 65, .06);
+  transform: translateY(-1px);
+}
+
+.dashboard-macro-card-critico {
+  border-color: #f0d4d4;
+}
+
+.dashboard-macro-card-atencao {
+  border-color: #efe0b9;
+}
+
+.dashboard-macro-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dashboard-macro-label {
+  color: #78869c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dashboard-macro-status {
+  padding: 5px 7px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+
+.dashboard-macro-value {
+  margin: 12px 0 4px;
+  display: block;
+  color: #172e55;
+  font-size: 28px;
+  letter-spacing: -.025em;
+}
+
+.dashboard-macro-description {
+  min-height: 28px;
+  margin: 0;
+  color: #98a2b3;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.dashboard-macro-trend {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.dashboard-macro-trend-positivo {
+  color: #28765a;
+}
+
+.dashboard-macro-trend-atencao {
+  color: #956811;
+}
+
+.dashboard-macro-trend-critico {
+  color: #a33434;
+}
+
+.dashboard-macro-link {
+  margin-top: 12px;
+  display: block;
+  color: #25599a;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-macro-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-macro-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================
+   CADASTRO DE DISCIPLINAS
+========================================================== */
+.disciplinas-stack { display: grid; gap: 20px; }
+.disciplinas-panel { padding: 24px; border: 1px solid #e0e6ee; border-radius: 16px; background: #fff; }
+.disciplinas-panel-header { margin-bottom: 22px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.disciplinas-panel h2 { margin: 6px 0; color: #10254a; font-size: 20px; }
+.disciplinas-panel-header p, .disciplinas-list-header p { margin: 0; color: #7a8799; font-size: 12px; }
+.disciplinas-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.disciplinas-form label { display: grid; gap: 7px; color: #42526a; font-size: 11px; font-weight: 700; }
+.disciplinas-form input, .disciplinas-form select, .disciplinas-form textarea { width: 100%; border: 1px solid #d9e1eb; border-radius: 9px; outline: none; background: #fff; color: #20334f; font-size: 12px; }
+.disciplinas-form input, .disciplinas-form select { min-height: 42px; padding: 0 11px; }
+.disciplinas-form textarea { min-height: 92px; padding: 11px; resize: vertical; line-height: 1.5; }
+.disciplinas-form input:focus, .disciplinas-form select:focus, .disciplinas-form textarea:focus { border-color: #5374a7; box-shadow: 0 0 0 3px rgba(83,116,167,.1); }
+.disciplinas-full { grid-column: 1 / -1; }
+.disciplinas-status { display: inline-block; padding: 5px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; }
+.disciplinas-status.active { background: #edf8f2; color: #287258; }
+.disciplinas-status.inactive { background: #fff1f1; color: #a53b3b; }
+.disciplinas-empty { padding: 28px; border: 1px dashed #d7dfe9; border-radius: 11px; color: #8995a6; text-align: center; font-size: 11px; }
+.disciplinas-detail { border-color: #d6e1ee; background: #fafdff; }
+.disciplinas-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.disciplinas-detail-grid article { padding: 16px; border: 1px solid #e1e8f0; border-radius: 12px; background: #fff; }
+.disciplinas-detail-grid article span { display: block; margin-bottom: 8px; color: #536b8a; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.disciplinas-detail-grid article p { margin: 0; color: #536177; font-size: 11px; line-height: 1.6; white-space: pre-line; }
+@media (max-width: 900px) { .disciplinas-form { grid-template-columns: repeat(2,minmax(0,1fr)); } .disciplinas-detail-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .disciplinas-form { grid-template-columns: 1fr; } .disciplinas-full { grid-column: auto; } .disciplinas-panel-header { flex-direction: column; } }
