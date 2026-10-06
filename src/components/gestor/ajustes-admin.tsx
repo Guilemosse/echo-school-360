@@ -20,6 +20,10 @@ import {
   saveAjustes,
 } from "@/lib/professor/schedule";
 
+import {
+  findExceptionalAdjustmentConflict,
+} from "@/lib/professor/adjustment-conflicts";
+
 import type {
   AjusteAula,
   StatusAjusteAula,
@@ -126,6 +130,14 @@ export function AjustesAdmin() {
   const [search, setSearch] =
     useState("");
 
+  const [
+    conflictMessage,
+    setConflictMessage,
+  ] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
+
   useEffect(() => {
     const timer =
       window.setTimeout(
@@ -152,14 +164,46 @@ export function AjustesAdmin() {
     id: string,
     status: StatusAjusteAula
   ) {
+    const target =
+      ajustes.find(
+        (ajuste) =>
+          ajuste.id === id
+      );
+
+    if (!target) {
+      return;
+    }
+
     /*
-     * Mantém o comportamento já existente
-     * da Sprint anterior.
+     * #168
+     * Antes de deferir, valida
+     * conflitos da aula excepcional.
      *
-     * A evolução formal do fluxo de
-     * deferimento/indeferimento pertence
-     * à task #166.
+     * Indeferimento não depende
+     * dessa validação.
      */
+    if (
+      status ===
+      "Aprovada"
+    ) {
+      const conflict =
+        findExceptionalAdjustmentConflict({
+          ajuste: target,
+          ajustes,
+          turmas,
+        });
+
+      if (conflict) {
+        setConflictMessage({
+          id,
+          message:
+            conflict.message,
+        });
+
+        return;
+      }
+    }
+
     const next =
       ajustes.map(
         (ajuste) =>
@@ -171,6 +215,7 @@ export function AjustesAdmin() {
             : ajuste
       );
 
+    setConflictMessage(null);
     setAjustes(next);
     saveAjustes(next);
   }
@@ -593,6 +638,21 @@ export function AjustesAdmin() {
                         </em>
                       )}
                     </div>
+
+                    {conflictMessage?.id ===
+                      ajuste.id && (
+                      <div
+                        className="turmas-message error"
+                        role="alert"
+                      >
+                        <strong>
+                          Aprovação bloqueada.
+                        </strong>{" "}
+                        {
+                          conflictMessage.message
+                        }
+                      </div>
+                    )}
 
                     <div className="admin-adjustment-actions request-queue-actions">
                       <Link
