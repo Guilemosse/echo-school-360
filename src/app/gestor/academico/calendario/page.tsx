@@ -3,6 +3,10 @@ import {
 } from "@/components/gestor/academic-calendar";
 
 import {
+  AcademicRemanejamentoSimulator,
+} from "@/components/gestor/academic-remanejamento-simulator";
+
+import {
   ProfileShell,
 } from "@/components/profile/profile-shell";
 
@@ -19,6 +23,7 @@ export default function AcademicCalendarPage() {
       subtitle="Visão administrativa das aulas, turmas, disciplinas e horários."
       menu={gestorMenu}
     >
+      <AcademicRemanejamentoSimulator />
       <AcademicCalendar />
     </ProfileShell>
   );
