@@ -3275,3 +3275,267 @@ button {
     align-items: stretch;
   }
 }
+
+/* ==========================================================
+   Calendário Acadêmico Administrativo
+   Tasks #158 e #159
+   ========================================================== */
+
+.academic-calendar-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.academic-calendar-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.academic-calendar-summary article {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.academic-calendar-summary span,
+.academic-calendar-summary strong {
+  display: block;
+}
+
+.academic-calendar-summary span {
+  margin-bottom: 8px;
+  color: #718096;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.academic-calendar-summary strong {
+  color: #0f2041;
+  font-size: 1.75rem;
+}
+
+.academic-calendar-filters,
+.academic-calendar-panel {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.academic-calendar-filters-heading,
+.academic-calendar-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.academic-calendar-filters h2,
+.academic-calendar-panel h2 {
+  margin: 4px 0 0;
+  color: #0f2041;
+}
+
+.academic-calendar-filters p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 0.9rem;
+}
+
+.academic-calendar-filter-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.academic-calendar-filter-grid label {
+  display: grid;
+  gap: 7px;
+  color: #4a5568;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.academic-calendar-filter-grid select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1a202c;
+  font: inherit;
+}
+
+.academic-calendar-filter-grid select:focus {
+  border-color: #2b6cb0;
+  outline: 2px solid rgba(43, 108, 176, 0.12);
+  outline-offset: 1px;
+}
+
+.academic-calendar-clear {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #2b6cb0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.academic-calendar-clear:disabled {
+  color: #a0aec0;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.academic-calendar-result-count {
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #edf2f7;
+  color: #4a5568;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.academic-calendar-scroll {
+  margin-top: 18px;
+  overflow-x: auto;
+}
+
+.academic-calendar-week {
+  display: grid;
+  grid-template-columns:
+    repeat(5, minmax(170px, 1fr));
+  gap: 10px;
+  min-width: 900px;
+}
+
+.academic-calendar-day {
+  min-width: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.academic-calendar-day > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f1f5f9;
+}
+
+.academic-calendar-day > header strong {
+  color: #0f2041;
+  font-size: 0.82rem;
+}
+
+.academic-calendar-day > header span {
+  color: #718096;
+  font-size: 0.72rem;
+}
+
+.academic-calendar-day-body {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+
+.academic-calendar-day-empty {
+  padding: 18px 8px;
+  color: #a0aec0;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.academic-calendar-event {
+  display: grid;
+  gap: 4px;
+  padding: 11px;
+  border: 1px solid #d9e2ec;
+  border-left: 4px solid #2b6cb0;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.academic-calendar-event time {
+  color: #2b6cb0;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.academic-calendar-event strong {
+  color: #0f2041;
+  font-size: 0.86rem;
+}
+
+.academic-calendar-event span {
+  color: #2d3748;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.academic-calendar-event p {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.76rem;
+}
+
+.academic-calendar-event small {
+  color: #718096;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.academic-calendar-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 36px 20px;
+  border: 1px dashed #cbd5e0;
+  border-radius: 12px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.academic-calendar-empty strong {
+  color: #0f2041;
+}
+
+.academic-calendar-empty p {
+  max-width: 520px;
+  margin: 0 0 6px;
+  color: #718096;
+}
+
+.academic-calendar-empty a {
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .academic-calendar-summary,
+  .academic-calendar-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .academic-calendar-filters-heading,
+  .academic-calendar-panel-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .academic-calendar-clear {
+    align-self: flex-start;
+  }
+}
