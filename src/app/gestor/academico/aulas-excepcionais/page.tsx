@@ -7,8 +7,8 @@ export default function Page() {
     <ProfileShell
       roleLabel="Gestor / Secretaria / Coordenação"
       userName="Mariana Oliveira"
-      title="Aulas Excepcionais"
-      subtitle="Analise reposições e antecipações solicitadas pelos professores."
+      title="Fila de Solicitações"
+      subtitle="Acompanhe reposições e antecipações solicitadas pelos professores."
       menu={gestorMenu}
     >
       <AjustesAdmin />
