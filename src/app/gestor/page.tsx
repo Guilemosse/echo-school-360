@@ -4,6 +4,8 @@ import { GestorDetailLink } from "@/components/gestor/gestor-detail-link";
 import { gestorMenu } from "@/lib/navigation/gestor";
 import { DashboardExecutivo } from "@/components/gestor/dashboard-executivo";
 import { DashboardMacroIndicators } from "@/components/dashboard/dashboard-macro-indicators";
+import { DashboardAlertasPriorizados } from "@/components/gestor/dashboard-alertas-priorizados";
+
 
 
 export default function GestorPage() {
@@ -39,6 +41,7 @@ export default function GestorPage() {
     >
       <DashboardMacroIndicators />
       <DashboardExecutivo />
+      <DashboardAlertasPriorizados />
       <div
         style={{
           display: "grid",
