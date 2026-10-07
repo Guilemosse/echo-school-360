@@ -3771,3 +3771,74 @@ button {
     grid-column: auto;
   }
 }
+
+/* ==========================================================
+   TASK #162 — FEEDBACK SUCESSO ERRO
+   ========================================================== */
+
+.academic-remanejamento-feedback-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.academic-remanejamento-feedback-heading > div {
+  display: grid;
+  gap: 2px;
+}
+
+.academic-remanejamento-feedback-heading small {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.academic-remanejamento-feedback-heading strong {
+  font-size: 0.9rem;
+}
+
+.academic-remanejamento-feedback-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.academic-remanejamento-result.available
+  .academic-remanejamento-feedback-icon {
+  background: #c6f6d5;
+  color: #276749;
+}
+
+.academic-remanejamento-result.conflict
+  .academic-remanejamento-feedback-icon,
+.academic-remanejamento-result.invalid
+  .academic-remanejamento-feedback-icon {
+  background: #fed7d7;
+  color: #c53030;
+}
+
+.academic-remanejamento-feedback-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid currentColor;
+  font-size: 0.74rem;
+  opacity: 0.9;
+}
+
+.academic-remanejamento-feedback-context span {
+  font-weight: 700;
+}
+
+.academic-remanejamento-feedback-note {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  opacity: 0.9;
+}

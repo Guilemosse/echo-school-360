@@ -488,14 +488,76 @@ export function AcademicRemanejamentoSimulator() {
           className={
             `academic-remanejamento-result ${result.type}`
           }
+          role={
+            result.type ===
+            "available"
+              ? "status"
+              : "alert"
+          }
+          aria-live="polite"
         >
-          <strong>
-            {result.title}
-          </strong>
+          <div className="academic-remanejamento-feedback-heading">
+            <span
+              className="academic-remanejamento-feedback-icon"
+              aria-hidden="true"
+            >
+              {result.type ===
+              "available"
+                ? "✓"
+                : result.type ===
+                    "conflict"
+                  ? "!"
+                  : "i"}
+            </span>
+
+            <div>
+              <small>
+                {result.type ===
+                "available"
+                  ? "SUCESSO"
+                  : result.type ===
+                      "conflict"
+                    ? "IMPEDIMENTO"
+                    : "ATENÇÃO"}
+              </small>
+
+              <strong>
+                {result.title}
+              </strong>
+            </div>
+          </div>
 
           <span>
             {result.message}
           </span>
+
+          {selectedEvent && (
+            <div className="academic-remanejamento-feedback-context">
+              <span>
+                Simulação:
+              </span>
+
+              <strong>
+                {selectedEvent.turmaNome}
+                {" · "}
+                {diaSemana}
+                {" · "}
+                {inicio}
+                –
+                {fim}
+              </strong>
+            </div>
+          )}
+
+          <small className="academic-remanejamento-feedback-note">
+            {result.type ===
+            "available"
+              ? "Simulação concluída com sucesso. Nenhuma alteração foi gravada no calendário."
+              : result.type ===
+                  "conflict"
+                ? "A alteração está impedida enquanto existir conflito. Ajuste o dia ou horário e simule novamente."
+                : "Revise os dados informados e execute uma nova simulação."}
+          </small>
         </div>
       )}
     </section>
