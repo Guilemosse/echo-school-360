@@ -27,6 +27,42 @@ export default function Page() {
           }}
         >
           <Link
+            href="/gestor/academico/cursos"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Cursos / modalidades
+          </Link>
+
+          <Link
+            href="/gestor/academico/matrizes"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Matrizes curriculares
+          </Link>
+
+          <Link
+            href="/gestor/academico/calendario"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Calendário acadêmico
+          </Link>
+
+          <Link
             href="/gestor/academico/grade"
             className="turmas-button secondary"
             style={{
@@ -39,6 +75,18 @@ export default function Page() {
           </Link>
 
           <Link
+            href="/gestor/academico/disciplinas"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Gerenciar disciplinas
+          </Link>
+
+          <Link
             href="/gestor/academico/aulas-excepcionais"
             className="turmas-button secondary"
             style={{
@@ -48,6 +96,18 @@ export default function Page() {
             }}
           >
             Aulas excepcionais
+          </Link>
+
+          <Link
+            href="/gestor/academico/ementas"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Ementas
           </Link>
 
           <Link

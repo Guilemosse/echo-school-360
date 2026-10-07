@@ -9,7 +9,7 @@ import {
 import {
   getDisciplinaNome,
   getProfessorNome,
-} from "@/lib/academico/mock-data";
+} from "@/lib/curriculo/mock-data";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
 
