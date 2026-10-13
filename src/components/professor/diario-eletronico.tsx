@@ -85,6 +85,21 @@ export function DiarioEletronico({
       turmasMock
     );
 
+  const [selectedTurmaId, setSelectedTurmaId] =
+    useState(turmaId ?? "");
+
+  const [selectedDate, setSelectedDate] =
+    useState(() => {
+      if (data) return data;
+
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    });
+
   useEffect(() => {
     const timer =
       window.setTimeout(
@@ -122,8 +137,102 @@ export function DiarioEletronico({
         turmaId
     ) ?? null;
 
+  const validDate = (() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) {
+      return false;
+    }
+
+    const parsed = new Date(`${selectedDate}T00:00:00Z`);
+
+    return (
+      !Number.isNaN(parsed.getTime()) &&
+      parsed.toISOString().slice(0, 10) === selectedDate
+    );
+  })();
+
+  const validTurma = minhasTurmas.some(
+    (turma) => turma.id === selectedTurmaId
+  );
+
   return (
     <div className="diario-stack">
+      <section className="diario-context">
+        <span className="turmas-kicker">
+          SELEÇÃO DA AULA
+        </span>
+
+        <h2>Selecionar turma e data</h2>
+        <p>Escolha uma turma vinculada ao professor e a data do registro.</p>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: 16,
+          marginTop: 16,
+          marginBottom: 16
+        }}>
+          <label style={{ display: "grid", gap: 6 }}>
+            <span>Turma</span>
+            <select
+              aria-label="Selecionar turma"
+              value={selectedTurmaId}
+              onChange={(event) => setSelectedTurmaId(event.target.value)}
+              style={{ padding: 12, border: "1px solid #e2e8f0", borderRadius: 8 }}
+            >
+              <option value="">Selecione uma turma</option>
+              {minhasTurmas.map((turma) => (
+                <option key={turma.id} value={turma.id}>
+                  {turma.nome} — {turma.unidade}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: "grid", gap: 6 }}>
+            <span>Data da aula</span>
+            <input
+              aria-label="Selecionar data da aula"
+              type="date"
+              value={selectedDate}
+              onChange={(event) => setSelectedDate(event.target.value)}
+              style={{ padding: 12, border: "1px solid #e2e8f0", borderRadius: 8 }}
+            />
+          </label>
+        </div>
+
+        {validTurma && validDate ? (
+          <Link
+            className="diario-action-link"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "12px 20px",
+              backgroundColor: "#0f2041",
+              color: "#ffffff",
+              borderRadius: "10px",
+              fontWeight: 700,
+              textDecoration: "none",
+              cursor: "pointer",
+              minHeight: "44px"
+            }}
+            href={{
+              pathname: "/professor/diario",
+              query: {
+                turma: selectedTurmaId,
+                data: selectedDate
+              }
+            }}
+          >
+            Abrir diário da turma
+          </Link>
+        ) : (
+          <p role="status">
+            Selecione uma turma e uma data válida para continuar.
+          </p>
+        )}
+      </section>
+
       {selected && (
         <section className="diario-context">
           <span className="turmas-kicker">
@@ -166,9 +275,19 @@ export function DiarioEletronico({
               Registrar frequência
             </Link>
 
-            <button type="button">
+            <Link
+              href={{
+                pathname: "/professor/conteudo",
+                query: {
+                  turma: selected.id,
+                  ...(data ? { data } : {}),
+                  ...(aulaId ? { aula: aulaId } : {}),
+                },
+              }}
+              className="diario-action-link"
+            >
               Registrar conteúdo
-            </button>
+            </Link>
 
             <Link
               href={{
@@ -200,19 +319,29 @@ export function DiarioEletronico({
           {minhasTurmas.map(
             (turma) => (
               <article
-                key={
-                  turma.id
-                }
+                key={turma.id}
                 className={
                   "diario-card" +
-                  (
-                    turma.id ===
-                      turmaId
-                      ? " selected"
-                      : ""
-                  )
+                  (turma.id === selectedTurmaId ? " selected" : "")
                 }
               >
+                <button
+                  type="button"
+                  aria-label={`Selecionar turma ${turma.nome}`}
+                  aria-pressed={turma.id === selectedTurmaId}
+                  onClick={() => setSelectedTurmaId(turma.id)}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    textAlign: "left",
+                    border: 0,
+                    background: "transparent",
+                    cursor: "pointer",
+                    font: "inherit",
+                    color: "inherit",
+                    padding: 0
+                  }}
+                >
                 <span>
                   {turma.turno}
                 </span>
@@ -233,6 +362,7 @@ export function DiarioEletronico({
                   Sala{" "}
                   {turma.sala}
                 </small>
+                </button>
               </article>
             )
           )}
