@@ -1,32 +1,17 @@
-import { AlunoModulePage } from "@/components/aluno/aluno-module-page";
+import { StudentAcademicRecords } from "@/components/academico/student-academic-records";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { alunoMenu } from "@/lib/navigation/aluno";
 
 export default function Page() {
   return (
-    <AlunoModulePage
-      title='Frequência'
-      subtitle='Acompanhe sua presença nas disciplinas.'
-      cards={[
-        {
-          title: 'Matemática',
-          description: '94% de frequência',
-          status: 'NORMAL',
-        },
-        {
-          title: 'Português',
-          description: '91% de frequência',
-          status: 'NORMAL',
-        },
-        {
-          title: 'Ciências',
-          description: '88% de frequência',
-          status: 'ACOMPANHAR',
-        },
-        {
-          title: 'História',
-          description: '95% de frequência',
-          status: 'NORMAL',
-        }
-      ]}
-    />
+    <ProfileShell
+      roleLabel="Aluno"
+      userName="João Pedro Santos"
+      title="Frequência"
+      subtitle="Acompanhe suas chamadas e situações registradas."
+      menu={alunoMenu}
+    >
+      <StudentAcademicRecords section="attendance" />
+    </ProfileShell>
   );
 }

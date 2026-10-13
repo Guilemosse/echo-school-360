@@ -138,8 +138,8 @@ export function DiarioEletronico({
             {selected.sala}
             {data
               ? ` · ${formatDateBR(
-                  data
-                )}`
+                data
+              )}`
               : ""}
           </p>
 
@@ -151,17 +151,32 @@ export function DiarioEletronico({
           )}
 
           <div className="diario-context-actions">
-            <button type="button">
+            <Link
+              href={{
+                pathname: "/professor/frequencia",
+                query: {
+                  turma: selected.id,
+                  ...(data ? { data } : {}),
+                },
+              }}
+              className="diario-action-link"
+            >
               Registrar frequência
-            </button>
+            </Link>
 
             <button type="button">
               Registrar conteúdo
             </button>
 
-            <button type="button">
+            <Link
+              href={{
+                pathname: "/professor/avaliacoes",
+                query: { turma: selected.id },
+              }}
+              className="diario-action-link"
+            >
               Lançar avaliação
-            </button>
+            </Link>
           </div>
         </section>
       )}
@@ -190,7 +205,7 @@ export function DiarioEletronico({
                   "diario-card" +
                   (
                     turma.id ===
-                    turmaId
+                      turmaId
                       ? " selected"
                       : ""
                   )

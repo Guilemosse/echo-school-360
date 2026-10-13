@@ -1,32 +1,17 @@
-import { ResponsavelModulePage } from "@/components/responsavel/responsavel-module-page";
+import { StudentAcademicRecords } from "@/components/academico/student-academic-records";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { responsavelMenu } from "@/lib/navigation/responsavel";
 
 export default function Page() {
   return (
-    <ResponsavelModulePage
-      title='Frequência'
-      subtitle='Acompanhe a presença de João Pedro Santos.'
-      cards={[
-        {
-          title: 'Frequência geral',
-          description: '92% de presença acumulada',
-          status: 'NORMAL',
-        },
-        {
-          title: 'Matemática',
-          description: '94% de presença',
-          status: 'NORMAL',
-        },
-        {
-          title: 'Português',
-          description: '91% de presença',
-          status: 'NORMAL',
-        },
-        {
-          title: 'Ciências',
-          description: '88% de presença',
-          status: 'ACOMPANHAR',
-        }
-      ]}
-    />
+    <ProfileShell
+      roleLabel="Responsável"
+      userName="Ana Santos"
+      title="Frequência"
+      subtitle="Acompanhe as chamadas registradas para João Pedro Santos."
+      menu={responsavelMenu}
+    >
+      <StudentAcademicRecords section="attendance" />
+    </ProfileShell>
   );
 }

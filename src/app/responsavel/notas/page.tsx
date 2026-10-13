@@ -1,32 +1,17 @@
-import { ResponsavelModulePage } from "@/components/responsavel/responsavel-module-page";
+import { StudentAcademicRecords } from "@/components/academico/student-academic-records";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { responsavelMenu } from "@/lib/navigation/responsavel";
 
 export default function Page() {
   return (
-    <ResponsavelModulePage
-      title='Notas e Desempenho'
-      subtitle='Acompanhe notas e evolução acadêmica.'
-      cards={[
-        {
-          title: 'Matemática',
-          description: 'Média atual 8,2',
-          status: 'BOM',
-        },
-        {
-          title: 'Português',
-          description: 'Média atual 7,5',
-          status: 'NORMAL',
-        },
-        {
-          title: 'Ciências',
-          description: 'Média atual 7,1',
-          status: 'NORMAL',
-        },
-        {
-          title: 'História',
-          description: 'Média atual 8,0',
-          status: 'BOM',
-        }
-      ]}
-    />
+    <ProfileShell
+      roleLabel="Responsável"
+      userName="Ana Santos"
+      title="Notas e Desempenho"
+      subtitle="Acompanhe as notas lançadas para João Pedro Santos."
+      menu={responsavelMenu}
+    >
+      <StudentAcademicRecords section="grades" />
+    </ProfileShell>
   );
 }
