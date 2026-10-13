@@ -82,23 +82,29 @@ export default function Page() {
   const [carregado, setCarregado] = useState(false);
 
   useEffect(() => {
-    try {
-      const dadosSalvos = localStorage.getItem(
-        "echo_school_ocorrencias_infraestrutura"
-      );
+    const timer = window.setTimeout(() => {
+      try {
+        const dadosSalvos = localStorage.getItem(
+          "echo_school_ocorrencias_infraestrutura"
+        );
 
-      if (dadosSalvos) {
-        const dados = JSON.parse(dadosSalvos);
+        if (dadosSalvos) {
+          const dados = JSON.parse(dadosSalvos);
 
-        if (Array.isArray(dados)) {
-          setOcorrencias(dados);
+          if (Array.isArray(dados)) {
+            setOcorrencias(dados);
+          }
         }
+      } catch {
+        console.error("Não foi possível carregar as ocorrências.");
+      } finally {
+        setCarregado(true);
       }
-    } catch {
-      console.error("Não foi possível carregar as ocorrências.");
-    } finally {
-      setCarregado(true);
-    }
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
