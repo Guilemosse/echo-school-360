@@ -4710,3 +4710,303 @@ button {
     text-align: left;
   }
 }
+
+/* ==========================================================
+   Integração acadêmica — avaliações e frequência
+   CSS funcional preservado do commit de Ronald
+   ========================================================== */
+
+.horarios-panel .turmas-message.error {
+  margin-top: 16px;
+  margin-right: 0;
+  border: 1px solid #f2cccc;
+  background: #fff4f4;
+  color: #a43939;
+}
+
+.horarios-panel .turmas-message.success {
+  margin-top: 16px;
+  margin-right: 0;
+  border: 1px solid #cde9db;
+  background: #f1faf6;
+  color: #287258;
+}
+
+.diario-context-actions .diario-action-link {
+  min-height: 34px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #356196;
+  font-size: 8px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.records-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.records-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e0e6ee;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.records-panel-heading {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.records-panel-heading h2 {
+  margin: 5px 0;
+  color: #10254a;
+  font-size: 19px;
+}
+
+.records-panel-heading p {
+  margin: 0;
+  color: #8190a3;
+  font-size: 10px;
+}
+
+.records-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.records-form label,
+.records-selection {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: #485b75;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.records-form input,
+.records-form select,
+.records-selection select,
+.records-attendance-table select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #d9e1eb;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #20334f;
+  font: inherit;
+  font-size: 11px;
+}
+
+.records-form input:focus,
+.records-form select:focus,
+.records-selection select:focus,
+.records-attendance-table select:focus {
+  border-color: #5374a7;
+  box-shadow: 0 0 0 3px rgba(83, 116, 167, .1);
+}
+
+.records-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.records-form-actions .turmas-message {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.records-feedback {
+  margin: 0;
+}
+
+.records-selection {
+  width: min(320px, 45%);
+}
+
+.records-context {
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  color: #718097;
+  font-size: 10px;
+}
+
+.records-context strong {
+  color: #203654;
+}
+
+.records-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.records-table th,
+.records-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eef1f5;
+  color: #536177;
+  text-align: left;
+  font-size: 10px;
+}
+
+.records-table thead th {
+  border-bottom-color: #e5eaf1;
+  color: #8793a5;
+  font-size: 8px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.records-table tbody th {
+  color: #203654;
+  font-weight: 700;
+}
+
+.records-table td strong {
+  color: #203654;
+}
+
+.records-grade-input {
+  width: 120px !important;
+  min-height: 36px !important;
+}
+
+.records-status {
+  width: fit-content;
+  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #edf8f3;
+  color: #28765a;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.records-status.pending {
+  background: #fff6df;
+  color: #966910;
+}
+
+.records-status.alert {
+  background: #fff0f0;
+  color: #ae4040;
+}
+
+.records-empty {
+  padding: 24px 12px;
+  color: #8591a2;
+  text-align: center;
+  font-size: 11px;
+}
+
+.records-demo-note {
+  margin: 14px 0 0;
+  color: #8793a5;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.records-attendance-form {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, .5fr);
+}
+
+.records-attendance-table-wrap {
+  grid-column: 1 / -1;
+}
+
+.records-attendance-table select {
+  max-width: 220px;
+}
+
+.records-summary-grid {
+  margin: 4px 0 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.records-summary-grid article {
+  padding: 13px;
+  border: 1px solid #e0e6ee;
+  border-radius: 10px;
+  background: #fafcfe;
+}
+
+.records-summary-grid span {
+  color: #718097;
+  font-size: 9px;
+}
+
+.records-summary-grid strong {
+  margin-top: 5px;
+  display: block;
+  color: #183253;
+  font-size: 20px;
+}
+
+.records-summary-grid p {
+  margin: 2px 0 0;
+  color: #98a2b3;
+  font-size: 8px;
+}
+
+@media (max-width: 850px) {
+  .records-form {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .records-form,
+  .records-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .records-panel {
+    padding: 16px;
+  }
+
+  .records-panel-heading {
+    flex-direction: column;
+  }
+
+  .records-selection {
+    width: 100%;
+  }
+
+  .records-attendance-table {
+    min-width: 380px;
+  }
+
+  .records-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

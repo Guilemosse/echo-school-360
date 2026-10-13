@@ -1,32 +1,27 @@
-import { ProfessorModulePage } from "@/components/professor/professor-module-page";
+import { AvaliacoesManager } from "@/components/professor/avaliacoes-manager";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { professorMenu } from "@/lib/navigation/professor";
 
-export default function Page() {
+type SearchParams = Promise<{
+  turma?: string;
+}>;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+
   return (
-    <ProfessorModulePage
-      title='Avaliações e Notas'
-      subtitle='Cadastre avaliações e acompanhe o lançamento das notas.'
-      cards={[
-        {
-          title: '8º Ano A · Prova Bimestral',
-          description: 'Valor 10,0 · lançamento completo',
-          status: 'CONCLUÍDA',
-        },
-        {
-          title: '8º Ano B · Trabalho',
-          description: 'Valor 4,0 · 6 notas ainda pendentes',
-          status: 'PENDENTE',
-        },
-        {
-          title: '9º Ano A · Projeto',
-          description: 'Valor 6,0 · entrega em 04/10',
-          status: 'ABERTA',
-        },
-        {
-          title: '7º Ano C · Atividade',
-          description: 'Valor 2,0 · lançamento completo',
-          status: 'CONCLUÍDA',
-        }
-      ]}
-    />
+    <ProfileShell
+      roleLabel="Professor"
+      userName="Carlos Almeida"
+      title="Avaliações e Notas"
+      subtitle="Cadastre avaliações e acompanhe o lançamento das notas."
+      menu={professorMenu}
+    >
+      <AvaliacoesManager initialClassId={params.turma} />
+    </ProfileShell>
   );
 }
