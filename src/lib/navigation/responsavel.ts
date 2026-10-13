@@ -35,6 +35,11 @@ export const responsavelMenu = [
     href: "/responsavel/ocorrencias",
   },
   {
+    icon: "☎",
+    label: "Emergência",
+    href: "/responsavel/emergencia",
+  },
+  {
     icon: "💬",
     label: "Feedback",
     href: "/responsavel/feedback",

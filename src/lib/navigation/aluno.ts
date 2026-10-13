@@ -40,6 +40,11 @@ export const alunoMenu = [
     href: "/aluno/apoio",
   },
   {
+    icon: "☎",
+    label: "Emergência",
+    href: "/aluno/emergencia",
+  },
+  {
   icon: "📚",
   label: "Tutoria",
   href: "/aluno/tutoria",
