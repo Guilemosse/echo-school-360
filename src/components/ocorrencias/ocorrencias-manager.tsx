@@ -17,15 +17,25 @@ export function OcorrenciasManager() {
   const [erro, setErro] = useState("");
 
   useEffect(() => {
-    try {
-      const salvas = localStorage.getItem(STORAGE_KEY);
+    const timer = window.setTimeout(() => {
+      try {
+        const salvas = localStorage.getItem(STORAGE_KEY);
 
-      if (salvas) {
-        setOcorrencias(JSON.parse(salvas) as Ocorrencia[]);
+        if (salvas) {
+          setOcorrencias(
+            JSON.parse(salvas) as Ocorrencia[]
+          );
+        }
+      } catch {
+        setErro(
+          "Não foi possível carregar as ocorrências salvas."
+        );
       }
-    } catch {
-      setErro("Não foi possível carregar as ocorrências salvas.");
-    }
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, []);
 
   function registrarOcorrencia(event: React.FormEvent<HTMLFormElement>) {
