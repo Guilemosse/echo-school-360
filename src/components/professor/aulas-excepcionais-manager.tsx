@@ -275,6 +275,12 @@ export function AulasExcepcionaisManager({
       );
       return;
     }
+    if (!observacao.trim()) {
+  setError(
+    "Informe o motivo da solicitação."
+  );
+  return;
+}
 
     const novoAjuste:
       AjusteAula = {
@@ -476,16 +482,13 @@ export function AulasExcepcionaisManager({
           </label>
 
           <label className="exception-observation">
-            Justificativa
+            Motivo da solicitação *
             <textarea
-              value={
-                observacao
-              }
+              required
+              value={observacao}
               placeholder="Descreva o motivo da solicitação..."
               onChange={(event) =>
-                setObservacao(
-                  event.target.value
-                )
+                setObservacao(event.target.value)
               }
             />
           </label>
