@@ -1,32 +1,17 @@
-import { AlunoModulePage } from "@/components/aluno/aluno-module-page";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { OcorrenciasManager } from "@/components/ocorrencias/ocorrencias-manager";
+import { alunoMenu } from "@/lib/navigation/aluno";
 
 export default function Page() {
   return (
-    <AlunoModulePage
-      title='Apoio ao Aluno'
-      subtitle='Encontre canais de apoio disponíveis no ambiente escolar.'
-      cards={[
-        {
-          title: 'Quero conversar',
-          description: 'Solicite acolhimento com a equipe de apoio escolar',
-          status: 'APOIO',
-        },
-        {
-          title: 'Solicitar apoio',
-          description: 'Registre uma solicitação de acompanhamento',
-          status: 'AÇÃO',
-        },
-        {
-          title: 'Problema na escola',
-          description: 'Informe uma situação relacionada ao ambiente escolar',
-          status: 'RELATAR',
-        },
-        {
-          title: 'Acompanhamentos',
-          description: 'Consulte solicitações e encaminhamentos já registrados',
-          status: 'HISTÓRICO',
-        }
-      ]}
-    />
+    <ProfileShell
+      roleLabel="Aluno"
+      userName="Estudante"
+      title="Apoio ao Aluno"
+      subtitle="Acesse os contatos de emergência e registre problemas encontrados na escola."
+      menu={alunoMenu}
+    >
+      <OcorrenciasManager />
+    </ProfileShell>
   );
 }
