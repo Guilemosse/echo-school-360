@@ -1,32 +1,31 @@
-import { ProfessorModulePage } from "@/components/professor/professor-module-page";
+import { ConteudoMinistradoManager } from "@/components/professor/conteudo-ministrado-manager";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { professorMenu } from "@/lib/navigation/professor";
 
-export default function Page() {
+type Props = {
+  searchParams: Promise<{
+    turma?: string;
+    data?: string;
+    aula?: string;
+  }>;
+};
+
+export default async function Page({ searchParams }: Props) {
+  const params = await searchParams;
+
   return (
-    <ProfessorModulePage
-      title='Conteúdo Ministrado'
-      subtitle='Registre o conteúdo planejado e efetivamente ministrado em cada aula.'
-      cards={[
-        {
-          title: '8º Ano A',
-          description: 'Equações do primeiro grau · aula de 27/09',
-          status: 'REGISTRAR',
-        },
-        {
-          title: '8º Ano B',
-          description: 'Sistemas lineares · aula ministrada em 26/09',
-          status: 'REGISTRADO',
-        },
-        {
-          title: '9º Ano A',
-          description: 'Funções quadráticas · aula ministrada em 26/09',
-          status: 'REGISTRADO',
-        },
-        {
-          title: '7º Ano C',
-          description: 'Números racionais · atividade complementar',
-          status: 'REGISTRADO',
-        }
-      ]}
-    />
+    <ProfileShell
+      roleLabel="Professor"
+      userName="Carlos Almeida"
+      title="Conteúdo Ministrado"
+      subtitle="Registre e consulte os conteúdos ministrados em suas turmas."
+      menu={professorMenu}
+    >
+      <ConteudoMinistradoManager
+        turmaId={params.turma}
+        data={params.data}
+        aulaId={params.aula}
+      />
+    </ProfileShell>
   );
 }
