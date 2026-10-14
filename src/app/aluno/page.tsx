@@ -1,12 +1,14 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { alunoMenu } from "@/lib/navigation/aluno";
+import { getStudentMockContext } from "@/lib/aluno/student-context";
 
 export default function AlunoPage() {
+  const student = getStudentMockContext("aluno");
   return (
     <ProfileShell
       roleLabel="Aluno"
-      userName="João Pedro Santos"
+      userName={student?.name ?? "Estudante"}
       title="Minha Página"
       subtitle="Acompanhe sua jornada acadêmica."
       menu={alunoMenu}
