@@ -1,3 +1,4 @@
+import { PsychologyRequestDemo } from "@/components/aluno/psychology-request-demo";
 import Link from "next/link";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { OcorrenciasManager } from "@/components/ocorrencias/ocorrencias-manager";
@@ -77,7 +78,8 @@ export default function Page() {
         </div>
       </section>
       <div id="registro-ocorrencias" style={{ scrollMarginTop: 24 }}>
-        <OcorrenciasManager />
+        <PsychologyRequestDemo />
+      <OcorrenciasManager />
       </div>
     </ProfileShell>
   );
