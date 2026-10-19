@@ -1,3 +1,4 @@
+import { AlertFollowupManager } from "@/components/gestor/alert-followup-manager";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { GestorDetailLink } from "@/components/gestor/gestor-detail-link";
@@ -42,6 +43,7 @@ export default function GestorPage() {
       <DashboardMacroIndicators />
       <DashboardExecutivo />
       <DashboardAlertasPriorizados />
+        <AlertFollowupManager />
       <div
         style={{
           display: "grid",
