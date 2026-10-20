@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { RiskRulesManager } from "@/components/gestor/risk-rules-manager";
 import { gestorMenu } from "@/lib/navigation/gestor";
 
 export default function Page() {
@@ -11,6 +12,8 @@ export default function Page() {
       subtitle="Correlação entre desempenho, frequência, infraestrutura e contexto do aluno."
       menu={gestorMenu}
     >
+      <RiskRulesManager />
+
       <div
         style={{
           display: "grid",
