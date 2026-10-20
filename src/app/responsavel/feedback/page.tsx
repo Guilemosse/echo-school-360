@@ -1,7 +1,14 @@
 import { ResponsavelModulePage } from "@/components/responsavel/responsavel-module-page";
+import { ChatLauncher } from "@/components/chat/chat-launcher";
+import { getEstudantePrincipal, responsavelMockProfile } from "@/lib/responsavel/mock-data";
 
 export default function Page() {
+  const estudante = getEstudantePrincipal(
+    responsavelMockProfile.identifier
+  );
+
   return (
+    <>
     <ResponsavelModulePage
       title='Feedback'
       subtitle='Compartilhe informações que possam ajudar no acompanhamento do estudante.'
@@ -28,5 +35,12 @@ export default function Page() {
         }
       ]}
     />
+      {estudante && (
+        <ChatLauncher
+          viewer="responsavel"
+          studentName={estudante.name}
+        />
+      )}
+    </>
   );
 }
