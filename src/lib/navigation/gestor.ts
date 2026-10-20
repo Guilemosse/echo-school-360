@@ -44,4 +44,9 @@ export const gestorMenu = [
     label: "Alertas e intervenções",
     href: "/gestor/intervencoes",
   },
+  {
+    icon: "✉",
+    label: "Aprovação de Comunicados",
+    href: "/gestor/comunicacoes/aprovacoes",
+  },
 ];
