@@ -39,4 +39,9 @@ export const gestorMenu = [
     label: "Relatórios",
     href: "/gestor/relatorios",
   },
+  {
+    icon: "✉",
+    label: "Aprovação de Comunicados",
+    href: "/gestor/comunicacoes/aprovacoes",
+  },
 ];
