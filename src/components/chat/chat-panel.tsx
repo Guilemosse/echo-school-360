@@ -9,6 +9,10 @@ import {
   threadIdForStudent,
   type ChatRole,
 } from "@/lib/chat/chat-config";
+import {
+  QUICK_MESSAGES,
+  fillQuickText,
+} from "@/lib/chat/chat-quick-replies";
 
 type Props = {
   viewer: ChatRole;
@@ -31,6 +35,11 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [openCategory, setOpenCategory] = useState<string | null>(null);
+  const categories = QUICK_MESSAGES[viewer];
+  const activeCategory = categories.find((c) => c.id === openCategory);
 
   const author =
     viewer === "professor" ? CHAT_TEACHER_NAME : CHAT_GUARDIAN_NAME;
@@ -60,6 +69,13 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  function pickQuick(text: string) {
+    setDraft(fillQuickText(text, studentName).slice(0, CHAT_MAX_LENGTH));
+    setOpenCategory(null);
+    setError("");
+    textareaRef.current?.focus();
+  }
 
   function submit() {
     if (!draft.trim()) return;
@@ -126,6 +142,47 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
           ))}
         </div>
 
+        <div className="chat-quick">
+        <span className="chat-quick-title">MENSAGENS AUTOMÁTICAS</span>
+
+        <div className="chat-quick-row">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              className={
+                openCategory === category.id
+                  ? "chat-quick-chip active"
+                  : "chat-quick-chip"
+              }
+              aria-expanded={openCategory === category.id}
+              onClick={() =>
+                setOpenCategory(
+                  openCategory === category.id ? null : category.id
+                )
+              }
+            >
+              {category.label}
+            </button>
+          ))}
+        </div>
+
+        {activeCategory && (
+          <div className="chat-quick-row chat-quick-options">
+            {activeCategory.options.map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                className="chat-quick-option"
+                onClick={() => pickQuick(option.text)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
         <form
           className="chat-form"
           onSubmit={(event) => {
@@ -134,9 +191,10 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
           }}
         >
           <textarea
+            ref={textareaRef}
             value={draft}
             maxLength={CHAT_MAX_LENGTH}
-            rows={1}
+            rows={draft.length > 80 ? 4 : 1}
             autoFocus
             placeholder="Escreva sua mensagem"
             aria-label="Mensagem"
