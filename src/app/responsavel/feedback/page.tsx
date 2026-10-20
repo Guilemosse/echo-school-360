@@ -27,6 +27,6 @@ export default function Page() {
           status: 'REGISTRAR',
         }
       ]}
-    />
+    chatCardTitle="Contato com a escola"/>
   );
 }

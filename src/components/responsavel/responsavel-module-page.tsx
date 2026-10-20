@@ -1,6 +1,8 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { responsavelMenu } from "@/lib/navigation/responsavel";
+import { ChatLauncher } from "@/components/chat/chat-launcher";
+import { CHAT_GUARDIAN_STUDENT } from "@/lib/chat/chat-config";
 
 type ModuleCard = {
   title: string;
@@ -12,12 +14,14 @@ type Props = {
   title: string;
   subtitle: string;
   cards: ModuleCard[];
+  chatCardTitle?: string;
 };
 
 export function ResponsavelModulePage({
   title,
   subtitle,
   cards,
+  chatCardTitle,
 }: Props) {
   return (
     <ProfileShell
@@ -41,7 +45,14 @@ export function ResponsavelModulePage({
             title={card.title}
             description={card.description}
             status={card.status}
-          />
+          >
+            {card.title === chatCardTitle && (
+              <ChatLauncher
+                viewer="responsavel"
+                studentName={CHAT_GUARDIAN_STUDENT}
+              />
+            )}
+          </ContentCard>
         ))}
       </div>
     </ProfileShell>
