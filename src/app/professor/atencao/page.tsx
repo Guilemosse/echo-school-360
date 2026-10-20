@@ -27,6 +27,7 @@ export default function Page() {
           status: 'ACOMPANHAR',
         }
       ]}
+    quickMessagesWithGuardian
     />
   );
 }

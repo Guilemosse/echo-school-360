@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { QuickMessageComposer } from "@/components/chat/quick-message-composer";
 import { professorMenu } from "@/lib/navigation/professor";
 
 type ModuleCard = {
@@ -12,12 +13,14 @@ type Props = {
   title: string;
   subtitle: string;
   cards: ModuleCard[];
+  quickMessagesWithGuardian?: boolean;
 };
 
 export function ProfessorModulePage({
   title,
   subtitle,
   cards,
+  quickMessagesWithGuardian = false,
 }: Props) {
   return (
     <ProfileShell
@@ -30,8 +33,7 @@ export function ProfessorModulePage({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns:
-            "repeat(2,minmax(0,1fr))",
+          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
           gap: 14,
         }}
       >
@@ -41,7 +43,14 @@ export function ProfessorModulePage({
             title={card.title}
             description={card.description}
             status={card.status}
-          />
+          >
+            {quickMessagesWithGuardian && (
+              <QuickMessageComposer
+                viewer="professor"
+                studentName={card.title.split("·")[0].trim()}
+              />
+            )}
+          </ContentCard>
         ))}
       </div>
     </ProfileShell>
