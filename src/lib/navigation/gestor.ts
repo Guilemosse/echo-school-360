@@ -5,6 +5,11 @@ export const gestorMenu = [
     href: "/gestor",
   },
   {
+    icon: "🔔",
+    label: "Caixa de alertas",
+    href: "/gestor/alertas",
+  },
+  {
     icon: "🏫",
     label: "Unidades Escolares",
     href: "/gestor/unidades",
