@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { StudentConditionsDashboard } from "@/components/academico/student-conditions-dashboard";
+import { RiskRulesManager } from "@/components/gestor/risk-rules-manager";
 import { gestorMenu } from "@/lib/navigation/gestor";
 
 export default function Page() {
@@ -12,6 +13,7 @@ export default function Page() {
       menu={gestorMenu}
     >
       <StudentConditionsDashboard />
+      <RiskRulesManager />
     </ProfileShell>
   );
 }
