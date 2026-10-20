@@ -1,5 +1,7 @@
 "use client";
 
+import { QuickReplyPicker } from "@/components/chat/quick-reply-picker";
+
 import { useEffect, useRef, useState } from "react";
 import { sendMessage, useThread } from "@/lib/chat/chat-store";
 import {
@@ -204,7 +206,12 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
           )}
         </div>
 
-        <form
+        <QuickReplyPicker
+        viewer={viewer}
+        studentName={studentName}
+        onSelect={applyTemplate}
+      />
+      <form
           className="chat-form"
           onSubmit={(event) => {
             event.preventDefault();
