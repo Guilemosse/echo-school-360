@@ -30,6 +30,8 @@ export default function CaixaDeAlertasPage() {
   >({});
   const [acknowledged, setAcknowledged] = useState<string[]>([]);
   const [history, setHistory] = useState<AlertAction[]>([]);
+  const [priorityFilter, setPriorityFilter] = useState<Classification | "todas">("todas");
+  const [statusFilter, setStatusFilter] = useState<"todos" | "pendente" | "reconhecido">("todos");
   const [loaded, setLoaded] = useState(false);
   /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -79,6 +81,12 @@ export default function CaixaDeAlertasPage() {
   }
 
   function classifyAlert(alertId: string, value: Classification) {
+    const currentValue =
+      classifications[alertId] ??
+      alerts.find((item) => item.id === alertId)?.priority;
+
+    if (!currentValue || currentValue === value) return;
+
     setClassifications((current) => ({ ...current, [alertId]: value }));
     recordAction(alertId, "Classificação humana atualizada", value);
   }
@@ -99,6 +107,32 @@ export default function CaixaDeAlertasPage() {
     classifications[alertId] ??
     alerts.find((item) => item.id === alertId)?.priority ??
     "atencao";
+
+  const priorityWeights: Record<Classification, number> = {
+    critica: 0,
+    alta: 1,
+    atencao: 2,
+  };
+
+  const visibleAlerts = [...alerts]
+    .filter((alert) => {
+      const priority = getClassification(alert.id);
+      const recognized = acknowledged.includes(alert.id);
+
+      return (
+        (priorityFilter === "todas" || priorityFilter === priority) &&
+        (statusFilter === "todos" ||
+          (statusFilter === "reconhecido" ? recognized : !recognized))
+      );
+    })
+    .sort(
+      (first, second) =>
+        priorityWeights[getClassification(first.id)] -
+          priorityWeights[getClassification(second.id)] ||
+        Number(acknowledged.includes(first.id)) -
+          Number(acknowledged.includes(second.id)) ||
+        first.id.localeCompare(second.id),
+    );
 
   return (
     <main className="dashboard-alerts-section">
@@ -125,8 +159,61 @@ export default function CaixaDeAlertasPage() {
 
       <section aria-labelledby="alert-list-title">
         <h2 id="alert-list-title">Alertas identificados</h2>
+        <p>
+          Exibindo {visibleAlerts.length} de {alerts.length} alertas,
+          ordenados por prioridade humana efetiva.
+          Dentro da mesma prioridade, os pendentes aparecem primeiro.
+        </p>
+
+        <div style={{
+          display: "flex",
+          gap: 16,
+          flexWrap: "wrap",
+          marginBottom: 20,
+        }}>
+          <label>
+            Filtrar por prioridade
+            <select
+              value={priorityFilter}
+              onChange={(event) =>
+                setPriorityFilter(
+                  event.target.value as Classification | "todas"
+                )
+              }
+            >
+              <option value="todas">Todas</option>
+              <option value="critica">Crítica</option>
+              <option value="alta">Alta</option>
+              <option value="atencao">Atenção</option>
+            </select>
+          </label>
+
+          <label>
+            Filtrar por reconhecimento
+            <select
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(
+                  event.target.value as
+                    "todos" | "pendente" | "reconhecido"
+                )
+              }
+            >
+              <option value="todos">Todos</option>
+              <option value="pendente">Pendentes</option>
+              <option value="reconhecido">Reconhecidos</option>
+            </select>
+          </label>
+        </div>
+
+        {visibleAlerts.length === 0 && (
+          <p role="status">
+            Nenhum alerta corresponde aos filtros selecionados.
+          </p>
+        )}
+
         <ol className="dashboard-alerts-list">
-          {alerts.map((alert) => {
+          {visibleAlerts.map((alert) => {
             const classification = getClassification(alert.id);
             const isAcknowledged = acknowledged.includes(alert.id);
 
@@ -171,9 +258,13 @@ export default function CaixaDeAlertasPage() {
                     <option value="atencao">Atenção</option>
                   </select>
 
-                  <p>
-                    <strong>Reconhecimento:</strong>{" "}
+                  <p aria-live="polite">
+                    <strong>Status de reconhecimento:</strong>{" "}
                     {isAcknowledged ? "Reconhecido" : "Pendente"}
+                  </p>
+                  <p>
+                    <strong>Prioridade efetiva:</strong>{" "}
+                    {priorityLabels[classification]}
                   </p>
                   <button
                     type="button"
