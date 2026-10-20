@@ -4710,3 +4710,332 @@ button {
     text-align: left;
   }
 }
+
+/* =========================================
+   ALERTAS E INTERVENÇÕES
+   ========================================= */
+
+.intervencoes-manager {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 0;
+  color: #172b3a;
+}
+
+.intervencoes-manager * {
+  box-sizing: border-box;
+}
+
+.intervencoes-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.intervencoes-indicador {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8ed;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(18 28 36 / 4%);
+}
+
+.intervencoes-indicador strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 30px;
+  font-weight: 750;
+  color: #121c24;
+}
+
+.intervencoes-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.intervencoes-filtros input,
+.intervencoes-filtros select,
+.intervencoes-formulario input,
+.intervencoes-formulario select,
+.intervencoes-formulario textarea,
+.intervencoes-classificacao select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  color: #172b3a;
+  background: #ffffff;
+  border: 1px solid #cbd5df;
+  border-radius: 9px;
+  font: inherit;
+}
+
+.intervencoes-filtros input,
+.intervencoes-filtros select {
+  flex: 1 1 220px;
+}
+
+.intervencoes-manager input:focus,
+.intervencoes-manager select:focus,
+.intervencoes-manager textarea:focus {
+  outline: 2px solid #00c896;
+  outline-offset: 2px;
+  border-color: #00c896;
+}
+
+.intervencoes-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.intervencoes-lista,
+.intervencoes-detalhes {
+  min-width: 0;
+}
+
+.intervencoes-lista {
+  display: grid;
+  gap: 12px;
+}
+
+.intervencoes-lista h2,
+.intervencoes-painel h2 {
+  margin: 0 0 14px;
+  color: #172b3a;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.intervencoes-texto-ajuda {
+  color: #647585;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.intervencoes-alerta {
+  display: block;
+  width: 100%;
+  padding: 17px;
+  text-align: left;
+  color: #172b3a;
+  background: #ffffff;
+  border: 1px solid #e2e8ed;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.intervencoes-alerta:hover {
+  border-color: #00c896;
+  box-shadow: 0 4px 14px rgb(18 28 36 / 7%);
+}
+
+.intervencoes-alerta:focus-visible {
+  outline: 2px solid #00c896;
+  outline-offset: 3px;
+}
+
+.intervencoes-alerta strong {
+  display: block;
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.intervencoes-alerta span {
+  font-size: 12px;
+}
+
+.intervencoes-painel {
+  min-width: 0;
+  margin-bottom: 20px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8ed;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(18 28 36 / 4%);
+}
+
+.intervencoes-cabecalho-alerta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.intervencoes-id {
+  color: #647585;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.intervencoes-dados-alerta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.intervencoes-dados-alerta dt {
+  margin-bottom: 5px;
+  color: #647585;
+  font-size: 12px;
+}
+
+.intervencoes-dados-alerta dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.intervencoes-evidencias,
+.intervencoes-registros {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding-left: 20px;
+}
+
+.intervencoes-evidencias li,
+.intervencoes-registros li {
+  padding-left: 4px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.intervencoes-acoes-alerta,
+.intervencoes-classificacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.intervencoes-classificacao select {
+  flex: 1 1 220px;
+}
+
+.intervencoes-botao-principal,
+.intervencoes-botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.intervencoes-botao-principal {
+  color: #082c25;
+  background: #00c896;
+  border: 1px solid #00c896;
+}
+
+.intervencoes-botao-principal:hover {
+  background: #00b486;
+  border-color: #00b486;
+}
+
+.intervencoes-botao-secundario {
+  color: #172b3a;
+  background: #ffffff;
+  border: 1px solid #cbd5df;
+}
+
+.intervencoes-botao-secundario:hover {
+  background: #f1f7f5;
+  border-color: #00c896;
+}
+
+.intervencoes-formulario {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.intervencoes-formulario label {
+  display: grid;
+  gap: 7px;
+  color: #334958;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.intervencoes-formulario textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.intervencoes-mensagem {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  color: #176448;
+  background: #e9faf4;
+  border: 1px solid #b8efdc;
+  border-radius: 10px;
+}
+
+.intervencoes-aviso-demo {
+  margin-top: 24px;
+  padding: 16px;
+  color: #647585;
+  background: #f4f7f9;
+  border: 1px solid #e2e8ed;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .intervencoes-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .intervencoes-manager {
+    padding: 16px 0;
+  }
+
+  .intervencoes-resumo {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .intervencoes-indicador,
+  .intervencoes-painel {
+    padding: 17px;
+  }
+
+  .intervencoes-dados-alerta {
+    grid-template-columns: 1fr;
+  }
+
+  .intervencoes-acoes-alerta,
+  .intervencoes-classificacao {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .intervencoes-acoes-alerta button,
+  .intervencoes-classificacao button,
+  .intervencoes-classificacao select,
+  .intervencoes-botao-principal,
+  .intervencoes-botao-secundario {
+    width: 100%;
+  }
+}

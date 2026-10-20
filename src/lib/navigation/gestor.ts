@@ -35,8 +35,8 @@ export const gestorMenu = [
     href: "/gestor/regularizacao",
   },
   {
-    icon: "📊",
-    label: "Relatórios",
-    href: "/gestor/relatorios",
+        icon: "◎",
+    label: "Alertas e intervenções",
+    href: "/gestor/intervencoes",
   },
 ];
