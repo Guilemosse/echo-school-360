@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   getPrioritizedDashboardAlerts,
   type DashboardAlertPriority,
@@ -90,6 +91,18 @@ export function DashboardAlertasPriorizados() {
                 {alert.indicator}
               </strong>
             </div>
+
+            <Link
+              href={`/gestor/alertas/${encodeURIComponent(alert.id)}`}
+              aria-label={`Ver evidências do alerta ${alert.id}`}
+              style={{
+                fontWeight: 600,
+                color: "#174880",
+                textDecoration: "underline",
+              }}
+            >
+              Ver evidências
+            </Link>
           </li>
         ))}
       </ol>
