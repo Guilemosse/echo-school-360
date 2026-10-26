@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { validateEmergencyContact, validateEmergencyContacts } from '../src/lib/aluno/emergency-contacts.ts';
+const contact = { id:'emg-1', studentId:'student-1', name:'Ana Silva', relationship:'Responsável', phone:'(79) 99999-1234', isPrimary:true };
+test('#132 contato válido', () => assert.deepEqual(validateEmergencyContact(contact), contact));
+test('#132 proíbe dados incompletos', () => assert.throws(() => validateEmergencyContact({ ...contact, phone:'' })));
+test('#132 proíbe campos inesperados', () => assert.throws(() => validateEmergencyContact({ ...contact, cpf:'123' })));
+test('#132 permite segundo contato não principal', () => assert.equal(validateEmergencyContacts('student-1', [contact, {...contact,id:'emg-2',isPrimary:false}]).length, 2));
+test('#132 proíbe contatos de outro estudante', () => assert.throws(() => validateEmergencyContacts('student-2', [contact])));
+test('#132 proíbe IDs duplicados', () => assert.throws(() => validateEmergencyContacts('student-1', [contact,contact])));
+test('#132 proíbe dois principais', () => assert.throws(() => validateEmergencyContacts('student-1', [contact,{...contact,id:'emg-2'}])));
