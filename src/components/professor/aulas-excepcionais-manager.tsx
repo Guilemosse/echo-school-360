@@ -16,6 +16,7 @@ import {
   ajustesMock,
   ensureProfessorDemoSchedule,
   formatDateBR,
+  findAjusteConflict,
   getProfessorTurmas,
   loadAjustes,
   saveAjustes,
@@ -211,6 +212,25 @@ export function AulasExcepcionaisManager({
       setError(
         "O horário final deve ser posterior ao horário inicial."
       );
+      return;
+    }
+
+    const conflict = findAjusteConflict({
+      candidate: {
+        turmaId: selectedTurma.id,
+        professorId: PROFESSOR_MOCK_ID,
+        data,
+        inicio,
+        fim,
+        sala: selectedTurma.sala,
+      },
+      turma: selectedTurma,
+      turmas,
+      ajustes,
+    });
+
+    if (conflict) {
+      setError(conflict);
       return;
     }
 

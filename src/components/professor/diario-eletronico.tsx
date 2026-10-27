@@ -10,6 +10,10 @@ import {
 
 import { useSharedState } from "@/hooks/use-shared-state";
 import {
+  disciplinasMock,
+  matrizesCurricularesMock,
+} from "@/lib/academico/mock-data";
+import {
   createDiaryRecordId,
   DIARY_STORAGE_KEY,
   loadDiaryRecords,
@@ -35,12 +39,14 @@ type Props = {
   turmaId?: string;
   data?: string;
   aulaId?: string;
+  disciplinaId?: string;
 };
 
 export function DiarioEletronico({
   turmaId,
   data,
   aulaId,
+  disciplinaId,
 }: Props) {
   const { value: storedTurmas } =
     useSharedState(
@@ -63,6 +69,8 @@ export function DiarioEletronico({
   );
   const [selectedDate, setSelectedDate] =
     useState(data ?? "");
+  const [selectedSubjectId, setSelectedSubjectId] =
+    useState(disciplinaId ?? "");
   const [presentCount, setPresentCount] =
     useState("");
   const [content, setContent] =
@@ -77,13 +85,8 @@ export function DiarioEletronico({
     useState<string | null>(null);
 
   useEffect(() => {
-    if (data) {
-      setSelectedDate(data);
-      return;
-    }
-
     const timer = window.setTimeout(
-      () => setSelectedDate(isoDate(new Date())),
+      () => setSelectedDate(data ?? isoDate(new Date())),
       0
     );
 
@@ -98,16 +101,38 @@ export function DiarioEletronico({
   const selected =
     minhasTurmas.find((turma) => turma.id === turmaId) ??
     null;
+  const matriz = matrizesCurricularesMock.find(
+    (item) => item.id === selected?.matrizId
+  );
+  const disciplinasDaTurma = matriz
+    ? disciplinasMock.filter((item) =>
+        matriz.disciplinaIds.includes(item.id)
+      )
+    : disciplinasMock;
+  const activeSubjectId = disciplinasDaTurma.some(
+    (item) => item.id === selectedSubjectId
+  )
+    ? selectedSubjectId
+    : disciplinasDaTurma[0]?.id ?? "";
   const recordId = selected && selectedDate
     ? createDiaryRecordId(
         selected.id,
         selectedDate,
-        aulaId
+        aulaId,
+        activeSubjectId
       )
     : null;
   const selectedRecord =
     recordId
       ? diaryRecords.find((record) => record.id === recordId) ??
+        diaryRecords.find(
+          (record) =>
+            record.turmaId === selected?.id &&
+            record.date === selectedDate &&
+            record.aulaId === aulaId &&
+            (!record.disciplinaId ||
+              record.disciplinaId === activeSubjectId)
+        ) ??
         null
       : null;
 
@@ -155,6 +180,7 @@ export function DiarioEletronico({
         date: selectedDate,
         aulaId,
         professorId: PROFESSOR_MOCK_ID,
+        disciplinaId: activeSubjectId,
         assessments: [],
         updatedAt: new Date().toISOString(),
       };
@@ -163,6 +189,7 @@ export function DiarioEletronico({
       upsertDiaryRecord({
         ...previous,
         ...update,
+        disciplinaId: activeSubjectId,
         updatedAt: new Date().toISOString(),
       });
       setSuccess(successMessage);
@@ -313,6 +340,24 @@ export function DiarioEletronico({
                 setSuccess(null);
               }}
             />
+          </label>
+
+          <label className="diario-date-field">
+            Disciplina
+            <select
+              value={activeSubjectId}
+              onChange={(event) => {
+                setSelectedSubjectId(event.target.value);
+                setError(null);
+                setSuccess(null);
+              }}
+            >
+              {disciplinasDaTurma.map((disciplina) => (
+                <option key={disciplina.id} value={disciplina.id}>
+                  {disciplina.nome}
+                </option>
+              ))}
+            </select>
           </label>
 
           {diaryLoadError && (

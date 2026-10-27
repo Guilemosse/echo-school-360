@@ -166,9 +166,10 @@ function isDiaryRecord(
 export function createDiaryRecordId(
   turmaId: string,
   date: string,
-  aulaId?: string
+  aulaId?: string,
+  disciplinaId?: string
 ) {
-  return [turmaId, date, aulaId ?? "dia"]
+  return [turmaId, date, aulaId ?? "dia", disciplinaId ?? "disciplina"]
     .map(encodeURIComponent)
     .join(":");
 }

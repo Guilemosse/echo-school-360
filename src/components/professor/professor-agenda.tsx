@@ -785,6 +785,8 @@ function AulaCard({
               aula.data
             )}&aula=${encodeURIComponent(
               aula.id
+            )}&disciplina=${encodeURIComponent(
+              aula.disciplinaId ?? ""
             )}`}
           >
             Abrir diário
@@ -860,6 +862,8 @@ function AulaMiniCard({
           aula.turmaId
         )}&data=${encodeURIComponent(
           aula.data
+        )}&disciplina=${encodeURIComponent(
+          aula.disciplinaId ?? ""
         )}`}
       >
         Diário

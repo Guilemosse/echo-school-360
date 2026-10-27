@@ -5,6 +5,11 @@ import type { FormEvent } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
 import {
+    loadTurmas,
+    TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
+import {
     ATTENDANCE_STATUSES,
     getDemoStudents,
     loadAttendanceSessions,
@@ -34,10 +39,13 @@ export function FrequenciaManager({
     initialClassId,
     initialDate,
 }: Props) {
+    const { value: turmas } = useSharedState(
+        TURMAS_STORAGE_KEY,
+        loadTurmas,
+        turmasMock
+    );
     const [classId, setClassId] = useState(
-        initialClassId && turmasMock.some((turma) => turma.id === initialClassId)
-            ? initialClassId
-            : turmasMock[0]?.id ?? ""
+        initialClassId ?? turmasMock[0]?.id ?? ""
     );
     const [date, setDate] = useState(initialDate || todayAsIsoDate());
     const [sessions, setSessions] = useState<AttendanceSession[]>([]);
@@ -53,7 +61,7 @@ export function FrequenciaManager({
         return () => window.clearTimeout(timer);
     }, []);
 
-    const turma = turmasMock.find((item) => item.id === classId);
+    const turma = turmas.find((item) => item.id === classId);
     const students = getDemoStudents(classId);
     const currentSession = sessions.find(
         (session) => session.classId === classId && session.date === date
@@ -133,7 +141,7 @@ export function FrequenciaManager({
                                 setSuccess(null);
                             }}
                         >
-                            {turmasMock.map((item) => (
+                            {turmas.map((item) => (
                                 <option key={item.id} value={item.id}>{item.nome}</option>
                             ))}
                         </select>

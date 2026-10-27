@@ -12,6 +12,7 @@ import {
 import {
   AJUSTES_STORAGE_KEY,
   ajustesMock,
+  findAjusteConflict,
   formatDateBR,
   loadAjustes,
   saveAjustes,
@@ -47,6 +48,35 @@ export function AjustesAdmin() {
     id: string,
     status: StatusAjusteAula
   ) {
+    const ajuste = ajustes.find((item) => item.id === id);
+
+    if (!ajuste) {
+      setError("A solicitação não foi encontrada.");
+      return;
+    }
+
+    if (status === "Aprovada") {
+      const turma = turmas.find((item) => item.id === ajuste.turmaId);
+
+      if (!turma) {
+        setError("Não foi possível aprovar: a turma vinculada não existe.");
+        return;
+      }
+
+      const conflict = findAjusteConflict({
+        candidate: ajuste,
+        turma,
+        turmas,
+        ajustes,
+        ignoreAjusteId: ajuste.id,
+      });
+
+      if (conflict) {
+        setError(`Não foi possível aprovar. ${conflict}`);
+        return;
+      }
+    }
+
     const next =
       ajustes.map(
         (ajuste) =>
