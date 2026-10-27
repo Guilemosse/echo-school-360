@@ -1,6 +1,8 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
+
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 
 import {
   useEffect,
@@ -38,20 +40,15 @@ export function AcademicCalendar() {
   ] = useState("");
 
   useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setTurmas(
-            loadAcademicTurmas()
-          );
-        },
-        0
-      );
+    function refreshData() {
+      setTurmas(loadAcademicTurmas());
+    }
 
-    return () =>
-      window.clearTimeout(
-        timer
-      );
+    refreshData();
+
+    return subscribeAcademicDataChanged(
+      refreshData
+    );
   }, []);
 
   const eventos =
@@ -261,7 +258,7 @@ export function AcademicCalendar() {
       >
         <div>
           <span className="turmas-kicker">
-            VALIDAÇÃO DE CONFLITOS
+            VALIDAÃ‡ÃƒO DE CONFLITOS
           </span>
 
           <h2>
@@ -271,9 +268,9 @@ export function AcademicCalendar() {
           </h2>
 
           <p>
-            Verificação reutilizável de turma,
-            sala e professor antes de alterações
-            no calendário.
+            VerificaÃ§Ã£o reutilizÃ¡vel de turma,
+            sala e professor antes de alteraÃ§Ãµes
+            no calendÃ¡rio.
           </p>
         </div>
 
@@ -356,13 +353,13 @@ export function AcademicCalendar() {
             </span>
 
             <h2>
-              Calendário acadêmico
+              CalendÃ¡rio acadÃªmico
             </h2>
 
             <p>
               Consulte a grade
               administrativa por
-              período, turma e
+              perÃ­odo, turma e
               disciplina.
             </p>
           </div>
@@ -383,7 +380,7 @@ export function AcademicCalendar() {
 
         <div className="academic-calendar-filter-grid">
           <label>
-            Período letivo
+            PerÃ­odo letivo
             <select
               value={
                 periodo
@@ -509,11 +506,11 @@ export function AcademicCalendar() {
         <header className="academic-calendar-panel-header">
           <div>
             <span className="turmas-kicker">
-              VISÃO SEMANAL
+              VISÃƒO SEMANAL
             </span>
 
             <h2>
-              Programação acadêmica
+              ProgramaÃ§Ã£o acadÃªmica
             </h2>
           </div>
 
@@ -586,7 +583,7 @@ export function AcademicCalendar() {
                                   {
                                     aula.inicio
                                   }
-                                  {" – "}
+                                  {" â€“ "}
                                   {
                                     aula.fim
                                   }
@@ -615,7 +612,7 @@ export function AcademicCalendar() {
                                   {
                                     aula.sala
                                   }
-                                  {" · "}
+                                  {" Â· "}
                                   {
                                     aula.turno
                                   }
@@ -646,8 +643,8 @@ export function AcademicCalendar() {
 
             <p>
               {hasFilters
-                ? "Não existem aulas para a combinação de filtros selecionada."
-                : "Ainda não existem horários cadastrados para exibição no calendário administrativo."}
+                ? "NÃ£o existem aulas para a combinaÃ§Ã£o de filtros selecionada."
+                : "Ainda nÃ£o existem horÃ¡rios cadastrados para exibiÃ§Ã£o no calendÃ¡rio administrativo."}
             </p>
 
             <Link
@@ -655,7 +652,7 @@ export function AcademicCalendar() {
               className="turmas-button secondary"
             >
               Gerenciar turmas e
-              horários
+              horÃ¡rios
             </Link>
           </div>
         )}
@@ -663,3 +660,4 @@ export function AcademicCalendar() {
     </div>
   );
 }
+

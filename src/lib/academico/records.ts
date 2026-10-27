@@ -1,3 +1,6 @@
+
+import { notifyAcademicDataChanged } from "./state-events";
+
 export type DemoStudent = {
     id: string;
     name: string;
@@ -184,6 +187,8 @@ export function saveAssessments(
         ASSESSMENTS_STORAGE_KEY,
         JSON.stringify(assessments)
     );
+
+    notifyAcademicDataChanged();
 }
 
 export function loadAttendanceSessions() {
@@ -200,4 +205,6 @@ export function saveAttendanceSessions(
         ATTENDANCE_STORAGE_KEY,
         JSON.stringify(sessions)
     );
+
+    notifyAcademicDataChanged();
 }

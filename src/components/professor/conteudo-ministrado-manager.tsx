@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 import {
   carregarConteudosMinistrados,
   salvarConteudosMinistrados,
@@ -49,10 +50,11 @@ export function ConteudoMinistradoManager({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const handle = window.setTimeout(() => {
+    function refreshData() {
       try {
         const raw = window.localStorage.getItem(TURMAS_STORAGE_KEY);
         const parsed = raw ? (JSON.parse(raw) as Turma[]) : turmasMock;
+
         setTurmas(
           ensureProfessorDemoSchedule(
             Array.isArray(parsed) ? parsed : turmasMock,
@@ -69,9 +71,13 @@ export function ConteudoMinistradoManager({
       }
 
       setReady(true);
-    }, 0);
+    }
 
-    return () => window.clearTimeout(handle);
+    refreshData();
+
+    return subscribeAcademicDataChanged(
+      refreshData
+    );
   }, []);
 
   const minhasTurmas = useMemo(
@@ -135,7 +141,7 @@ export function ConteudoMinistradoManager({
       : null;
 
     if (editingId && !existentes) {
-      setErro("O registro selecionado não pertence à aula atual.");
+      setErro("O registro selecionado nÃ£o pertence Ã  aula atual.");
       return;
     }
 
@@ -170,11 +176,11 @@ export function ConteudoMinistradoManager({
       limparEdicao();
       setMensagem(
         editingId
-          ? "Conteúdo atualizado com sucesso."
-          : "Conteúdo ministrado registrado com sucesso.",
+          ? "ConteÃºdo atualizado com sucesso."
+          : "ConteÃºdo ministrado registrado com sucesso.",
       );
     } catch {
-      setErro("Não foi possível salvar o conteúdo. Tente novamente.");
+      setErro("NÃ£o foi possÃ­vel salvar o conteÃºdo. Tente novamente.");
     }
   }
 
@@ -191,10 +197,10 @@ export function ConteudoMinistradoManager({
     <div style={{ display: "grid", gap: 22 }}>
       <section className="diario-context">
         <span className="turmas-kicker">REGISTRO DE AULA</span>
-        <h2>Conteúdo ministrado</h2>
+        <h2>ConteÃºdo ministrado</h2>
         <p>
           Registre as atividades realizadas com a turma.
-          Os dados são demonstrativos e ficam salvos neste navegador.
+          Os dados sÃ£o demonstrativos e ficam salvos neste navegador.
         </p>
 
         <form onSubmit={salvar} style={{ display: "grid", gap: 16, marginTop: 20 }}>
@@ -220,7 +226,7 @@ export function ConteudoMinistradoManager({
                 <option value="">Selecione a turma</option>
                 {minhasTurmas.map((turma) => (
                   <option key={turma.id} value={turma.id}>
-                    {turma.nome} — {turma.unidade}
+                    {turma.nome} â€” {turma.unidade}
                   </option>
                 ))}
               </select>
@@ -243,12 +249,12 @@ export function ConteudoMinistradoManager({
           </div>
 
           <label style={{ display: "grid", gap: 6 }}>
-            <span>Descrição do conteúdo ministrado</span>
+            <span>DescriÃ§Ã£o do conteÃºdo ministrado</span>
             <textarea
               rows={5}
               value={descricao}
               maxLength={4000}
-              placeholder="Ex.: Introdução às equações do 1º grau, resolução de exercícios e discussão em grupo."
+              placeholder="Ex.: IntroduÃ§Ã£o Ã s equaÃ§Ãµes do 1Âº grau, resoluÃ§Ã£o de exercÃ­cios e discussÃ£o em grupo."
               style={{ ...fieldStyle, resize: "vertical" }}
               onChange={(event) => setDescricao(event.target.value)}
             />
@@ -279,7 +285,7 @@ export function ConteudoMinistradoManager({
                 fontWeight: 700,
               }}
             >
-              {editingId ? "Salvar alterações" : "Registrar conteúdo"}
+              {editingId ? "Salvar alteraÃ§Ãµes" : "Registrar conteÃºdo"}
             </button>
 
             {editingId && (
@@ -297,7 +303,7 @@ export function ConteudoMinistradoManager({
                   cursor: "pointer",
                 }}
               >
-                Cancelar edição
+                Cancelar ediÃ§Ã£o
               </button>
             )}
           </div>
@@ -305,7 +311,7 @@ export function ConteudoMinistradoManager({
       </section>
 
       <section className="diario-context">
-        <span className="turmas-kicker">HISTÓRICO DA AULA</span>
+        <span className="turmas-kicker">HISTÃ“RICO DA AULA</span>
         <h2>Registros existentes</h2>
 
         {!turmaValida ? (
@@ -313,7 +319,7 @@ export function ConteudoMinistradoManager({
         ) : !ready ? (
           <p>Carregando registros...</p>
         ) : registrosVisiveis.length === 0 ? (
-          <p>Nenhum conteúdo registrado para esta turma e data.</p>
+          <p>Nenhum conteÃºdo registrado para esta turma e data.</p>
         ) : (
           <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
             {registrosVisiveis.map((registro) => (
@@ -361,3 +367,5 @@ export function ConteudoMinistradoManager({
     </div>
   );
 }
+
+

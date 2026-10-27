@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
+
 import {
   useEffect,
   useMemo,
@@ -187,28 +189,23 @@ export function ProfessorAgenda() {
       "DIA"
     );
 
-  useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setTurmas(
-            ensureProfessorDemoSchedule(
-              loadTurmas()
-            )
-          );
+ useEffect(() => {
+  function refreshData() {
+    setTurmas(
+      ensureProfessorDemoSchedule(
+        loadTurmas()
+      )
+    );
 
-          setAjustes(
-            loadAjustes()
-          );
-        },
-        0
-      );
+    setAjustes(loadAjustes());
+  }
 
-    return () =>
-      window.clearTimeout(
-        timer
-      );
-  }, []);
+  refreshData();
+
+  return subscribeAcademicDataChanged(
+    refreshData
+  );
+}, []);
 
   const professorTurmas =
     useMemo(

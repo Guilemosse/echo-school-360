@@ -1,3 +1,4 @@
+import { notifyAcademicDataChanged } from "./state-events";
 export type ConteudoMinistrado = {
   id: string;
   turmaId: string;
@@ -116,4 +117,6 @@ export function salvarConteudosMinistrados(
     CONTEUDO_MINISTRADO_STORAGE_KEY,
     JSON.stringify(registros),
   );
+
+  notifyAcademicDataChanged();
 }
