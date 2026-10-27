@@ -16,6 +16,8 @@ import type {
     AttendanceSession,
 } from "@/lib/academico/records";
 import { turmasMock } from "@/lib/turmas/mock-data";
+import { RiskFallbackNotice } from "@/components/gestor/risk-fallback-notice";
+import { checkRiskPrerequisites } from "@/lib/risco-evasao/fallback";
 
 type Records = {
     assessments: AssessmentRecord[];
@@ -106,6 +108,15 @@ export function StudentConditionsDashboard() {
                                 : condition.hasEnoughData
                                     ? ""
                                     : "pending";
+
+                            // Dados acadêmicos observáveis, sem inferência de score preditivo.
+                            const prerequisite = checkRiskPrerequisites({
+                                serviceAvailable: true,
+                                requiredFields: [
+                                    { label: "Frequência registrada", value: condition.attendance?.percentage },
+                                    { label: "Duas avaliações comparáveis", value: condition.performance?.latestPercentage },
+                                ],
+                            });
 
                             return (
                                 <article
@@ -200,6 +211,11 @@ export function StudentConditionsDashboard() {
                                             </li>
                                         )}
                                     </ul>
+                                    {prerequisite.status === "fallback" && (
+                                        <div style={{ marginTop: 14 }}>
+                                            <RiskFallbackNotice result={prerequisite} />
+                                        </div>
+                                    )}
                                 </article>
                             );
                         })}
