@@ -57,12 +57,16 @@ button {
   justify-content: space-between;
   color: white;
   background:
-    radial-gradient(circle at 90% 10%,
+    radial-gradient(
+      circle at 90% 10%,
       rgba(103, 232, 214, 0.22),
-      transparent 28%),
-    radial-gradient(circle at 8% 78%,
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 8% 78%,
       rgba(85, 140, 225, 0.28),
-      transparent 30%),
+      transparent 30%
+    ),
     linear-gradient(145deg, #0b1933 0%, #0f2041 48%, #17386d 100%);
 }
 
@@ -487,7 +491,7 @@ button {
 .turmas-search:focus {
   border-color: #5374a7;
   box-shadow:
-    0 0 0 3px rgba(83, 116, 167, .1);
+    0 0 0 3px rgba(83,116,167,.1);
 }
 
 .turmas-form-actions {
@@ -574,7 +578,7 @@ button {
   color: #203654;
 }
 
-.turmas-table td>span:not(.turmas-status) {
+.turmas-table td > span:not(.turmas-status) {
   margin-top: 3px;
   color: #99a3b2;
   font-size: 9px;
@@ -815,7 +819,7 @@ button {
   margin-bottom: 4px;
 }
 
-.turmas-capacity-grid>article {
+.turmas-capacity-grid > article {
   min-width: 0;
   padding: 18px 20px;
   display: flex;
@@ -828,7 +832,7 @@ button {
   box-shadow: 0 4px 14px rgba(15, 32, 65, 0.04);
 }
 
-.turmas-capacity-grid>article>span {
+.turmas-capacity-grid > article > span {
   display: block;
   margin: 0 0 7px;
   color: #74839a;
@@ -837,7 +841,7 @@ button {
   line-height: 1.3;
 }
 
-.turmas-capacity-grid>article>strong {
+.turmas-capacity-grid > article > strong {
   display: block;
   margin: 0 0 4px;
   color: #10254a;
@@ -847,7 +851,7 @@ button {
   letter-spacing: -0.03em;
 }
 
-.turmas-capacity-grid>article>p {
+.turmas-capacity-grid > article > p {
   display: block;
   margin: 0;
   color: #9aa6b7;
@@ -878,7 +882,7 @@ button {
   border-radius: 16px;
   background: #fff;
   box-shadow:
-    0 5px 18px rgba(15, 32, 65, .04);
+    0 5px 18px rgba(15,32,65,.04);
 }
 
 .horarios-header {
@@ -934,7 +938,7 @@ button {
 .horarios-form select:focus {
   border-color: #5374a7;
   box-shadow:
-    0 0 0 3px rgba(83, 116, 167, .1);
+    0 0 0 3px rgba(83,116,167,.1);
 }
 
 .horarios-actions {
@@ -968,7 +972,7 @@ button {
 .horarios-grid {
   display: grid;
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3, minmax(0,1fr));
   gap: 10px;
 }
 
@@ -1053,12 +1057,12 @@ button {
 @media (max-width: 1100px) {
   .horarios-form {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 
   .horarios-grid {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 }
 
@@ -1087,7 +1091,8 @@ button {
   color: #526780;
 }
 
-.horarios-panel .turmas-message.error {
+.horarios-panel
+.turmas-message.error {
   margin-top: 16px;
   margin-right: 0;
   border: 1px solid #f2cccc;
@@ -1095,7 +1100,8 @@ button {
   color: #a43939;
 }
 
-.horarios-panel .turmas-message.success {
+.horarios-panel
+.turmas-message.success {
   margin-top: 16px;
   margin-right: 0;
   border: 1px solid #cde9db;
@@ -1131,7 +1137,7 @@ button {
 .grade-summary {
   display: grid;
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3, minmax(0,1fr));
   gap: 14px;
 }
 
@@ -1229,7 +1235,7 @@ button {
 .grade-week {
   display: grid;
   grid-template-columns:
-    repeat(5, minmax(0, 1fr));
+    repeat(5, minmax(0,1fr));
   gap: 9px;
 }
 
@@ -1305,12 +1311,12 @@ button {
 @media (max-width: 1200px) {
   .horarios-form-allocation {
     grid-template-columns:
-      repeat(3, minmax(0, 1fr));
+      repeat(3,minmax(0,1fr));
   }
 
   .grade-week {
     grid-template-columns:
-      repeat(3, minmax(0, 1fr));
+      repeat(3,minmax(0,1fr));
   }
 }
 
@@ -1322,12 +1328,11 @@ button {
   .grade-week,
   .grade-summary {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 }
 
 @media (max-width: 600px) {
-
   .horarios-form-allocation,
   .grade-week,
   .grade-summary {
@@ -1403,7 +1408,7 @@ button {
   border-radius: 14px;
   background: #fff;
   box-shadow:
-    0 4px 14px rgba(15, 32, 65, .03);
+    0 4px 14px rgba(15,32,65,.03);
 }
 
 .professor-summary-grid span,
@@ -1441,7 +1446,7 @@ button {
   background: #fff;
 }
 
-.agenda-navigation>div:nth-child(2) {
+.agenda-navigation > div:nth-child(2) {
   text-align: center;
 }
 
@@ -1500,7 +1505,7 @@ button {
   font-size: 20px;
 }
 
-.agenda-section-title>span {
+.agenda-section-title > span {
   padding: 6px 9px;
   border-radius: 999px;
   background: #edf3fa;
@@ -1634,7 +1639,7 @@ button {
 .professor-week-grid {
   display: grid;
   grid-template-columns:
-    repeat(5, minmax(0, 1fr));
+    repeat(5,minmax(0,1fr));
   gap: 9px;
 }
 
@@ -1645,23 +1650,23 @@ button {
   background: #f7f9fc;
 }
 
-.professor-week-day>header {
+.professor-week-day > header {
   margin-bottom: 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid #e2e7ee;
 }
 
-.professor-week-day>header strong,
-.professor-week-day>header span {
+.professor-week-day > header strong,
+.professor-week-day > header span {
   display: block;
 }
 
-.professor-week-day>header strong {
+.professor-week-day > header strong {
   color: #354d6c;
   font-size: 9px;
 }
 
-.professor-week-day>header span {
+.professor-week-day > header span {
   margin-top: 3px;
   color: #9ba5b4;
   font-size: 8px;
@@ -1744,7 +1749,7 @@ button {
 .professor-turma-grid {
   display: grid;
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3,minmax(0,1fr));
   gap: 12px;
 }
 
@@ -1755,14 +1760,14 @@ button {
   background: #fafcfe;
 }
 
-.professor-turma-card>span {
+.professor-turma-card > span {
   color: #8794a7;
   font-size: 8px;
   font-weight: 800;
   text-transform: uppercase;
 }
 
-.professor-turma-card>strong {
+.professor-turma-card > strong {
   margin-top: 5px;
   display: block;
   color: #173154;
@@ -1789,17 +1794,17 @@ button {
 @media (max-width: 1100px) {
   .professor-summary-grid {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 
   .professor-week-grid {
     grid-template-columns:
-      repeat(3, minmax(0, 1fr));
+      repeat(3,minmax(0,1fr));
   }
 
   .professor-turma-grid {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 }
 
@@ -1902,7 +1907,7 @@ button {
   background: #fff;
 }
 
-.calendar-navigation>div:nth-child(2) {
+.calendar-navigation > div:nth-child(2) {
   text-align: center;
 }
 
@@ -1942,7 +1947,7 @@ button {
 .calendar-week {
   display: grid;
   grid-template-columns:
-    repeat(5, minmax(0, 1fr));
+    repeat(5,minmax(0,1fr));
   gap: 9px;
 }
 
@@ -1957,7 +1962,7 @@ button {
 .calendar-day-column.selected {
   border-color: #5179a8;
   box-shadow:
-    0 0 0 2px rgba(81, 121, 168, .08);
+    0 0 0 2px rgba(81,121,168,.08);
 }
 
 .calendar-day-header {
@@ -2115,7 +2120,7 @@ button {
 @media (max-width: 1100px) {
   .calendar-week {
     grid-template-columns:
-      repeat(3, minmax(0, 1fr));
+      repeat(3,minmax(0,1fr));
   }
 }
 
@@ -2183,7 +2188,7 @@ button {
   margin-top: 20px;
   display: grid;
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3,minmax(0,1fr));
   gap: 14px;
 }
 
@@ -2293,7 +2298,7 @@ button {
 .admin-adjustment-summary {
   display: grid;
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3,minmax(0,1fr));
   gap: 14px;
 }
 
@@ -2391,24 +2396,10 @@ button {
   font-weight: 900;
 }
 
-.diario-context-actions .diario-action-link {
-  min-height: 34px;
-  padding: 0 11px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #dbe3ec;
-  border-radius: 8px;
-  background: #fff;
-  color: #356196;
-  font-size: 8px;
-  font-weight: 900;
-  text-decoration: none;
-}
-
 .diario-grid {
   display: grid;
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3,minmax(0,1fr));
   gap: 11px;
 }
 
@@ -2422,7 +2413,7 @@ button {
 .diario-card.selected {
   border-color: #4f79aa;
   box-shadow:
-    0 0 0 2px rgba(79, 121, 170, .08);
+    0 0 0 2px rgba(79,121,170,.08);
 }
 
 .diario-card span {
@@ -2449,285 +2440,186 @@ button {
   font-size: 8px;
 }
 
-.records-stack {
+.diario-date-field,
+.diario-entry-form label {
   display: grid;
-  gap: 20px;
-}
-
-.records-panel {
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid #e0e6ee;
-  border-radius: 15px;
-  background: #fff;
-}
-
-.records-panel-heading {
-  margin-bottom: 18px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.records-panel-heading h2 {
-  margin: 5px 0;
-  color: #10254a;
-  font-size: 19px;
-}
-
-.records-panel-heading p {
-  margin: 0;
-  color: #8190a3;
+  gap: 7px;
+  color: #42526a;
   font-size: 10px;
+  font-weight: 700;
 }
 
-.records-form {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+.diario-date-field {
+  max-width: 260px;
+  margin-top: 16px;
 }
 
-.records-form label,
-.records-selection {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  color: #485b75;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.records-form input,
-.records-form select,
-.records-selection select,
-.records-attendance-table select {
+.diario-date-field input,
+.diario-entry-form input,
+.diario-entry-form textarea {
   width: 100%;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 9px 11px;
   border: 1px solid #d9e1eb;
   border-radius: 9px;
   outline: none;
   background: #fff;
   color: #20334f;
   font: inherit;
-  font-size: 11px;
 }
 
-.records-form input:focus,
-.records-form select:focus,
-.records-selection select:focus,
-.records-attendance-table select:focus {
+.diario-entry-form textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.diario-date-field input:focus,
+.diario-entry-form input:focus,
+.diario-entry-form textarea:focus {
   border-color: #5374a7;
   box-shadow: 0 0 0 3px rgba(83, 116, 167, .1);
 }
 
-.records-form-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+.diario-entry-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.records-form-actions .turmas-message {
-  margin-top: 0;
-  margin-bottom: 0;
+.diario-entry-form {
+  padding: 15px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  border: 1px solid #e1e7ee;
+  border-radius: 11px;
+  background: #fafcfe;
 }
 
-.records-feedback {
+.diario-entry-form h3 {
   margin: 0;
+  color: #183152;
+  font-size: 13px;
 }
 
-.records-selection {
-  width: min(320px, 45%);
-}
-
-.records-context {
-  margin: 0 0 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  color: #718097;
+.diario-entry-form p {
+  margin: -7px 0 0;
+  color: #697a90;
   font-size: 10px;
 }
 
-.records-context strong {
-  color: #203654;
-}
-
-.records-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.records-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.records-table th,
-.records-table td {
-  padding: 12px;
-  border-bottom: 1px solid #eef1f5;
-  color: #536177;
-  text-align: left;
+.diario-entry-form button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #0f2041;
+  color: #fff;
   font-size: 10px;
-}
-
-.records-table thead th {
-  border-bottom-color: #e5eaf1;
-  color: #8793a5;
-  font-size: 8px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-.records-table tbody th {
-  color: #203654;
-  font-weight: 700;
-}
-
-.records-table td strong {
-  color: #203654;
-}
-
-.records-grade-input {
-  width: 120px !important;
-  min-height: 36px !important;
-}
-
-.records-status {
-  width: fit-content;
-  padding: 5px 8px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  background: #edf8f3;
-  color: #28765a;
-  font-size: 8px;
   font-weight: 800;
-  white-space: nowrap;
+  cursor: pointer;
 }
 
-.records-status.pending {
-  background: #fff6df;
-  color: #966910;
-}
-
-.records-status.alert {
-  background: #fff0f0;
-  color: #ae4040;
-}
-
-.records-empty {
-  padding: 24px 12px;
-  color: #8591a2;
-  text-align: center;
-  font-size: 11px;
-}
-
-.records-demo-note {
-  margin: 14px 0 0;
-  color: #8793a5;
+.diario-action-link {
+  margin-top: 10px;
+  display: inline-block;
+  color: #356196;
   font-size: 9px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.diary-indicators {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #e0e6ee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.diary-indicators header {
+  margin-bottom: 16px;
+}
+
+.diary-indicators header h2 {
+  margin: 6px 0;
+  color: #10254a;
+  font-size: 18px;
+}
+
+.diary-indicators header p {
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
   line-height: 1.5;
 }
 
-.records-attendance-form {
-  grid-template-columns: minmax(0, 1fr) minmax(180px, .5fr);
-}
-
-.records-attendance-table-wrap {
-  grid-column: 1 / -1;
-}
-
-.records-attendance-table select {
-  max-width: 220px;
-}
-
-.records-summary-grid {
-  margin: 4px 0 18px;
+.diary-indicator-grid,
+.diary-indicator-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
-.records-summary-grid article {
-  padding: 13px;
-  border: 1px solid #e0e6ee;
+.diary-indicator-grid {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.diary-indicator-card {
+  padding: 14px;
+  border: 1px solid #e4e9f0;
   border-radius: 10px;
   background: #fafcfe;
 }
 
-.records-summary-grid span {
-  color: #718097;
+.diary-indicator-card > span {
+  display: block;
+  color: #718096;
   font-size: 9px;
+  font-weight: 800;
 }
 
-.records-summary-grid strong {
+.diary-indicator-card > strong {
   margin-top: 5px;
   display: block;
-  color: #183253;
-  font-size: 20px;
+  color: #183152;
+  font-size: 16px;
 }
 
-.records-summary-grid p {
-  margin: 2px 0 0;
-  color: #98a2b3;
-  font-size: 8px;
+.diary-indicator-card > p {
+  margin: 6px 0 0;
+  color: #65758b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.diary-indicator-list {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
 @media (max-width: 850px) {
   .exception-form {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 
-  .diario-grid {
+  .diario-grid,
+  .diario-entry-grid {
     grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-  }
-
-  .records-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+      repeat(2,minmax(0,1fr));
   }
 }
 
 @media (max-width: 600px) {
-
   .exception-form,
   .admin-adjustment-summary,
   .diario-grid,
-  .records-form,
-  .records-summary-grid {
+  .diario-entry-grid {
     grid-template-columns: 1fr;
   }
 
   .admin-adjustment-card {
     align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .records-panel {
-    padding: 16px;
-  }
-
-  .records-panel-heading {
-    flex-direction: column;
-  }
-
-  .records-selection {
-    width: 100%;
-  }
-
-  .records-attendance-table {
-    min-width: 380px;
-  }
-
-  .records-form-actions {
-    align-items: stretch;
     flex-direction: column;
   }
 }

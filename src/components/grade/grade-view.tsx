@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -12,14 +11,16 @@ import {
 } from "@/lib/academico/mock-data";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+import {
+  loadTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 import type {
   DiaSemana,
   Turma,
 } from "@/lib/turmas/types";
-
-const STORAGE_KEY =
-  "echo_school_turmas";
 
 const dias: DiaSemana[] = [
   "Segunda-feira",
@@ -29,52 +30,11 @@ const dias: DiaSemana[] = [
   "Sexta-feira",
 ];
 
-function loadTurmas(): Turma[] {
-  if (
-    typeof window ===
-    "undefined"
-  ) {
-    return turmasMock;
-  }
-
-  const raw =
-    window.localStorage.getItem(
-      STORAGE_KEY
-    );
-
-  if (!raw) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed =
-      JSON.parse(raw);
-
-    if (
-      !Array.isArray(parsed)
-    ) {
-      return turmasMock;
-    }
-
-    return parsed.map(
-      (turma) => ({
-        ...turma,
-        horarios:
-          Array.isArray(
-            turma.horarios
-          )
-            ? turma.horarios
-            : [],
-      })
-    );
-  } catch {
-    return turmasMock;
-  }
-}
-
 export function GradeView() {
-  const [turmas, setTurmas] =
-    useState<Turma[]>(
+  const { value: turmas } =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
       turmasMock
     );
 
@@ -83,23 +43,6 @@ export function GradeView() {
 
   const [turmaId, setTurmaId] =
     useState("");
-
-  useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setTurmas(
-            loadTurmas()
-          );
-        },
-        0
-      );
-
-    return () =>
-      window.clearTimeout(
-        timer
-      );
-  }, []);
 
   const unidades =
     useMemo(

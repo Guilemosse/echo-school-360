@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -11,88 +10,38 @@ import {
 } from "@/lib/academico/mock-data";
 
 import {
+  AJUSTES_STORAGE_KEY,
   ajustesMock,
   formatDateBR,
   loadAjustes,
   saveAjustes,
 } from "@/lib/professor/schedule";
+import {
+  loadTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
+import { turmasMock } from "@/lib/turmas/mock-data";
 
 import type {
-  AjusteAula,
   StatusAjusteAula,
 } from "@/lib/professor/schedule";
 
-import {
-  turmasMock,
-} from "@/lib/turmas/mock-data";
-
-import type {
-  Turma,
-} from "@/lib/turmas/types";
-
-const TURMAS_STORAGE_KEY =
-  "echo_school_turmas";
-
-function loadTurmas(): Turma[] {
-  if (
-    typeof window === "undefined"
-  ) {
-    return turmasMock;
-  }
-
-  const raw =
-    window.localStorage.getItem(
-      TURMAS_STORAGE_KEY
-    );
-
-  if (!raw) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed =
-      JSON.parse(raw);
-
-    return Array.isArray(parsed)
-      ? parsed
-      : turmasMock;
-  } catch {
-    return turmasMock;
-  }
-}
-
 export function AjustesAdmin() {
-  const [ajustes, setAjustes] =
-    useState<AjusteAula[]>(
+  const { value: ajustes } =
+    useSharedState(
+      AJUSTES_STORAGE_KEY,
+      loadAjustes,
       ajustesMock
     );
-
-  const [turmas, setTurmas] =
-    useState<Turma[]>(
+  const { value: turmas } =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
       turmasMock
     );
-
-  useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setAjustes(
-            loadAjustes()
-          );
-
-          setTurmas(
-            loadTurmas()
-          );
-        },
-        0
-      );
-
-    return () => {
-      window.clearTimeout(
-        timer
-      );
-    };
-  }, []);
+  const [error, setError] =
+    useState<string | null>(null);
 
   function changeStatus(
     id: string,
@@ -109,8 +58,18 @@ export function AjustesAdmin() {
             : ajuste
       );
 
-    setAjustes(next);
-    saveAjustes(next);
+    try {
+      saveAjustes(next);
+      setError(null);
+    } catch (cause) {
+      console.error(
+        "Não foi possível salvar a decisão sobre a aula excepcional.",
+        cause
+      );
+      setError(
+        "Não foi possível salvar a decisão. Tente novamente."
+      );
+    }
   }
 
   const pending =
@@ -161,6 +120,15 @@ export function AjustesAdmin() {
       </section>
 
       <section className="admin-adjustment-panel">
+        {error && (
+          <div
+            className="turmas-message error"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
+
         <div className="agenda-section-title">
           <div>
             <span className="turmas-kicker">

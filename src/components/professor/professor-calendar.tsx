@@ -3,14 +3,19 @@
 import Link from "next/link";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+import {
+  loadTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 import {
+  AJUSTES_STORAGE_KEY,
   PROFESSOR_MOCK_ID,
   addDays,
   buildProfessorWeek,
@@ -18,21 +23,15 @@ import {
   getMonday,
   isoDate,
   ensureProfessorDemoSchedule,
+  ajustesMock,
   loadAjustes,
 } from "@/lib/professor/schedule";
 
 import type {
   ProfessorAula,
-  AjusteAula,
 } from "@/lib/professor/schedule";
 
-import type {
-  DiaSemana,
-  Turma,
-} from "@/lib/turmas/types";
-
-const TURMAS_STORAGE_KEY =
-  "echo_school_turmas";
+import type { DiaSemana } from "@/lib/turmas/types";
 
 const dias: DiaSemana[] = [
   "Segunda-feira",
@@ -45,46 +44,6 @@ const dias: DiaSemana[] = [
 type ViewMode =
   | "SEMANA"
   | "DIA";
-
-function loadTurmas(): Turma[] {
-  if (
-    typeof window === "undefined"
-  ) {
-    return turmasMock;
-  }
-
-  const raw =
-    window.localStorage.getItem(
-      TURMAS_STORAGE_KEY
-    );
-
-  if (!raw) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed =
-      JSON.parse(raw);
-
-    if (!Array.isArray(parsed)) {
-      return turmasMock;
-    }
-
-    return parsed.map(
-      (turma) => ({
-        ...turma,
-        horarios:
-          Array.isArray(
-            turma.horarios
-          )
-            ? turma.horarios
-            : [],
-      })
-    );
-  } catch {
-    return turmasMock;
-  }
-}
 
 function initialDate() {
   /*
@@ -139,15 +98,22 @@ function sourceClass(
 }
 
 export function ProfessorCalendar() {
-  const [turmas, setTurmas] =
-    useState<Turma[]>(
+  const { value: storedTurmas } =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
       turmasMock
     );
-
-  const [ajustes, setAjustes] =
-    useState<AjusteAula[]>(
-      []
+  const { value: ajustes } =
+    useSharedState(
+      AJUSTES_STORAGE_KEY,
+      loadAjustes,
+      ajustesMock
     );
+  const turmas = useMemo(
+    () => ensureProfessorDemoSchedule(storedTurmas),
+    [storedTurmas]
+  );
 
   const [
     referenceDate,
@@ -171,30 +137,6 @@ export function ProfessorCalendar() {
     useState<ViewMode>(
       "SEMANA"
     );
-
-  useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setTurmas(
-            ensureProfessorDemoSchedule(
-              loadTurmas()
-            )
-          );
-
-          setAjustes(
-            loadAjustes()
-          );
-        },
-        0
-      );
-
-    return () => {
-      window.clearTimeout(
-        timer
-      );
-    };
-  }, []);
 
   const monday =
     useMemo(

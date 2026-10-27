@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { DiaryIndicators } from "@/components/academico/diary-indicators";
 import { alunoMenu } from "@/lib/navigation/aluno";
 
 export default function AlunoPage() {
@@ -10,6 +11,7 @@ export default function AlunoPage() {
       title="Minha Página"
       subtitle="Acompanhe sua jornada acadêmica."
       menu={alunoMenu}
+      academicSummaryClassId="TUR-001"
       metrics={[
         {
           label: "Média geral",
@@ -53,12 +55,11 @@ export default function AlunoPage() {
           status="PENDENTE"
         />
 
-        <ContentCard
-          title="Minha frequência"
-          description="Sua frequência acumulada no período está em 92%."
-          status="ACOMPANHAMENTO"
-        />
       </div>
+      <DiaryIndicators
+        view="summary"
+        classId="TUR-001"
+      />
     </ProfileShell>
   );
 }

@@ -2,6 +2,20 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useSharedState } from "@/hooks/use-shared-state";
+import {
+  DIARY_STORAGE_KEY,
+  getDiaryClassSummaries,
+  loadDiaryRecords,
+} from "@/lib/academico/diary";
+import type { DiaryRecord } from "@/lib/academico/diary";
+import { turmasMock } from "@/lib/turmas/mock-data";
+import {
+  loadTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+
+const EMPTY_DIARY_RECORDS: DiaryRecord[] = [];
 
 type MenuItem = {
   label: string;
@@ -22,6 +36,7 @@ type Props = {
   subtitle: string;
   menu: MenuItem[];
   metrics?: Metric[];
+  academicSummaryClassId?: string;
   children?: React.ReactNode;
 };
 
@@ -32,10 +47,115 @@ export function ProfileShell({
   subtitle,
   menu,
   metrics = [],
+  academicSummaryClassId,
   children,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const diaryState =
+    useSharedState(
+      DIARY_STORAGE_KEY,
+      loadDiaryRecords,
+      EMPTY_DIARY_RECORDS
+    );
+  const turmasState =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
+      turmasMock
+    );
+  const { value: diaryRecords } = diaryState;
+  const { value: turmas } = turmasState;
+  const academicSummary =
+    academicSummaryClassId
+      ? getDiaryClassSummaries(
+          diaryRecords,
+          turmas
+        ).find(
+          (summary) =>
+            summary.turma.id ===
+            academicSummaryClassId
+        )
+      : undefined;
+
+  const currentMetrics = metrics.map((metric) => {
+    if (!academicSummaryClassId) {
+      return metric;
+    }
+
+    const label = metric.label.toLocaleLowerCase("pt-BR");
+    const isFrequency = label === "frequência";
+    const isAverage = label.includes("média");
+    const isAbsence =
+      label.includes("falta") || label.includes("ausência");
+
+    if (!isFrequency && !isAverage && !isAbsence) {
+      return metric;
+    }
+
+    if (diaryState.error || turmasState.error) {
+      return {
+        ...metric,
+        value: "Indisponível",
+        description:
+          "Não foi possível carregar os dados acadêmicos do Diário.",
+      };
+    }
+
+    const turmaName =
+      academicSummary?.turma.nome ??
+      turmas.find(
+        (turma) => turma.id === academicSummaryClassId
+      )?.nome ??
+      academicSummaryClassId;
+
+    if (isFrequency) {
+      return {
+        ...metric,
+        value:
+          academicSummary?.attendancePercent === null ||
+          academicSummary?.attendancePercent === undefined
+            ? "—"
+            : `${academicSummary.attendancePercent}%`,
+        description: academicSummary?.attendanceRecords
+          ? `Dado agregado da turma ${turmaName}; ` +
+            `${academicSummary.attendanceRecords} chamada(s)`
+          : `Sem chamadas registradas no Diário para a turma ${turmaName}.`,
+      };
+    }
+
+    if (isAverage) {
+      return {
+        ...metric,
+        value:
+          academicSummary?.performanceAverage === null ||
+          academicSummary?.performanceAverage === undefined
+            ? "—"
+            : academicSummary.performanceAverage
+                .toFixed(1)
+                .replace(".", ","),
+        description: academicSummary?.assessments.length
+          ? `Média agregada da turma ${turmaName}; ` +
+            `${academicSummary.assessments.length} avaliação(ões)`
+          : `Sem avaliações registradas no Diário para a turma ${turmaName}.`,
+      };
+    }
+
+    if (isAbsence) {
+      return {
+        ...metric,
+        value: academicSummary?.attendanceRecords
+          ? String(academicSummary.totalAbsent)
+          : "—",
+        description: academicSummary?.attendanceRecords
+          ? `Ausências agregadas da turma ${turmaName}; ` +
+            `${academicSummary.attendanceRecords} chamada(s)`
+          : `Sem chamadas registradas no Diário para a turma ${turmaName}.`,
+      };
+    }
+
+    return metric;
+  });
 
   function logout() {
     document.cookie =
@@ -259,7 +379,7 @@ export function ProfileShell({
           </p>
         </header>
 
-        {metrics.length > 0 && (
+        {currentMetrics.length > 0 && (
           <section
             style={{
               marginBottom: 28,
@@ -269,7 +389,7 @@ export function ProfileShell({
               gap: 14,
             }}
           >
-            {metrics.map((metric) => (
+            {currentMetrics.map((metric) => (
               <article
                 key={metric.label}
                 style={{

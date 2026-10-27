@@ -1,17 +1,13 @@
-import { StudentAcademicRecords } from "@/components/academico/student-academic-records";
-import { ProfileShell } from "@/components/profile/profile-shell";
-import { responsavelMenu } from "@/lib/navigation/responsavel";
+import { ResponsavelModulePage } from "@/components/responsavel/responsavel-module-page";
 
 export default function Page() {
   return (
-    <ProfileShell
-      roleLabel="Responsável"
-      userName="Ana Santos"
-      title="Frequência"
-      subtitle="Acompanhe as chamadas registradas para João Pedro Santos."
-      menu={responsavelMenu}
-    >
-      <StudentAcademicRecords section="attendance" />
-    </ProfileShell>
+    <ResponsavelModulePage
+      title='Frequência'
+      subtitle='Consulte os dados agregados de frequência da turma registrados no Diário; eles não representam dados individuais.'
+      cards={[]}
+      diaryView="frequency"
+      diaryClassId="TUR-001"
+    />
   );
 }

@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { DiaryIndicators } from "@/components/academico/diary-indicators";
 import { responsavelMenu } from "@/lib/navigation/responsavel";
 
 export default function ResponsavelPage() {
@@ -10,6 +11,7 @@ export default function ResponsavelPage() {
       title="Visão Geral"
       subtitle="Acompanhe a vida acadêmica de João Pedro Santos."
       menu={responsavelMenu}
+      academicSummaryClassId="TUR-001"
       metrics={[
         {
           label: "Frequência",
@@ -42,23 +44,15 @@ export default function ResponsavelPage() {
         }}
       >
         <ContentCard
-          title="Frequência"
-          description="João Pedro possui 92% de presença acumulada no período."
-          status="NORMAL"
-        />
-
-        <ContentCard
-          title="Desempenho"
-          description="Média geral atual de 7,8, com evolução positiva em Matemática."
-          status="ACOMPANHAMENTO"
-        />
-
-        <ContentCard
           title="Atividades"
           description="3 atividades ainda precisam ser entregues."
           status="PENDENTE"
         />
       </div>
+      <DiaryIndicators
+        view="summary"
+        classId="TUR-001"
+      />
     </ProfileShell>
   );
 }

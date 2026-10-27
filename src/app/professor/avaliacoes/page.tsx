@@ -1,27 +1,12 @@
-import { AvaliacoesManager } from "@/components/professor/avaliacoes-manager";
-import { ProfileShell } from "@/components/profile/profile-shell";
-import { professorMenu } from "@/lib/navigation/professor";
+import { ProfessorModulePage } from "@/components/professor/professor-module-page";
 
-type SearchParams = Promise<{
-  turma?: string;
-}>;
-
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const params = await searchParams;
-
+export default function Page() {
   return (
-    <ProfileShell
-      roleLabel="Professor"
-      userName="Carlos Almeida"
-      title="Avaliações e Notas"
-      subtitle="Cadastre avaliações e acompanhe o lançamento das notas."
-      menu={professorMenu}
-    >
-      <AvaliacoesManager initialClassId={params.turma} />
-    </ProfileShell>
+    <ProfessorModulePage
+      title='Avaliações e Notas'
+      subtitle='Consulte as médias das avaliações registradas no Diário Eletrônico por turma.'
+      cards={[]}
+      diaryView="assessments"
+    />
   );
 }

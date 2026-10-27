@@ -1,17 +1,13 @@
-import { StudentAcademicRecords } from "@/components/academico/student-academic-records";
-import { ProfileShell } from "@/components/profile/profile-shell";
-import { alunoMenu } from "@/lib/navigation/aluno";
+import { AlunoModulePage } from "@/components/aluno/aluno-module-page";
 
 export default function Page() {
   return (
-    <ProfileShell
-      roleLabel="Aluno"
-      userName="João Pedro Santos"
-      title="Notas e Avaliações"
-      subtitle="Acompanhe as notas lançadas pelo professor."
-      menu={alunoMenu}
-    >
-      <StudentAcademicRecords section="grades" />
-    </ProfileShell>
+    <AlunoModulePage
+      title='Notas e Avaliações'
+      subtitle='Consulte as médias agregadas da turma registradas no Diário; elas não representam notas individuais.'
+      cards={[]}
+      diaryView="assessments"
+      diaryClassId="TUR-001"
+    />
   );
 }

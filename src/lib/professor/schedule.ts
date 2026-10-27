@@ -8,6 +8,7 @@ import {
   getDisciplinaNome,
   getProfessorNome,
 } from "@/lib/academico/mock-data";
+import { writeSharedStorage } from "@/lib/shared-state";
 
 export const PROFESSOR_MOCK_ID =
   "PROF-001";
@@ -271,13 +272,7 @@ export function loadAjustes():
       );
 
   if (!raw) {
-    window.localStorage
-      .setItem(
-        AJUSTES_STORAGE_KEY,
-        JSON.stringify(
-          ajustesMock
-        )
-      );
+    saveAjustes(ajustesMock);
 
     return ajustesMock;
   }
@@ -655,7 +650,7 @@ export function saveAjustes(
     return;
   }
 
-  window.localStorage.setItem(
+  writeSharedStorage(
     AJUSTES_STORAGE_KEY,
     JSON.stringify(ajustes)
   );

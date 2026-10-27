@@ -2,12 +2,17 @@
 
 import {
   FormEvent,
-  useEffect,
   useMemo,
   useState,
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+import {
+  loadTurmas,
+  saveTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 import {
   findTurmaScheduleConflict,
@@ -27,8 +32,6 @@ import type {
   TurmaStatus,
 } from "@/lib/turmas/types";
 
-const STORAGE_KEY = "echo_school_turmas";
-
 const emptyForm: TurmaFormData = {
   nome: "",
   anoSerie: "",
@@ -42,46 +45,13 @@ const emptyForm: TurmaFormData = {
   matriculados: "0",
 };
 
-function loadTurmas(): Turma[] {
-  if (typeof window === "undefined") {
-    return turmasMock;
-  }
-
-  const stored =
-    window.localStorage.getItem(
-      STORAGE_KEY
-    );
-
-  if (!stored) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed = JSON.parse(stored);
-
-    return Array.isArray(parsed)
-      ? parsed.map((turma) => ({
-          ...turma,
-          horarios: Array.isArray(
-            turma.horarios
-          )
-            ? turma.horarios.filter(
-                (horario: unknown) =>
-                  typeof horario ===
-                    "object" &&
-                  horario !== null
-              )
-            : [],
-        }))
-      : turmasMock;
-  } catch {
-    return turmasMock;
-  }
-}
-
 export function TurmasManager() {
-  const [turmas, setTurmas] =
-    useState<Turma[]>(turmasMock);
+  const { value: turmas } =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
+      turmasMock
+    );
 
   const [form, setForm] =
     useState<TurmaFormData>(
@@ -105,24 +75,8 @@ export function TurmasManager() {
     setHorarioTurmaId,
   ] = useState<string | null>(null);
 
-  useEffect(() => {
-    const timer =
-      window.setTimeout(() => {
-        setTurmas(loadTurmas());
-      }, 0);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, []);
-
   function persist(next: Turma[]) {
-    setTurmas(next);
-
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(next)
-    );
+    saveTurmas(next);
   }
 
   function clearMessages() {
