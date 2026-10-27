@@ -6,6 +6,7 @@ type SearchParams = Promise<{
   turma?: string;
   data?: string;
   aula?: string;
+  disciplina?: string;
 }>;
 
 export default async function Page({
@@ -33,6 +34,9 @@ export default async function Page({
         }
         aulaId={
           params.aula
+        }
+        disciplinaId={
+          params.disciplina
         }
       />
     </ProfileShell>

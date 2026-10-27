@@ -2455,6 +2455,7 @@ button {
 }
 
 .diario-date-field input,
+.diario-date-field select,
 .diario-entry-form input,
 .diario-entry-form textarea {
   width: 100%;
@@ -2474,10 +2475,19 @@ button {
 }
 
 .diario-date-field input:focus,
+.diario-date-field select:focus,
 .diario-entry-form input:focus,
 .diario-entry-form textarea:focus {
   border-color: #5374a7;
   box-shadow: 0 0 0 3px rgba(83, 116, 167, .1);
+}
+
+.horarios-ementa {
+  grid-column: 1 / -1;
+  color: #74839a;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
 .diario-entry-grid {

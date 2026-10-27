@@ -13,14 +13,36 @@ import {
     validateGrade,
 } from "@/lib/academico/records";
 import type { AssessmentRecord } from "@/lib/academico/records";
+import {
+    disciplinasMock,
+    matrizesCurricularesMock,
+} from "@/lib/academico/mock-data";
+import {
+    loadTurmas,
+    TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 type Props = {
     initialClassId?: string;
+    initialDate?: string;
+    initialSubjectId?: string;
 };
+
+function createAssessmentId() {
+    return `AV-${Date.now()}`;
+}
 
 export function AvaliacoesManager({
     initialClassId,
+    initialDate,
+    initialSubjectId,
 }: Props) {
+    const { value: turmas } = useSharedState(
+        TURMAS_STORAGE_KEY,
+        loadTurmas,
+        turmasMock
+    );
     const [assessments, setAssessments] =
         useState<AssessmentRecord[]>(initialAssessments);
     const [selectedId, setSelectedId] = useState(
@@ -31,11 +53,30 @@ export function AvaliacoesManager({
     >({});
     const [title, setTitle] = useState("");
     const [classId, setClassId] = useState(
-        initialClassId && turmasMock.some((turma) => turma.id === initialClassId)
-            ? initialClassId
-            : turmasMock[0]?.id ?? ""
+        initialClassId ?? turmasMock[0]?.id ?? ""
     );
     const [maxScore, setMaxScore] = useState("10");
+    const [subjectId, setSubjectId] = useState(
+        disciplinasMock.some((item) => item.id === initialSubjectId)
+            ? initialSubjectId ?? ""
+            : "DISC-MAT"
+    );
+    const [date, setDate] = useState(() => {
+        if (
+            initialDate &&
+            /^\d{4}-\d{2}-\d{2}$/.test(initialDate) &&
+            !Number.isNaN(Date.parse(`${initialDate}T00:00:00`))
+        ) {
+            return initialDate;
+        }
+
+        const today = new Date();
+        return [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, "0"),
+            String(today.getDate()).padStart(2, "0"),
+        ].join("-");
+    });
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
 
@@ -52,6 +93,20 @@ export function AvaliacoesManager({
     const selected = assessments.find(
         (assessment) => assessment.id === selectedId
     );
+    const selectedTurma = turmas.find((turma) => turma.id === classId);
+    const matriz = matrizesCurricularesMock.find(
+        (item) => item.id === selectedTurma?.matrizId
+    );
+    const disciplinasDaTurma = matriz
+        ? disciplinasMock.filter((item) =>
+              matriz.disciplinaIds.includes(item.id)
+          )
+        : disciplinasMock;
+    const activeSubjectId = disciplinasDaTurma.some(
+        (item) => item.id === subjectId
+    )
+        ? subjectId
+        : disciplinasDaTurma[0]?.id ?? "";
     const students = selected
         ? getDemoStudents(selected.classId)
         : [];
@@ -91,19 +146,36 @@ export function AvaliacoesManager({
             return;
         }
 
-        const turma = turmasMock.find((item) => item.id === classId);
+        if (
+            !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            Number.isNaN(Date.parse(`${date}T00:00:00`))
+        ) {
+            setError("Informe uma data válida para a avaliação.");
+            return;
+        }
+
+        const turma = turmas.find((item) => item.id === classId);
 
         if (!turma) {
             setError("Selecione uma turma válida.");
             return;
         }
 
+        if (!activeSubjectId) {
+            setError("Selecione uma disciplina da matriz curricular da turma.");
+            return;
+        }
+
         const assessment: AssessmentRecord = {
-            id: `AV-${Date.now()}`,
+            id: createAssessmentId(),
             title: title.trim(),
             classId: turma.id,
             className: turma.nome,
-            subject: "Matemática",
+            subject:
+                disciplinasDaTurma.find((item) => item.id === activeSubjectId)?.nome ??
+                "Disciplina não definida",
+            subjectId: activeSubjectId,
+            date,
             maxScore: numericMax,
             grades: {},
         };
@@ -187,12 +259,36 @@ export function AvaliacoesManager({
                             value={classId}
                             onChange={(event) => setClassId(event.target.value)}
                         >
-                            {turmasMock.map((turma) => (
+                            {turmas.map((turma) => (
                                 <option key={turma.id} value={turma.id}>
                                     {turma.nome}
                                 </option>
                             ))}
                         </select>
+                    </label>
+
+                    <label>
+                        Disciplina
+                        <select
+                            value={activeSubjectId}
+                            onChange={(event) => setSubjectId(event.target.value)}
+                        >
+                            {disciplinasDaTurma.map((discipline) => (
+                                <option key={discipline.id} value={discipline.id}>
+                                    {discipline.nome}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label>
+                        Data da avaliação
+                        <input
+                            type="date"
+                            value={date}
+                            onChange={(event) => setDate(event.target.value)}
+                            required
+                        />
                     </label>
 
                     <label>
@@ -237,7 +333,7 @@ export function AvaliacoesManager({
                         >
                             {assessments.map((assessment) => (
                                 <option key={assessment.id} value={assessment.id}>
-                                    {assessment.className} · {assessment.title}
+                                    {assessment.className} · {assessment.title} · {assessment.date || "Sem data"}
                                 </option>
                             ))}
                         </select>
@@ -247,7 +343,7 @@ export function AvaliacoesManager({
                 {selected ? (
                     <>
                         <div className="records-context">
-                            <strong>{selected.className} · {selected.subject}</strong>
+                            <strong>{selected.className} · {selected.subject} · {selected.date || "Sem data"}</strong>
                             <span>Valor máximo: {selected.maxScore}</span>
                             <span>{Object.keys(selected.grades).length} de {students.length} notas lançadas</span>
                         </div>

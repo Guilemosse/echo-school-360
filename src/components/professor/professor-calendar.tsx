@@ -668,6 +668,8 @@ function CalendarEvent({
               aula.data
             )}&aula=${encodeURIComponent(
               aula.id
+            )}&disciplina=${encodeURIComponent(
+              aula.disciplinaId ?? ""
             )}`}
           >
             Abrir diário

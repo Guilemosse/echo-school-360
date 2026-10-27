@@ -8,8 +8,10 @@ import {
 
 import {
   disciplinasMock,
+  getEmentaDescricao,
   getDisciplinaNome,
   getProfessorNome,
+  matrizesCurricularesMock,
   professoresMock,
 } from "@/lib/academico/mock-data";
 
@@ -106,6 +108,18 @@ export function HorariosEditor({
           )
       );
     }, [form.disciplinaId]);
+
+  const disciplinasDisponiveis = useMemo(() => {
+    const matriz = matrizesCurricularesMock.find(
+      (item) => item.id === turma.matrizId
+    );
+
+    return matriz
+      ? disciplinasMock.filter((item) =>
+          matriz.disciplinaIds.includes(item.id)
+        )
+      : disciplinasMock;
+  }, [turma.matrizId]);
 
   const horariosOrdenados =
     useMemo(() => {
@@ -390,7 +404,7 @@ export function HorariosEditor({
               Selecione...
             </option>
 
-            {disciplinasMock.map(
+            {disciplinasDisponiveis.map(
               (disciplina) => (
                 <option
                   key={
@@ -407,6 +421,15 @@ export function HorariosEditor({
               )
             )}
           </select>
+          {form.disciplinaId && (
+            <small className="horarios-ementa">
+              {getEmentaDescricao(
+                disciplinasDisponiveis.find(
+                  (item) => item.id === form.disciplinaId
+                )?.ementaId ?? ""
+              )}
+            </small>
+          )}
         </label>
 
         <label>

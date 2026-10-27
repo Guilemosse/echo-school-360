@@ -1,12 +1,31 @@
-import { ProfessorModulePage } from "@/components/professor/professor-module-page";
+import { FrequenciaManager } from "@/components/professor/frequencia-manager";
+import { ProfileShell } from "@/components/profile/profile-shell";
+import { professorMenu } from "@/lib/navigation/professor";
 
-export default function Page() {
+type SearchParams = Promise<{
+  turma?: string;
+  data?: string;
+}>;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+
   return (
-    <ProfessorModulePage
-      title='Frequência'
-      subtitle='Consulte os totais agregados de presença e ausência registrados por turma no Diário Eletrônico.'
-      cards={[]}
-      diaryView="frequency"
-    />
+    <ProfileShell
+      roleLabel="Professor"
+      userName="Carlos Almeida"
+      title="Frequência"
+      subtitle="Registre presença e situação individual de cada estudante por data."
+      menu={professorMenu}
+    >
+      <FrequenciaManager
+        initialClassId={params.turma}
+        initialDate={params.data}
+      />
+    </ProfileShell>
   );
 }
