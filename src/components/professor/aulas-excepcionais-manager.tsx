@@ -7,8 +7,10 @@ import {
 } from "react";
 
 import {
-  getDisciplinaNome,
-} from "@/lib/academico/mock-data";
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 
 import {
   AJUSTES_STORAGE_KEY,
@@ -59,6 +61,11 @@ export function AulasExcepcionaisManager({
       loadAjustes,
       ajustesMock
     );
+  const { value: catalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
   const turmas = useMemo(
     () => ensureProfessorDemoSchedule(storedTurmas),
     [storedTurmas]
@@ -383,9 +390,9 @@ export function AulasExcepcionaisManager({
                     value={id}
                   >
                     {
-                      getDisciplinaNome(
-                        id
-                      )
+                      catalog.disciplinas.find(
+                        (item) => item.id === id
+                      )?.nome ?? "Disciplina não encontrada"
                     }
                   </option>
                 )
@@ -537,9 +544,9 @@ export function AulasExcepcionaisManager({
                         }
                         {" · "}
                         {
-                          getDisciplinaNome(
-                            ajuste.disciplinaId
-                          )
+                          catalog.disciplinas.find(
+                            (item) => item.id === ajuste.disciplinaId
+                          )?.nome ?? "Disciplina não encontrada"
                         }
                       </strong>
 

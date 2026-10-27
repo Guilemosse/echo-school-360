@@ -19,10 +19,10 @@ import {
 } from "@/lib/turmas/conflicts";
 import { HorariosEditor } from "@/components/turmas/horarios-editor";
 import {
-  cursosMock,
-  matrizesCurricularesMock,
-  modalidadesMock,
-} from "@/lib/academico/mock-data";
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 
 import {
   getOcupacaoPercentual,
@@ -53,6 +53,16 @@ const emptyForm: TurmaFormData = {
 };
 
 export function TurmasManager() {
+  const { value: academicCatalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
+  const {
+    cursos: cursosMock,
+    matrizes: matrizesCurricularesMock,
+    modalidades: modalidadesMock,
+  } = academicCatalog;
   const { value: turmas } =
     useSharedState(
       TURMAS_STORAGE_KEY,

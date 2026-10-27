@@ -7,13 +7,15 @@ import {
 } from "react";
 
 import {
-  disciplinasMock,
-  getEmentaDescricao,
-  getDisciplinaNome,
   getProfessorNome,
-  matrizesCurricularesMock,
   professoresMock,
 } from "@/lib/academico/mock-data";
+import {
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 import {
   findHorarioConflict,
@@ -75,6 +77,11 @@ export function HorariosEditor({
   onChange,
   onClose,
 }: Props) {
+  const { value: catalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
   const [form, setForm] =
     useState<HorarioForm>(
       emptyForm
@@ -101,25 +108,28 @@ export function HorariosEditor({
         return professoresMock;
       }
 
-      return professoresMock.filter(
+      const professoresDaDisciplina = professoresMock.filter(
         (professor) =>
           professor.disciplinas.includes(
             form.disciplinaId
           )
       );
+      return professoresDaDisciplina.length > 0
+        ? professoresDaDisciplina
+        : professoresMock;
     }, [form.disciplinaId]);
 
   const disciplinasDisponiveis = useMemo(() => {
-    const matriz = matrizesCurricularesMock.find(
+    const matriz = catalog.matrizes.find(
       (item) => item.id === turma.matrizId
     );
 
     return matriz
-      ? disciplinasMock.filter((item) =>
+      ? catalog.disciplinas.filter((item) =>
           matriz.disciplinaIds.includes(item.id)
         )
-      : disciplinasMock;
-  }, [turma.matrizId]);
+      : catalog.disciplinas;
+  }, [catalog.disciplinas, catalog.matrizes, turma.matrizId]);
 
   const horariosOrdenados =
     useMemo(() => {
@@ -423,11 +433,13 @@ export function HorariosEditor({
           </select>
           {form.disciplinaId && (
             <small className="horarios-ementa">
-              {getEmentaDescricao(
-                disciplinasDisponiveis.find(
-                  (item) => item.id === form.disciplinaId
-                )?.ementaId ?? ""
-              )}
+              {catalog.ementas.find(
+                (item) =>
+                  item.id ===
+                  disciplinasDisponiveis.find(
+                    (disciplina) => disciplina.id === form.disciplinaId
+                  )?.ementaId
+              )?.descricao}
             </small>
           )}
         </label>
@@ -631,9 +643,9 @@ export function HorariosEditor({
 
                     <strong>
                       {
-                        getDisciplinaNome(
-                          horario.disciplinaId
-                        )
+                        catalog.disciplinas.find(
+                          (item) => item.id === horario.disciplinaId
+                        )?.nome ?? "Disciplina não encontrada"
                       }
                     </strong>
 

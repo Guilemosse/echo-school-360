@@ -27,6 +27,18 @@ export default function Page() {
           }}
         >
           <Link
+            href="/gestor/academico/catalogo"
+            className="turmas-button secondary"
+            style={{
+              textDecoration: "none",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            Cursos e disciplinas
+          </Link>
+
+          <Link
             href="/gestor/academico/grade"
             className="turmas-button secondary"
             style={{

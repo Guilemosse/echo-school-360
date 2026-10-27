@@ -13,6 +13,11 @@ import {
   TURMAS_STORAGE_KEY,
 } from "@/lib/turmas/storage";
 import { useSharedState } from "@/hooks/use-shared-state";
+import {
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 
 import {
   AJUSTES_STORAGE_KEY,
@@ -110,6 +115,11 @@ export function ProfessorCalendar() {
       loadAjustes,
       ajustesMock
     );
+  const { value: catalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
   const turmas = useMemo(
     () => ensureProfessorDemoSchedule(storedTurmas),
     [storedTurmas]
@@ -501,6 +511,9 @@ export function ProfessorCalendar() {
                             aula={
                               aula
                             }
+                            disciplineName={catalog.disciplinas.find(
+                              (item) => item.id === aula.disciplinaId
+                            )?.nome}
                           />
                         )
                       )
@@ -542,6 +555,9 @@ export function ProfessorCalendar() {
                     aula={
                       aula
                     }
+                    disciplineName={catalog.disciplinas.find(
+                      (item) => item.id === aula.disciplinaId
+                    )?.nome}
                     expanded
                   />
                 )
@@ -597,6 +613,9 @@ export function ProfessorCalendar() {
                     aula={
                       aula
                     }
+                    disciplineName={catalog.disciplinas.find(
+                      (item) => item.id === aula.disciplinaId
+                    )?.nome}
                     expanded
                   />
                 )
@@ -611,9 +630,11 @@ export function ProfessorCalendar() {
 
 function CalendarEvent({
   aula,
+  disciplineName,
   expanded = false,
 }: {
   aula: ProfessorAula;
+  disciplineName?: string;
   expanded?: boolean;
 }) {
   return (
@@ -643,9 +664,7 @@ function CalendarEvent({
       </div>
 
       <strong>
-        {
-          aula.disciplinaNome
-        }
+        {disciplineName ?? aula.disciplinaNome}
       </strong>
 
       <p>

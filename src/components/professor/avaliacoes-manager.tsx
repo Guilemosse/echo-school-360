@@ -14,9 +14,10 @@ import {
 } from "@/lib/academico/records";
 import type { AssessmentRecord } from "@/lib/academico/records";
 import {
-    disciplinasMock,
-    matrizesCurricularesMock,
-} from "@/lib/academico/mock-data";
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    initialAcademicCatalog,
+    loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 import {
     loadTurmas,
     TURMAS_STORAGE_KEY,
@@ -43,6 +44,11 @@ export function AvaliacoesManager({
         loadTurmas,
         turmasMock
     );
+    const { value: catalog } = useSharedState(
+        ACADEMIC_CATALOG_STORAGE_KEY,
+        loadAcademicCatalog,
+        initialAcademicCatalog
+    );
     const [assessments, setAssessments] =
         useState<AssessmentRecord[]>(initialAssessments);
     const [selectedId, setSelectedId] = useState(
@@ -57,7 +63,7 @@ export function AvaliacoesManager({
     );
     const [maxScore, setMaxScore] = useState("10");
     const [subjectId, setSubjectId] = useState(
-        disciplinasMock.some((item) => item.id === initialSubjectId)
+        catalog.disciplinas.some((item) => item.id === initialSubjectId)
             ? initialSubjectId ?? ""
             : "DISC-MAT"
     );
@@ -94,14 +100,14 @@ export function AvaliacoesManager({
         (assessment) => assessment.id === selectedId
     );
     const selectedTurma = turmas.find((turma) => turma.id === classId);
-    const matriz = matrizesCurricularesMock.find(
+    const matriz = catalog.matrizes.find(
         (item) => item.id === selectedTurma?.matrizId
     );
     const disciplinasDaTurma = matriz
-        ? disciplinasMock.filter((item) =>
+        ? catalog.disciplinas.filter((item) =>
               matriz.disciplinaIds.includes(item.id)
           )
-        : disciplinasMock;
+        : catalog.disciplinas;
     const activeSubjectId = disciplinasDaTurma.some(
         (item) => item.id === subjectId
     )

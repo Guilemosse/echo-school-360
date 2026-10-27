@@ -4,10 +4,12 @@ import {
   useState,
 } from "react";
 
+import { getProfessorNome } from "@/lib/academico/mock-data";
 import {
-  getDisciplinaNome,
-  getProfessorNome,
-} from "@/lib/academico/mock-data";
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 
 import {
   AJUSTES_STORAGE_KEY,
@@ -41,6 +43,11 @@ export function AjustesAdmin() {
       loadTurmas,
       turmasMock
     );
+  const { value: catalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
   const [error, setError] =
     useState<string | null>(null);
 
@@ -207,9 +214,9 @@ export function AjustesAdmin() {
                       }
                       {" · "}
                       {
-                        getDisciplinaNome(
-                          ajuste.disciplinaId
-                        )
+                        catalog.disciplinas.find(
+                          (item) => item.id === ajuste.disciplinaId
+                        )?.nome ?? "Disciplina não encontrada"
                       }
                     </strong>
 

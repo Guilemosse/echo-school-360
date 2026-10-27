@@ -5,10 +5,12 @@ import {
   useState,
 } from "react";
 
+import { getProfessorNome } from "@/lib/academico/mock-data";
 import {
-  getDisciplinaNome,
-  getProfessorNome,
-} from "@/lib/academico/mock-data";
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
 import {
@@ -37,6 +39,11 @@ export function GradeView() {
       loadTurmas,
       turmasMock
     );
+  const { value: catalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
 
   const [unidade, setUnidade] =
     useState("");
@@ -303,9 +310,9 @@ export function GradeView() {
 
                               <strong>
                                 {
-                                  getDisciplinaNome(
-                                    horario.disciplinaId
-                                  )
+                                  catalog.disciplinas.find(
+                                    (item) => item.id === horario.disciplinaId
+                                  )?.nome ?? "Disciplina não encontrada"
                                 }
                               </strong>
 

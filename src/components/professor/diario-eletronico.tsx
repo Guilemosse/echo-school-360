@@ -10,9 +10,10 @@ import {
 
 import { useSharedState } from "@/hooks/use-shared-state";
 import {
-  disciplinasMock,
-  matrizesCurricularesMock,
-} from "@/lib/academico/mock-data";
+  ACADEMIC_CATALOG_STORAGE_KEY,
+  initialAcademicCatalog,
+  loadAcademicCatalog,
+} from "@/lib/academico/catalog";
 import {
   createDiaryRecordId,
   DIARY_STORAGE_KEY,
@@ -58,6 +59,11 @@ export function DiarioEletronico({
     () => ensureProfessorDemoSchedule(storedTurmas),
     [storedTurmas]
   );
+  const { value: catalog } = useSharedState(
+    ACADEMIC_CATALOG_STORAGE_KEY,
+    loadAcademicCatalog,
+    initialAcademicCatalog
+  );
   const {
     value: diaryRecords,
     loading: diaryLoading,
@@ -101,14 +107,14 @@ export function DiarioEletronico({
   const selected =
     minhasTurmas.find((turma) => turma.id === turmaId) ??
     null;
-  const matriz = matrizesCurricularesMock.find(
+  const matriz = catalog.matrizes.find(
     (item) => item.id === selected?.matrizId
   );
   const disciplinasDaTurma = matriz
-    ? disciplinasMock.filter((item) =>
+    ? catalog.disciplinas.filter((item) =>
         matriz.disciplinaIds.includes(item.id)
       )
-    : disciplinasMock;
+    : catalog.disciplinas;
   const activeSubjectId = disciplinasDaTurma.some(
     (item) => item.id === selectedSubjectId
   )
