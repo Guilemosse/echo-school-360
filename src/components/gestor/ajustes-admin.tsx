@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -7,6 +8,8 @@ import {
   useMemo,
   useState,
 } from "react";
+
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 
 import {
   getDisciplinaNome,
@@ -55,9 +58,7 @@ type TipoFilter =
   | TipoAjusteAula;
 
 function loadTurmas(): Turma[] {
-  if (
-    typeof window === "undefined"
-  ) {
+  if (typeof window === "undefined") {
     return turmasMock;
   }
 
@@ -71,8 +72,7 @@ function loadTurmas(): Turma[] {
   }
 
   try {
-    const parsed =
-      JSON.parse(raw);
+    const parsed = JSON.parse(raw);
 
     return Array.isArray(parsed)
       ? parsed
@@ -95,8 +95,7 @@ function normalizeSearch(
     .trim();
 }
 
-const statusPriority:
-  Record<
+const statusPriority: Record<
     StatusAjusteAula,
     number
   > = {
@@ -119,16 +118,14 @@ export function AjustesAdmin() {
   const [
     statusFilter,
     setStatusFilter,
-  ] =
-    useState<StatusFilter>(
+  ] = useState<StatusFilter>(
       "Todos"
     );
 
   const [
     tipoFilter,
     setTipoFilter,
-  ] =
-    useState<TipoFilter>(
+  ] = useState<TipoFilter>(
       "Todos"
     );
 
@@ -144,25 +141,16 @@ export function AjustesAdmin() {
   } | null>(null);
 
   useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setAjustes(
-            loadAjustes()
-          );
+    function refreshData() {
+      setAjustes(loadAjustes());
+      setTurmas(loadTurmas());
+    }
 
-          setTurmas(
-            loadTurmas()
-          );
-        },
-        0
-      );
+    refreshData();
 
-    return () => {
-      window.clearTimeout(
-        timer
-      );
-    };
+    return subscribeAcademicDataChanged(
+      refreshData
+          );
   }, []);
 
   function changeStatus(
@@ -179,10 +167,7 @@ export function AjustesAdmin() {
       return;
     }
 
-    if (
-      target.status ===
-      status
-    ) {
+    if (target.status === status) {
       return;
     }
 
@@ -194,10 +179,7 @@ export function AjustesAdmin() {
      * Indeferimento não depende
      * dessa validação.
      */
-    if (
-      status ===
-      "Aprovada"
-    ) {
+    if (status === "Aprovada") {
       const conflict =
         findExceptionalAdjustmentConflict({
           ajuste: target,
@@ -208,8 +190,7 @@ export function AjustesAdmin() {
       if (conflict) {
         setConflictMessage({
           id,
-          message:
-            conflict.message,
+          message: conflict.message,
         });
 
         return;
@@ -235,8 +216,7 @@ export function AjustesAdmin() {
      */
     appendDecisionHistory({
       ajusteId: id,
-      fromStatus:
-        target.status,
+      fromStatus: target.status,
       toStatus: status,
       decidedBy:
         getCurrentDecisionActor(),
@@ -250,48 +230,38 @@ export function AjustesAdmin() {
   const pending =
     ajustes.filter(
       (ajuste) =>
-        ajuste.status ===
-        "Pendente"
+        ajuste.status === "Pendente"
     ).length;
 
   const approved =
     ajustes.filter(
       (ajuste) =>
-        ajuste.status ===
-        "Aprovada"
+        ajuste.status === "Aprovada"
     ).length;
 
   const rejected =
     ajustes.filter(
       (ajuste) =>
-        ajuste.status ===
-        "Rejeitada"
+        ajuste.status === "Rejeitada"
     ).length;
 
   const filteredAjustes =
     useMemo(() => {
       const term =
-        normalizeSearch(
-          search
-        );
+        normalizeSearch(search);
 
       return [...ajustes]
-        .filter(
-          (ajuste) => {
+        .filter((ajuste) => {
             if (
-              statusFilter !==
-                "Todos" &&
-              ajuste.status !==
-                statusFilter
+            statusFilter !== "Todos" &&
+            ajuste.status !== statusFilter
             ) {
               return false;
             }
 
             if (
-              tipoFilter !==
-                "Todos" &&
-              ajuste.tipo !==
-                tipoFilter
+            tipoFilter !== "Todos" &&
+            ajuste.tipo !== tipoFilter
             ) {
               return false;
             }
@@ -303,8 +273,7 @@ export function AjustesAdmin() {
             const turma =
               turmas.find(
                 (item) =>
-                  item.id ===
-                  ajuste.turmaId
+                item.id === ajuste.turmaId
               );
 
             const searchable =
@@ -322,38 +291,24 @@ export function AjustesAdmin() {
                     ajuste.professorId
                   ),
                   ajuste.data,
-                  ajuste.observacao ??
-                    "",
+                ajuste.observacao ?? "",
                 ].join(" ")
               );
 
-            return searchable.includes(
-              term
-            );
-          }
-        )
+          return searchable.includes(term);
+        })
         .sort((a, b) => {
           const priority =
-            statusPriority[
-              a.status
-            ] -
-            statusPriority[
-              b.status
-            ];
+            statusPriority[a.status] -
+            statusPriority[b.status];
 
-          if (
-            priority !== 0
-          ) {
+          if (priority !== 0) {
             return priority;
           }
 
           return (
-            a.data.localeCompare(
-              b.data
-            ) ||
-            a.inicio.localeCompare(
-              b.inicio
-            )
+            a.data.localeCompare(b.data) ||
+            a.inicio.localeCompare(b.inicio)
           );
         });
     }, [
@@ -367,10 +322,8 @@ export function AjustesAdmin() {
   const hasFilters =
     Boolean(
       search ||
-        statusFilter !==
-          "Todos" ||
-        tipoFilter !==
-          "Todos"
+        statusFilter !== "Todos" ||
+        tipoFilter !== "Todos"
     );
 
   function clearFilters() {
@@ -383,45 +336,23 @@ export function AjustesAdmin() {
     <div className="admin-adjustment-stack">
       <section className="admin-adjustment-summary request-summary-grid">
         <article>
-          <span>
-            Pendentes
-          </span>
-
-          <strong>
-            {pending}
-          </strong>
+          <span>Pendentes</span>
+          <strong>{pending}</strong>
         </article>
 
         <article>
-          <span>
-            Aprovadas
-          </span>
-
-          <strong>
-            {approved}
-          </strong>
+          <span>Aprovadas</span>
+          <strong>{approved}</strong>
         </article>
 
         <article>
-          <span>
-            Rejeitadas
-          </span>
-
-          <strong>
-            {rejected}
-          </strong>
+          <span>Rejeitadas</span>
+          <strong>{rejected}</strong>
         </article>
 
         <article>
-          <span>
-            Total
-          </span>
-
-          <strong>
-            {
-              ajustes.length
-            }
-          </strong>
+          <span>Total</span>
+          <strong>{ajustes.length}</strong>
         </article>
       </section>
 
@@ -432,25 +363,17 @@ export function AjustesAdmin() {
               FILA ADMINISTRATIVA
             </span>
 
-            <h2>
-              Solicitações docentes
-            </h2>
+            <h2>Solicitações docentes</h2>
 
             <p>
-              Consulte e priorize
-              reposições e
-              antecipações enviadas
-              pelos professores.
+              Consulte e priorize reposições e
+              antecipações enviadas pelos professores.
             </p>
           </div>
 
           <span className="request-result-count">
-            {
-              filteredAjustes.length
-            }{" "}
-            solicitação
-            {filteredAjustes.length !==
-            1
+            {filteredAjustes.length} solicitação
+            {filteredAjustes.length !== 1
               ? "ões"
               : ""}
           </span>
@@ -463,13 +386,8 @@ export function AjustesAdmin() {
               type="search"
               placeholder="Professor, turma, disciplina..."
               value={search}
-              onChange={(
-                event
-              ) =>
-                setSearch(
-                  event.target
-                    .value
-                )
+              onChange={(event) =>
+                setSearch(event.target.value)
               }
             />
           </label>
@@ -477,80 +395,50 @@ export function AjustesAdmin() {
           <label>
             Status
             <select
-              value={
-                statusFilter
-              }
-              onChange={(
-                event
-              ) =>
+              value={statusFilter}
+              onChange={(event) =>
                 setStatusFilter(
-                  event.target
-                    .value as StatusFilter
+                  event.target.value as StatusFilter
                 )
               }
             >
-              <option>
-                Todos
-              </option>
-              <option>
-                Pendente
-              </option>
-              <option>
-                Aprovada
-              </option>
-              <option>
-                Rejeitada
-              </option>
+              <option>Todos</option>
+              <option>Pendente</option>
+              <option>Aprovada</option>
+              <option>Rejeitada</option>
             </select>
           </label>
 
           <label>
             Tipo
             <select
-              value={
-                tipoFilter
-              }
-              onChange={(
-                event
-              ) =>
+              value={tipoFilter}
+              onChange={(event) =>
                 setTipoFilter(
-                  event.target
-                    .value as TipoFilter
+                  event.target.value as TipoFilter
                 )
               }
             >
-              <option>
-                Todos
-              </option>
-              <option>
-                Reposição
-              </option>
-              <option>
-                Antecipação
-              </option>
+              <option>Todos</option>
+              <option>Reposição</option>
+              <option>Antecipação</option>
             </select>
           </label>
 
           <button
             type="button"
             className="request-clear-button"
-            disabled={
-              !hasFilters
-            }
-            onClick={
-              clearFilters
-            }
+            disabled={!hasFilters}
+            onClick={clearFilters}
           >
             Limpar filtros
           </button>
         </div>
 
-        {filteredAjustes.length ===
-        0 ? (
+        {filteredAjustes.length === 0 ? (
           <div className="request-empty-state">
             <strong>
-              Nenhuma solicitação
-              encontrada.
+              Nenhuma solicitação encontrada.
             </strong>
 
             <p>
@@ -563,9 +451,7 @@ export function AjustesAdmin() {
               <button
                 type="button"
                 className="turmas-button secondary"
-                onClick={
-                  clearFilters
-                }
+                onClick={clearFilters}
               >
                 Limpar filtros
               </button>
@@ -573,20 +459,16 @@ export function AjustesAdmin() {
           </div>
         ) : (
           <div className="admin-adjustment-list request-queue-list">
-            {filteredAjustes.map(
-              (ajuste) => {
+            {filteredAjustes.map((ajuste) => {
                 const turma =
                   turmas.find(
                     (item) =>
-                      item.id ===
-                      ajuste.turmaId
+                    item.id === ajuste.turmaId
                   );
 
                 return (
                   <article
-                    key={
-                      ajuste.id
-                    }
+                  key={ajuste.id}
                     className="admin-adjustment-card request-queue-card"
                   >
                     <div className="admin-adjustment-data">
@@ -594,80 +476,49 @@ export function AjustesAdmin() {
                         <span
                           className={
                             "exception-status " +
-                            ajuste.status
-                              .toLowerCase()
+                          ajuste.status.toLowerCase()
                           }
                         >
-                          {
-                            ajuste.status
-                          }
+                        {ajuste.status}
                         </span>
 
                         <span className="request-id">
-                          {
-                            ajuste.id
-                          }
+                        {ajuste.id}
                         </span>
                       </div>
 
                       <strong>
-                        {
-                          ajuste.tipo
-                        }
+                      {ajuste.tipo}
                         {" · "}
-                        {
-                          getDisciplinaNome(
+                      {getDisciplinaNome(
                             ajuste.disciplinaId
-                          )
-                        }
+                      )}
                       </strong>
 
                       <p>
-                        {
-                          turma?.nome ??
-                          ajuste.turmaId
-                        }
+                      {turma?.nome ?? ajuste.turmaId}
                         {" · "}
-                        {
-                          getProfessorNome(
+                      {getProfessorNome(
                             ajuste.professorId
-                          )
-                        }
+                      )}
                       </p>
 
                       <small>
-                        {
-                          formatDateBR(
-                            ajuste.data
-                          )
-                        }
+                      {formatDateBR(ajuste.data)}
                         {" · "}
-                        {
-                          ajuste.inicio
-                        }
+                      {ajuste.inicio}
                         {"–"}
-                        {
-                          ajuste.fim
-                        }
+                      {ajuste.fim}
                         {" · Sala "}
-                        {
-                          ajuste.sala ??
-                          turma?.sala ??
-                          "-"
-                        }
+                      {ajuste.sala ?? turma?.sala ?? "-"}
                       </small>
 
                       {ajuste.observacao && (
-                        <em>
-                          {
-                            ajuste.observacao
-                          }
-                        </em>
+                      <em>{ajuste.observacao}</em>
                       )}
                     </div>
 
-                    {conflictMessage?.id ===
-                      ajuste.id && (
+                  {conflictMessage?.id === ajuste.id && (
                       <div
                         className="turmas-message error"
                         role="alert"
@@ -675,41 +526,30 @@ export function AjustesAdmin() {
                         <strong>
                           Aprovação bloqueada.
                         </strong>{" "}
-                        {
-                          conflictMessage.message
-                        }
+                      {conflictMessage.message}
                       </div>
                     )}
 
                     <div className="admin-adjustment-actions request-queue-actions">
                       <Link
-                        href={
-                          `/gestor/academico/aulas-excepcionais/${encodeURIComponent(
+                      href={`/gestor/academico/aulas-excepcionais/${encodeURIComponent(
                             ajuste.id
-                          )}`
-                        }
+                      )}`}
                         className="request-detail-link"
                       >
                         Ver detalhe
                       </Link>
 
                       {/*
-                        Comportamento existente
-                        preservado.
-
-                        A task #166 deverá
-                        evoluir formalmente
-                        deferimento e
-                        indeferimento.
+                      Comportamento existente preservado.
+                      A task #166 deverá evoluir formalmente
+                      deferimento e indeferimento.
                       */}
 
                       <button
                         type="button"
                         className="approve"
-                        disabled={
-                          ajuste.status ===
-                          "Aprovada"
-                        }
+                      disabled={ajuste.status === "Aprovada"}
                         onClick={() =>
                           changeStatus(
                             ajuste.id,
@@ -723,10 +563,7 @@ export function AjustesAdmin() {
                       <button
                         type="button"
                         className="reject"
-                        disabled={
-                          ajuste.status ===
-                          "Rejeitada"
-                        }
+                      disabled={ajuste.status === "Rejeitada"}
                         onClick={() =>
                           changeStatus(
                             ajuste.id,
@@ -739,8 +576,7 @@ export function AjustesAdmin() {
                     </div>
                   </article>
                 );
-              }
-            )}
+            })}
           </div>
         )}
       </section>

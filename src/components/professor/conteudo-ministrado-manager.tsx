@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 import {
   carregarConteudosMinistrados,
   salvarConteudosMinistrados,
@@ -49,10 +50,11 @@ export function ConteudoMinistradoManager({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const handle = window.setTimeout(() => {
+    function refreshData() {
       try {
         const raw = window.localStorage.getItem(TURMAS_STORAGE_KEY);
         const parsed = raw ? (JSON.parse(raw) as Turma[]) : turmasMock;
+
         setTurmas(
           ensureProfessorDemoSchedule(
             Array.isArray(parsed) ? parsed : turmasMock,
@@ -69,9 +71,13 @@ export function ConteudoMinistradoManager({
       }
 
       setReady(true);
-    }, 0);
+    }
 
-    return () => window.clearTimeout(handle);
+    refreshData();
+
+    return subscribeAcademicDataChanged(
+      refreshData
+    );
   }, []);
 
   const minhasTurmas = useMemo(
