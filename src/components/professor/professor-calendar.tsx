@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
+
+
 import {
   useEffect,
   useMemo,
@@ -173,27 +176,21 @@ export function ProfessorCalendar() {
     );
 
   useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
+  function refreshData() {
           setTurmas(
             ensureProfessorDemoSchedule(
               loadTurmas()
             )
           );
 
-          setAjustes(
-            loadAjustes()
-          );
-        },
-        0
-      );
+    setAjustes(loadAjustes());
+  }
 
-    return () => {
-      window.clearTimeout(
-        timer
-      );
-    };
+  refreshData();
+
+  return subscribeAcademicDataChanged(
+    refreshData
+          );
   }, []);
 
   const monday =

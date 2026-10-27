@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
+
 import {
   useEffect,
   useMemo,
@@ -38,19 +40,14 @@ export function AcademicCalendar() {
   ] = useState("");
 
   useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setTurmas(
-            loadAcademicTurmas()
-          );
-        },
-        0
-      );
+    function refreshData() {
+      setTurmas(loadAcademicTurmas());
+    }
 
-    return () =>
-      window.clearTimeout(
-        timer
+    refreshData();
+
+    return subscribeAcademicDataChanged(
+      refreshData
       );
   }, []);
 

@@ -1,3 +1,4 @@
+import { notifyAcademicDataChanged } from "@/lib/academico/state-events";
 import type {
   DiaSemana,
   HorarioTurma,
@@ -659,4 +660,6 @@ export function saveAjustes(
     AJUSTES_STORAGE_KEY,
     JSON.stringify(ajustes)
   );
+
+  notifyAcademicDataChanged();
 }
