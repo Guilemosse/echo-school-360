@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateStudentGuardianLinks, studentsForGuardian, guardiansForStudent, resolveExplicitStudentIdentity } from '../src/lib/aluno/modelagem-131.ts';
+const links = [{studentId:'aluno',guardianId:'responsavel'}, {studentId:'aluno',guardianId:'responsavel-2'}];
+test('#131 preserva dois responsaveis do estudante',()=>assert.deepEqual(guardiansForStudent(links,'aluno'),['responsavel','responsavel-2']));
+test('#131 consulta estudantes sem inventar associacoes',()=>assert.deepEqual(studentsForGuardian(links,'desconhecido'),[]));
+test('#131 rejeita duplicidade',()=>assert.throws(()=>validateStudentGuardianLinks([links[0], links[0]]),/duplicado/));
+test('#131 rejeita IDs invalidos',()=>assert.throws(()=>validateStudentGuardianLinks([{studentId:'',guardianId:'responsavel'}]),/invalidos/));
+test('#131 nunca associa aluno e ALU-001 automaticamente',()=>assert.equal(resolveExplicitStudentIdentity('aluno',{}),null));
+test('#131 aceita somente mapeamento explicito',()=>assert.equal(resolveExplicitStudentIdentity('aluno',{'aluno':'ALU-001'}),'ALU-001'));
