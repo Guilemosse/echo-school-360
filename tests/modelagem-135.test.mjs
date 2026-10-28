@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeInfrastructureCase, appendInfrastructureEvent } from '../src/lib/infraestrutura/modelagem-135.ts';
+const g={id:123,titulo:'Reparo',categoria:'Eletrica',data:'27/10/2026',status:'Em análise'};
+const o={id:123,descricao:'Ventilador',categoria:'Infraestrutura',data:'2026-10-27',status:'Pendente'};
+test('#135 preserva status original do gestor',()=>{const x=normalizeInfrastructureCase('gestor',g);assert.equal(x.originalStatus,'Em análise');assert.equal(x.status,'em-analise');});
+test('#135 preserva status original da outra origem',()=>assert.equal(normalizeInfrastructureCase('ocorrencias',o).originalStatus,'Pendente'));
+test('#135 IDs da mesma numeracao nao colidem entre origens',()=>assert.notEqual(normalizeInfrastructureCase('ocorrencias',o).id,normalizeInfrastructureCase('gestor',g).id));
+test('#135 nao corrige status desconhecido silenciosamente',()=>assert.throws(()=>normalizeInfrastructureCase('gestor',{...g,status:'Outro'}),/nao reconhecido/));
+test('#135 mantem historico aditivo com autor e data',()=>{const item=normalizeInfrastructureCase('gestor',g);const e={eventId:'E1',caseId:item.id,from:'em-analise',to:'resolvida',at:'2026-10-27T15:00:00Z',actorId:'gestor'}; assert.equal(appendInfrastructureEvent([],item,e).length,1);assert.throws(()=>appendInfrastructureEvent([e],item,e),/inconsistente|duplicado/);});
+test('#135 nao altera registro de origem',()=>{const before=JSON.stringify(g);normalizeInfrastructureCase('gestor',g);assert.equal(JSON.stringify(g),before);});
