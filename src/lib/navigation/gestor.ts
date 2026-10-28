@@ -5,6 +5,11 @@ export const gestorMenu = [
     href: "/gestor",
   },
   {
+    icon: "🔔",
+    label: "Caixa de alertas",
+    href: "/gestor/alertas",
+  },
+  {
     icon: "🏫",
     label: "Unidades Escolares",
     href: "/gestor/unidades",
@@ -35,9 +40,14 @@ export const gestorMenu = [
     href: "/gestor/regularizacao",
   },
   {
-    icon: "📊",
-    label: "Relatórios",
-    href: "/gestor/relatorios",
+        icon: "◎",
+    label: "Alertas e intervenções",
+    href: "/gestor/intervencoes",
+  },
+  {
+    icon: "✉",
+    label: "Aprovação de Comunicados",
+    href: "/gestor/comunicacoes/aprovacoes",
   },
   {
     icon: "✉",

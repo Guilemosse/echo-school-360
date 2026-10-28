@@ -20,7 +20,7 @@ export default async function Page({
       roleLabel="Professor"
       userName="Carlos Almeida"
       title="Avaliações e Notas"
-      subtitle="Registre avaliações e lance notas individuais por estudante."
+      subtitle="Cadastre avaliações, lance notas individuais e acompanhe os resultados por estudante."
       menu={professorMenu}
     >
       <AvaliacoesManager

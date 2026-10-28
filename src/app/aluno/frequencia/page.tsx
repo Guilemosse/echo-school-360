@@ -5,7 +5,7 @@ import { alunoMenu } from "@/lib/navigation/aluno";
 export default function Page() {
   return (
     <ProfileShell
-      roleLabel="Estudante"
+      roleLabel="Aluno"
       userName="João Pedro Santos"
       title="Frequência"
       subtitle="Consulte suas presenças e ausências registradas por data."

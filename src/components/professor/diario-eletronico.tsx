@@ -329,6 +329,18 @@ export function DiarioEletronico({
             </small>
           )}
 
+          <div className="diario-context-actions" aria-label="Atalhos para registros relacionados">
+            <Link className="diario-action-link" href={{ pathname: "/professor/frequencia", query: { turma: selected.id, ...(selectedDate ? { data: selectedDate } : {}) } }}>
+              Registrar frequência detalhada
+            </Link>
+            <Link className="diario-action-link" href={{ pathname: "/professor/conteudo", query: { turma: selected.id, ...(selectedDate ? { data: selectedDate } : {}), ...(aulaId ? { aula: aulaId } : {}) } }}>
+              Registrar conteúdo ministrado
+            </Link>
+            <Link className="diario-action-link" href={{ pathname: "/professor/avaliacoes", query: { turma: selected.id, ...(selectedDate ? { data: selectedDate } : {}) } }}>
+              Lançar avaliação detalhada
+            </Link>
+          </div>
+
           <label className="diario-date-field">
             Data da aula
             <input

@@ -65,24 +65,69 @@ export function RiskRulesManager() {
     useState<string | null>(null);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        setRules(
+          loadRiskRules(window.localStorage)
+        );
+      } catch (cause) {
+        console.error(
+          "Não foi possível carregar as regras de risco.",
+          cause
+        );
+        setLoadError(
+          cause instanceof Error
+            ? cause.message
+            : "Não foi possível carregar as regras salvas."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+
+  function handleToggleRule(id: string) {
+    setError(null);
+    setSuccess(null);
+
+    if (loading || loadError) {
+      return;
+    }
+
+    const currentRule = rules.find((rule) => rule.id === id);
+
+    if (!currentRule) {
+      setError("Regra não encontrada.");
+      return;
+    }
+
+    const nextRules = rules.map((rule) =>
+      rule.id === id
+        ? { ...rule, active: !rule.active }
+        : rule
+    );
+
     try {
-      setRules(
-        loadRiskRules(window.localStorage)
+      saveRiskRules(nextRules, window.localStorage);
+      setRules(nextRules);
+      setSuccess(
+        currentRule.active
+          ? "Regra desativada com sucesso."
+          : "Regra ativada com sucesso."
       );
     } catch (cause) {
       console.error(
-        "Não foi possível carregar as regras de risco.",
+        "Não foi possível alterar o status da regra.",
         cause
       );
-      setLoadError(
-        cause instanceof Error
-          ? cause.message
-          : "Não foi possível carregar as regras salvas."
+      setError(
+        "Não foi possível salvar a alteração no armazenamento local."
       );
-    } finally {
-      setLoading(false);
     }
-  }, []);
+  }
 
   function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -154,6 +199,59 @@ export function RiskRulesManager() {
 
   return (
     <div className="turmas-stack">
+      <section className="turmas-panel" aria-label="Ativação de regras">
+        <div className="turmas-panel-header">
+          <div>
+            <span className="turmas-kicker">
+              CONTROLE DE REGRAS
+            </span>
+            <h2>Ativar ou desativar regras</h2>
+            <p>
+              Altere o status sem excluir a regra ou modificar seus parâmetros.
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <p>Carregando regras...</p>
+        ) : loadError ? (
+          <p role="alert">{loadError}</p>
+        ) : rules.length === 0 ? (
+          <p>Nenhuma regra cadastrada.</p>
+        ) : (
+          <div className="turmas-table-wrap">
+            <table className="turmas-table">
+              <thead>
+                <tr>
+                  <th scope="col">Regra</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rules.map((rule) => (
+                  <tr key={rule.id}>
+                    <td>{rule.name}</td>
+                    <td>{rule.active ? "Ativa" : "Inativa"}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="turmas-button"
+                        aria-label={`${rule.active ? "Desativar" : "Ativar"} regra ${rule.name}`}
+                        aria-pressed={rule.active}
+                        onClick={() => handleToggleRule(rule.id)}
+                      >
+                        {rule.active ? "Desativar" : "Ativar"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <section className="turmas-panel">
         <div className="turmas-panel-header">
           <div>

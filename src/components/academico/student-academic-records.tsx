@@ -16,6 +16,8 @@ import type {
     AttendanceSession,
 } from "@/lib/academico/records";
 import { turmasMock } from "@/lib/turmas/mock-data";
+import { projetarModeloAcademico122 } from "@/lib/academico/modelagem-122";
+import { carregarConteudosMinistrados } from "@/lib/academico/conteudo-ministrado";
 
 type Props = {
     section: "grades" | "attendance";
@@ -48,6 +50,17 @@ export function StudentAcademicRecords({ section }: Props) {
         return () => window.clearTimeout(timer);
     }, []);
 
+    // Diagnóstico adicional, somente leitura; não altera notas nem frequência.
+    const snapshot122 = projetarModeloAcademico122({
+        alunos: demoStudents,
+        frequencias: sessions,
+        conteudos: typeof window === "undefined" ? [] : carregarConteudosMinistrados(),
+        avaliacoes: assessments,
+    });
+    const aviso122 = snapshot122.problemas.length > 0
+        ? `${snapshot122.problemas.length} inconsistência(s) acadêmica(s) identificada(s).`
+        : null;
+
     const student = demoStudents.find(
         (item) => item.id === DEMO_STUDENT_ID
     );
@@ -66,6 +79,7 @@ export function StudentAcademicRecords({ section }: Props) {
 
         return (
             <section className="records-panel">
+                {aviso122 && <p role="alert" className="records-demo-note">{aviso122}</p>}
                 <div className="records-panel-heading">
                     <div>
                         <span className="turmas-kicker">{student.name.toUpperCase()}</span>
@@ -132,6 +146,7 @@ export function StudentAcademicRecords({ section }: Props) {
 
     return (
         <div className="records-stack">
+            {aviso122 && <p role="alert" className="records-demo-note">{aviso122}</p>}
             <section className="records-panel">
                 <div className="records-panel-heading">
                     <div>

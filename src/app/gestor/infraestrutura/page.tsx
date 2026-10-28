@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { gestorMenu } from "@/lib/navigation/gestor";
+import { normalizeInfrastructureCase } from "@/lib/infraestrutura/modelagem-135";
 
 type Status =
   | "Aberta"
@@ -82,23 +83,29 @@ export default function Page() {
   const [carregado, setCarregado] = useState(false);
 
   useEffect(() => {
-    try {
-      const dadosSalvos = localStorage.getItem(
-        "echo_school_ocorrencias_infraestrutura"
-      );
+    const timer = window.setTimeout(() => {
+      try {
+        const dadosSalvos = localStorage.getItem(
+          "echo_school_ocorrencias_infraestrutura"
+        );
 
-      if (dadosSalvos) {
-        const dados = JSON.parse(dadosSalvos);
+        if (dadosSalvos) {
+          const dados = JSON.parse(dadosSalvos);
 
-        if (Array.isArray(dados)) {
-          setOcorrencias(dados);
+          if (Array.isArray(dados)) {
+            setOcorrencias(dados);
+          }
         }
+      } catch {
+        console.error("Não foi possível carregar as ocorrências.");
+      } finally {
+        setCarregado(true);
       }
-    } catch {
-      console.error("Não foi possível carregar as ocorrências.");
-    } finally {
-      setCarregado(true);
-    }
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -119,6 +126,22 @@ export default function Page() {
       )
     );
   }
+
+  // Projeção de leitura. Uma origem inválida não é migrada nem descartada.
+  const ocorrenciasNormalizadas = ocorrencias.flatMap((ocorrencia) => {
+    try {
+      return [normalizeInfrastructureCase("gestor", {
+        id: ocorrencia.id,
+        categoria: ocorrencia.categoria,
+        titulo: ocorrencia.titulo,
+        status: ocorrencia.status,
+        data: ocorrencia.data,
+      })];
+    } catch {
+      return [];
+    }
+  });
+  const casosNaoNormalizados = ocorrencias.length - ocorrenciasNormalizadas.length;
 
   const ocorrenciasFiltradas = ocorrencias.filter(
     (ocorrencia) =>
@@ -232,6 +255,10 @@ export default function Page() {
           </label>
         </div>
 
+        <p style={{ fontSize: 12, color: "#64748B" }}>
+          {ocorrenciasNormalizadas.length} ocorrência(s) com status normalizado para acompanhamento.
+          {casosNaoNormalizados > 0 && ` ${casosNaoNormalizados} registro(s) com dados não reconhecidos; nenhuma migração foi executada.`}
+        </p>
         {ocorrenciasFiltradas.length === 0 ? (
           <p>Nenhuma ocorrência encontrada para esse status.</p>
         ) : (

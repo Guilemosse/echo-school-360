@@ -19,7 +19,7 @@ export default async function Page({
       roleLabel="Professor"
       userName="Carlos Almeida"
       title="Frequência"
-      subtitle="Registre presença e situação individual de cada estudante por data."
+      subtitle="Registre presença, ausência, justificativa e demais situações de frequência por estudante e data."
       menu={professorMenu}
     >
       <FrequenciaManager

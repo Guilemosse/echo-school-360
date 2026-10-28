@@ -7,13 +7,18 @@ import {
 } from "react";
 
 import {
-  disciplinasMock,
-  getEmentaDescricao,
   getDisciplinaNome,
   getProfessorNome,
-  matrizesCurricularesMock,
   professoresMock,
-} from "@/lib/academico/mock-data";
+} from "@/lib/curriculo/mock-data";
+
+import {
+  loadCursosModalidades,
+  loadDisciplinas,
+  loadMatrizesCurriculares,
+} from "@/lib/curriculo/storage";
+
+import { getEmentaDescricao, disciplinasMock } from "@/lib/academico/mock-data";
 
 import {
   findHorarioConflict,
@@ -75,6 +80,27 @@ export function HorariosEditor({
   onChange,
   onClose,
 }: Props) {
+  const [
+    disciplinas,
+  ] = useState(
+    () =>
+      loadDisciplinas()
+  );
+
+  const [
+    cursos,
+  ] = useState(
+    () =>
+      loadCursosModalidades()
+  );
+
+  const [
+    matrizes,
+  ] = useState(
+    () =>
+      loadMatrizesCurriculares()
+  );
+
   const [form, setForm] =
     useState<HorarioForm>(
       emptyForm
@@ -95,6 +121,86 @@ export function HorariosEditor({
       null
     );
 
+  const disciplinasDisponiveis =
+    useMemo(() => {
+      const curso =
+        cursos.find(
+          (item) =>
+            item.id ===
+            turma.cursoId
+        ) ??
+        cursos.find(
+          (item) =>
+            item.nome ===
+            turma.curso
+        );
+
+      const matriz =
+        matrizes.find(
+          (item) =>
+            item.id ===
+            turma.matrizId
+        ) ??
+        matrizes.find(
+          (item) =>
+            item.status ===
+              "Ativa" &&
+            item.cursoId ===
+              curso?.id &&
+            item.etapa ===
+              turma.anoSerie
+        );
+
+      if (matriz) {
+        return disciplinas.filter(
+          (item) =>
+            matriz
+              .disciplinaIds
+              .includes(
+                item.id
+              ) &&
+            (
+              item.status ??
+              "Ativa"
+            ) === "Ativa"
+        );
+      }
+
+      const compatíveis =
+        disciplinas.filter(
+          (item) =>
+            (
+              item.status ??
+              "Ativa"
+            ) === "Ativa" &&
+            (
+              !item.curso ||
+              item.curso ===
+                turma.curso
+            ) &&
+            (
+              !item.etapa ||
+              item.etapa ===
+                turma.anoSerie
+            )
+        );
+
+      return compatíveis.length
+        ? compatíveis
+        : disciplinas.filter(
+            (item) =>
+              (
+                item.status ??
+                "Ativa"
+              ) === "Ativa"
+          );
+    }, [
+      cursos,
+      disciplinas,
+      matrizes,
+      turma,
+    ]);
+
   const professoresDisponiveis =
     useMemo(() => {
       if (!form.disciplinaId) {
@@ -108,18 +214,6 @@ export function HorariosEditor({
           )
       );
     }, [form.disciplinaId]);
-
-  const disciplinasDisponiveis = useMemo(() => {
-    const matriz = matrizesCurricularesMock.find(
-      (item) => item.id === turma.matrizId
-    );
-
-    return matriz
-      ? disciplinasMock.filter((item) =>
-          matriz.disciplinaIds.includes(item.id)
-        )
-      : disciplinasMock;
-  }, [turma.matrizId]);
 
   const horariosOrdenados =
     useMemo(() => {
@@ -421,12 +515,12 @@ export function HorariosEditor({
               )
             )}
           </select>
-          {form.disciplinaId && (
+          {form.disciplinaId && disciplinasMock.some(
+            (disciplina) => disciplina.id === form.disciplinaId && Boolean(disciplina.ementaId)
+          ) && (
             <small className="horarios-ementa">
               {getEmentaDescricao(
-                disciplinasDisponiveis.find(
-                  (item) => item.id === form.disciplinaId
-                )?.ementaId ?? ""
+                disciplinasMock.find((disciplina) => disciplina.id === form.disciplinaId)?.ementaId ?? ""
               )}
             </small>
           )}
