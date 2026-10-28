@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { alunoMenu } from "@/lib/navigation/aluno";
+import { validateSupportRequest } from "@/lib/aluno/modelagem-134";
 
 export default function TutoriaPage() {
   const [disciplina, setDisciplina] = useState("");
@@ -34,12 +35,23 @@ export default function TutoriaPage() {
         criadaEm: new Date().toISOString(),
       };
 
+      validateSupportRequest({
+        id: novaSolicitacao.id,
+        kind: "tutoria",
+        studentId: null,
+        state: "pendente",
+        createdAt: novaSolicitacao.criadaEm,
+        subject: novaSolicitacao.disciplina,
+        description: novaSolicitacao.dificuldade,
+        source: "tutoring-demo",
+      });
+
       localStorage.setItem(
         chave,
         JSON.stringify([...solicitacoes, novaSolicitacao])
       );
 
-      setMensagem("Solicitação enviada com sucesso!");
+      setMensagem("Solicitação demonstrativa salva neste navegador; não foi enviada à escola.");
 
       setDisciplina("");
       setConteudo("");
@@ -47,7 +59,7 @@ export default function TutoriaPage() {
       setDisponibilidade("");
     } catch {
       setMensagem(
-        "Não foi possível enviar. Tente novamente."
+        "Não foi possível salvar o pedido local. Confira os campos."
       );
     }
   }

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateSupportRequest, appendSupportEvent } from '../src/lib/aluno/modelagem-134.ts';
+const p={id:'P1',kind:'psicologia',studentId:null,state:'local',createdAt:'2026-10-27T12:00:00Z',preferredDate:'2026-10-28',preferredPeriod:'Manhã',source:'psychology-demo'};
+const t={id:'T1',kind:'tutoria',studentId:'aluno',state:'pendente',createdAt:'2026-10-27T12:00:00Z',subject:'Matematica',description:'Dificuldade em fracoes',source:'tutoring-demo'};
+test('#134 conserva solicitacao psicologica demonstrativa',()=>assert.equal(validateSupportRequest(p).state,'local'));
+test('#134 rejeita descricao clinica armazenada',()=>assert.throws(()=>validateSupportRequest({...p,description:'detalhes'}),/sensiveis/));
+test('#134 exige periodo demonstrativo valido',()=>assert.throws(()=>validateSupportRequest({...p,preferredPeriod:'Madrugada'})));
+test('#134 valida tutoria',()=>assert.equal(validateSupportRequest(t).kind,'tutoria'));
+test('#134 nao simula acompanhamento clinico',()=>assert.throws(()=>appendSupportEvent([],p,{id:'E1',requestId:'P1',from:'local',to:'pendente',at:'2026-10-27T13:00:00Z',actorId:'x'}),/indisponivel/));
+test('#134 historico aditivo tutoria e transicoes consistentes',()=>{const e={id:'E1',requestId:'T1',from:'pendente',to:'em-acompanhamento',at:'2026-10-27T13:00:00Z',actorId:'gestor'}; assert.equal(appendSupportEvent([],t,e).length,1); assert.throws(()=>appendSupportEvent([e],t,e));});
