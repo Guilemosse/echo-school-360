@@ -2,27 +2,29 @@
 
 import {
   FormEvent,
+  useEffect,
   useMemo,
   useState,
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
-import {
-  loadTurmas,
-  saveTurmas,
-  TURMAS_STORAGE_KEY,
-} from "@/lib/turmas/storage";
+import { loadTurmas, saveTurmas, TURMAS_STORAGE_KEY } from "@/lib/turmas/storage";
 import { useSharedState } from "@/hooks/use-shared-state";
+
+import {
+  loadCursosModalidades,
+  loadMatrizesCurriculares,
+} from "@/lib/curriculo/storage";
+
+import type {
+  CursoModalidade,
+  MatrizCurricular,
+} from "@/lib/curriculo/mock-data";
 
 import {
   findTurmaScheduleConflict,
 } from "@/lib/turmas/conflicts";
 import { HorariosEditor } from "@/components/turmas/horarios-editor";
-import {
-  cursosMock,
-  matrizesCurricularesMock,
-  modalidadesMock,
-} from "@/lib/academico/mock-data";
 
 import {
   getOcupacaoPercentual,
@@ -39,10 +41,10 @@ import type {
 
 const emptyForm: TurmaFormData = {
   nome: "",
-  anoSerie: "8º Ano",
-  curso: "Ensino Fundamental",
-  cursoId: "CUR-EF",
-  matrizId: "MATRIZ-EF-8-2026",
+  anoSerie: "",
+  curso: "",
+  cursoId: "",
+  matrizId: "",
   unidade: "",
   turno: "Matutino",
   anoLetivo: "2026",
@@ -53,12 +55,34 @@ const emptyForm: TurmaFormData = {
 };
 
 export function TurmasManager() {
-  const { value: turmas } =
-    useSharedState(
-      TURMAS_STORAGE_KEY,
-      loadTurmas,
-      turmasMock
-    );
+  const [
+    cursos,
+    setCursos,
+  ] = useState<
+    CursoModalidade[]
+  >([]);
+
+  const [
+    matrizes,
+    setMatrizes,
+  ] = useState<
+    MatrizCurricular[]
+  >([]);
+
+  const { value: sharedTurmas } = useSharedState(
+    TURMAS_STORAGE_KEY, loadTurmas, turmasMock
+  );
+
+  // Preserve legacy records; enrichment is computed, never persisted on read.
+  const turmas = useMemo(() => sharedTurmas.map((turma) => {
+    const curso = cursos.find((item) => item.id === turma.cursoId) ??
+      cursos.find((item) => item.nome === turma.curso);
+    const matriz = matrizes.find((item) => item.id === turma.matrizId) ??
+      matrizes.find((item) => item.cursoId === curso?.id &&
+        item.etapa === turma.anoSerie && item.status === "Ativa");
+    return { ...turma, cursoId: curso?.id ?? turma.cursoId,
+      matrizId: matriz?.id ?? turma.matrizId };
+  }), [sharedTurmas, cursos, matrizes]);
 
   const [form, setForm] =
     useState<TurmaFormData>(
@@ -82,6 +106,61 @@ export function TurmasManager() {
     setHorarioTurmaId,
   ] = useState<string | null>(null);
 
+  useEffect(() => {
+    const timer =
+      window.setTimeout(() => {
+        const loadedCursos =
+          loadCursosModalidades();
+
+        const loadedMatrizes =
+          loadMatrizesCurriculares();
+
+        setCursos(
+          loadedCursos
+        );
+
+        setMatrizes(
+          loadedMatrizes
+        );
+
+        const firstCourse =
+          loadedCursos.find(
+            (item) =>
+              item.status ===
+              "Ativo"
+          );
+
+        setForm(
+          (current) => {
+            if (
+              current.cursoId
+            ) {
+              return current;
+            }
+
+            return {
+              ...current,
+              curso:
+                firstCourse
+                  ?.nome ?? "",
+              cursoId:
+                firstCourse
+                  ?.id ?? "",
+              anoSerie:
+                firstCourse
+                  ?.etapas[0] ??
+                "",
+              matrizId: "",
+            };
+          }
+        );
+      }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   function persist(next: Turma[]) {
     saveTurmas(next);
   }
@@ -91,37 +170,129 @@ export function TurmasManager() {
     setSuccess(null);
   }
 
+  const selectedCourse =
+    useMemo(
+      () =>
+        cursos.find(
+          (item) =>
+            item.id ===
+            form.cursoId
+        ) ?? null,
+      [
+        cursos,
+        form.cursoId,
+      ]
+    );
+
+  const matrizesDisponiveis =
+    useMemo(
+      () =>
+        matrizes.filter(
+          (item) =>
+            item.status ===
+              "Ativa" &&
+            item.cursoId ===
+              form.cursoId &&
+            item.etapa ===
+              form.anoSerie
+        ),
+      [
+        matrizes,
+        form.cursoId,
+        form.anoSerie,
+      ]
+    );
+
+  function handleCursoChange(
+    cursoId: string
+  ) {
+    const curso =
+      cursos.find(
+        (item) =>
+          item.id ===
+          cursoId
+      );
+
+    const etapa =
+      curso?.etapas[0] ??
+      "";
+
+    const matriz =
+      matrizes.find(
+        (item) =>
+          item.status ===
+            "Ativa" &&
+          item.cursoId ===
+            cursoId &&
+          item.etapa ===
+            etapa
+      );
+
+    setForm(
+      (current) => ({
+        ...current,
+        curso:
+          curso?.nome ??
+          "",
+        cursoId,
+        anoSerie:
+          etapa,
+        matrizId:
+          matriz?.id ??
+          "",
+      })
+    );
+
+    clearMessages();
+  }
+
+  function handleEtapaChange(
+    etapa: string
+  ) {
+    const matriz =
+      matrizes.find(
+        (item) =>
+          item.status ===
+            "Ativa" &&
+          item.cursoId ===
+            form.cursoId &&
+          item.etapa ===
+            etapa
+      );
+
+    setForm(
+      (current) => ({
+        ...current,
+        anoSerie:
+          etapa,
+        matrizId:
+          matriz?.id ??
+          "",
+      })
+    );
+
+    clearMessages();
+  }
+
   function validate() {
     if (!form.nome.trim()) {
       return "Informe o nome da turma.";
     }
 
-    if (!form.anoSerie.trim()) {
-      return "Informe o ano ou série.";
+    if (
+      !form.cursoId ||
+      !selectedCourse
+    ) {
+      return "Selecione um curso ou modalidade válido.";
     }
-
-    if (!form.curso.trim()) {
-      return "Informe o curso ou modalidade.";
-    }
-
-    const curso = cursosMock.find(
-      (item) => item.id === form.cursoId
-    );
-    const matriz = matrizesCurricularesMock.find(
-      (item) => item.id === form.matrizId
-    );
 
     if (
-      !curso ||
-      !matriz ||
-      matriz.cursoId !== curso.id ||
-      matriz.anoLetivo !== Number(form.anoLetivo)
+      !form.anoSerie ||
+      !selectedCourse.etapas.includes(
+        form.anoSerie
+      )
     ) {
-      return "Selecione uma matriz curricular válida para o curso e ano letivo.";
-    }
-
-    if (matriz.anoSerie !== form.anoSerie) {
-      return "O ano ou série deve corresponder à matriz curricular.";
+      return "Selecione uma etapa/período válida.";
     }
 
     if (!form.unidade.trim()) {
@@ -193,17 +364,6 @@ export function TurmasManager() {
 
     const matriculados =
       Number(form.matriculados);
-    const curso = cursosMock.find(
-      (item) => item.id === form.cursoId
-    );
-    const matriz = matrizesCurricularesMock.find(
-      (item) => item.id === form.matrizId
-    );
-
-    if (!curso || !matriz) {
-      setError("Selecione um curso e uma matriz curricular válidos.");
-      return;
-    }
 
     if (editingId) {
       const currentTurma =
@@ -226,9 +386,14 @@ export function TurmasManager() {
           form.nome.trim(),
         anoSerie:
           form.anoSerie.trim(),
-        curso: curso.nome,
-        cursoId: curso.id,
-        matrizId: matriz.id,
+        curso:
+          selectedCourse?.nome ??
+          form.curso.trim(),
+        cursoId:
+          form.cursoId,
+        matrizId:
+          form.matrizId ||
+          undefined,
         unidade:
           form.unidade.trim(),
         turno:
@@ -245,19 +410,6 @@ export function TurmasManager() {
           limite,
         matriculados,
       };
-
-      const invalidDiscipline = updatedTurma.horarios.find(
-        (horario) =>
-          horario.disciplinaId &&
-          !matriz.disciplinaIds.includes(horario.disciplinaId)
-      );
-
-      if (invalidDiscipline) {
-        setError(
-          "A nova matriz não inclui uma disciplina já alocada. Atualize a grade antes de trocar a matriz."
-        );
-        return;
-      }
 
       /*
        * Se a turma já possui grade,
@@ -324,9 +476,14 @@ export function TurmasManager() {
         nome: form.nome.trim(),
         anoSerie:
           form.anoSerie.trim(),
-        curso: curso.nome,
-        cursoId: curso.id,
-        matrizId: matriz.id,
+        curso:
+          selectedCourse?.nome ??
+          form.curso.trim(),
+        cursoId:
+          form.cursoId,
+        matrizId:
+          form.matrizId ||
+          undefined,
         unidade:
           form.unidade.trim(),
         turno: form.turno,
@@ -367,20 +524,33 @@ export function TurmasManager() {
       nome: turma.nome,
       anoSerie:
         turma.anoSerie,
-      curso: turma.curso,
+      curso:
+        turma.curso,
       cursoId:
         turma.cursoId ??
-        cursosMock.find((curso) => curso.nome === turma.curso)?.id ??
+        cursos.find(
+          (item) =>
+            item.nome ===
+            turma.curso
+        )?.id ??
         "",
       matrizId:
         turma.matrizId ??
-        matrizesCurricularesMock.find(
-          (matriz) =>
-            matriz.cursoId ===
-              (turma.cursoId ??
-                cursosMock.find((curso) => curso.nome === turma.curso)?.id) &&
-            matriz.anoSerie === turma.anoSerie &&
-            matriz.anoLetivo === turma.anoLetivo
+        matrizes.find(
+          (item) =>
+            item.cursoId ===
+              (
+                turma.cursoId ??
+                cursos.find(
+                  (course) =>
+                    course.nome ===
+                    turma.curso
+                )?.id
+              ) &&
+            item.etapa ===
+              turma.anoSerie &&
+            item.status ===
+              "Ativa"
         )?.id ??
         "",
       unidade:
@@ -632,94 +802,133 @@ export function TurmasManager() {
           </label>
 
           <label>
-            Ano / Série *
-            <input
+            Curso / Modalidade *
+            <select
               value={
-                form.anoSerie
+                form.cursoId
               }
-              placeholder="Ex.: 8º Ano"
               onChange={(
                 event
               ) =>
-                setForm(
-                  (
-                    current
-                  ) => ({
-                    ...current,
-                    anoSerie:
-                      event
-                        .target
-                        .value,
-                  })
+                handleCursoChange(
+                  event.target
+                    .value
                 )
               }
-            />
-          </label>
-
-          <label>
-            Curso *
-            <select
-              value={form.cursoId}
-              onChange={(event) => {
-                const cursoId = event.target.value;
-                const curso = cursosMock.find(
-                  (item) => item.id === cursoId
-                );
-                const matriz = matrizesCurricularesMock.find(
-                  (item) =>
-                    item.cursoId === cursoId &&
-                    item.anoLetivo === Number(form.anoLetivo)
-                );
-
-                setForm((current) => ({
-                  ...current,
-                  cursoId,
-                  curso: curso?.nome ?? "",
-                  matrizId: matriz?.id ?? "",
-                  anoSerie: matriz?.anoSerie ?? "",
-                }));
-              }}
             >
-              {cursosMock.map((curso) => (
-                <option key={curso.id} value={curso.id}>
-                  {curso.nome} · {
-                    modalidadesMock.find(
-                      (modalidade) =>
-                        modalidade.id === curso.modalidadeId
-                    )?.nome
-                  }
-                </option>
-              ))}
+              <option value="">
+                Selecione
+              </option>
+
+              {cursos
+                .filter(
+                  (item) =>
+                    item.status ===
+                      "Ativo" ||
+                    item.id ===
+                      form.cursoId
+                )
+                .map(
+                  (item) => (
+                    <option
+                      key={
+                        item.id
+                      }
+                      value={
+                        item.id
+                      }
+                    >
+                      {
+                        item.nome
+                      }
+                    </option>
+                  )
+                )}
             </select>
           </label>
 
           <label>
-            Matriz curricular *
+            Etapa / Série *
             <select
-              value={form.matrizId}
-              onChange={(event) => {
-                const matriz = matrizesCurricularesMock.find(
-                  (item) => item.id === event.target.value
-                );
-
-                setForm((current) => ({
-                  ...current,
-                  matrizId: event.target.value,
-                  anoSerie: matriz?.anoSerie ?? current.anoSerie,
-                }));
-              }}
-            >
-              {matrizesCurricularesMock
-                .filter(
-                  (matriz) =>
-                    matriz.cursoId === form.cursoId &&
-                    matriz.anoLetivo === Number(form.anoLetivo)
+              value={
+                form.anoSerie
+              }
+              disabled={
+                !selectedCourse
+              }
+              onChange={(
+                event
+              ) =>
+                handleEtapaChange(
+                  event.target
+                    .value
                 )
-                .map((matriz) => (
-                  <option key={matriz.id} value={matriz.id}>
-                    {matriz.nome}
+              }
+            >
+              <option value="">
+                Selecione
+              </option>
+
+              {selectedCourse
+                ?.etapas
+                .map(
+                  (etapa) => (
+                    <option
+                      key={
+                        etapa
+                      }
+                      value={
+                        etapa
+                      }
+                    >
+                      {etapa}
+                    </option>
+                  )
+                )}
+            </select>
+          </label>
+
+          <label>
+            Matriz curricular
+            <select
+              value={
+                form.matrizId
+              }
+              onChange={(
+                event
+              ) =>
+                setForm(
+                  (current) => ({
+                    ...current,
+                    matrizId:
+                      event.target
+                        .value,
+                  })
+                )
+              }
+            >
+              <option value="">
+                {matrizesDisponiveis.length
+                  ? "Selecione"
+                  : "Sem matriz cadastrada"}
+              </option>
+
+              {matrizesDisponiveis.map(
+                (matriz) => (
+                  <option
+                    key={
+                      matriz.id
+                    }
+                    value={
+                      matriz.id
+                    }
+                  >
+                    {
+                      matriz.nome
+                    }
                   </option>
-                ))}
+                )
+              )}
             </select>
           </label>
 

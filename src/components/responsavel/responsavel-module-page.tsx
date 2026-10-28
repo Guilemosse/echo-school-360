@@ -1,6 +1,7 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { responsavelMenu } from "@/lib/navigation/responsavel";
+import { getEstudantePrincipal, responsavelMockProfile } from "@/lib/responsavel/mock-data";
 import { DiaryIndicators } from "@/components/academico/diary-indicators";
 import type {
   DiaryIndicatorView,
@@ -27,16 +28,28 @@ export function ResponsavelModulePage({
   diaryView,
   diaryClassId,
 }: Props) {
+  const estudante = getEstudantePrincipal(responsavelMockProfile.identifier);
+  const scopedSubtitle = estudante
+    ? `Perfil vinculado a ${estudante.name}. ${subtitle}`
+    : "Nenhum estudante associado a este perfil demonstrativo.";
+
   return (
     <ProfileShell
       roleLabel="Responsável"
-      userName="Ana Santos"
+      userName={responsavelMockProfile.name}
       title={title}
-      subtitle={subtitle}
+      subtitle={scopedSubtitle}
       menu={responsavelMenu}
     >
-      {diaryView ? (
+      {!estudante ? (
+        <ContentCard
+          title="Nenhum estudante vinculado"
+          description="Este perfil não possui estudantes vinculados nos dados demonstrativos."
+          status="SEM VÍNCULO"
+        />
+      ) : diaryView ? (
         <DiaryIndicators
+          // Indicadores do Diário são agregados por turma, não notas individuais.
           view={diaryView}
           classId={diaryClassId}
         />

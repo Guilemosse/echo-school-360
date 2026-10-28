@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -104,15 +106,31 @@ export function ProfessorCalendar() {
       loadTurmas,
       turmasMock
     );
-  const { value: ajustes } =
+  const { value: storedAjustes } =
     useSharedState(
       AJUSTES_STORAGE_KEY,
       loadAjustes,
       ajustesMock
     );
+
+  // Mantém a atualização compartilhada da main e reage aos
+  // eventos acadêmicos introduzidos na dev.
+  const [academicRevision, setAcademicRevision] = useState(0);
+  useEffect(() =>
+    subscribeAcademicDataChanged(() => {
+      setAcademicRevision((revision) => revision + 1);
+    }),
+  []);
+
   const turmas = useMemo(
-    () => ensureProfessorDemoSchedule(storedTurmas),
-    [storedTurmas]
+    () => ensureProfessorDemoSchedule(
+      academicRevision > 0 ? loadTurmas() : storedTurmas
+    ),
+    [academicRevision, storedTurmas]
+  );
+  const ajustes = useMemo(
+    () => academicRevision > 0 ? loadAjustes() : storedAjustes,
+    [academicRevision, storedAjustes]
   );
 
   const [

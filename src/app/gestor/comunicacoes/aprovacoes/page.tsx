@@ -87,15 +87,23 @@ export default function MessageApprovalsPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const storedMessages = readMessages();
-    setMessages(storedMessages);
-    const firstPending = storedMessages.find((message) => message.status === "PENDENTE");
-    const firstMessage = firstPending ?? storedMessages[0];
-    if (firstMessage) {
-      setSelectedId(firstMessage.id);
-      setEditedContent(firstMessage.content);
-    }
-    setReady(true);
+    const timer = window.setTimeout(() => {
+      const storedMessages = readMessages();
+      setMessages(storedMessages);
+      const firstPending = storedMessages.find(
+        (message) => message.status === "PENDENTE"
+      );
+      const firstMessage = firstPending ?? storedMessages[0];
+
+      if (firstMessage) {
+        setSelectedId(firstMessage.id);
+        setEditedContent(firstMessage.content);
+      }
+
+      setReady(true);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   const selectedMessage = messages.find((message) => message.id === selectedId);

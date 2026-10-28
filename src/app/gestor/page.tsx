@@ -1,6 +1,13 @@
+import { AlertFollowupManager } from "@/components/gestor/alert-followup-manager";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { GestorDetailLink } from "@/components/gestor/gestor-detail-link";
 import { gestorMenu } from "@/lib/navigation/gestor";
+import { DashboardExecutivo } from "@/components/gestor/dashboard-executivo";
+import { DashboardMacroIndicators } from "@/components/dashboard/dashboard-macro-indicators";
+import { DashboardAlertasPriorizados } from "@/components/gestor/dashboard-alertas-priorizados";
+
+
 
 export default function GestorPage() {
   return (
@@ -33,6 +40,10 @@ export default function GestorPage() {
         },
       ]}
     >
+      <DashboardMacroIndicators />
+      <DashboardExecutivo />
+      <DashboardAlertasPriorizados />
+        <AlertFollowupManager />
       <div
         style={{
           display: "grid",
@@ -41,23 +52,38 @@ export default function GestorPage() {
           gap: 14,
         }}
       >
-        <ContentCard
-          title="Infraestrutura × Desempenho"
-          description="Cruze condições físicas das escolas com indicadores acadêmicos."
-          status="DIAGNÓSTICO"
-        />
+        <GestorDetailLink
+          target="diagnostico"
+          ariaLabel="Abrir detalhes do diagnóstico de infraestrutura e desempenho"
+        >
+          <ContentCard
+            title="Infraestrutura × Desempenho"
+            description="Cruze condições físicas das escolas com indicadores acadêmicos."
+            status="DIAGNÓSTICO"
+          />
+        </GestorDetailLink>
 
-        <ContentCard
-          title="Risco de Evasão"
-          description="18 alertas ativos identificados na rede, sendo 4 de prioridade crítica."
-          status="ATENÇÃO"
-        />
+        <GestorDetailLink
+          target="evasao"
+          ariaLabel="Abrir detalhes dos alertas de risco de evasão"
+        >
+          <ContentCard
+            title="Risco de Evasão"
+            description="18 alertas ativos identificados na rede, sendo 4 de prioridade crítica."
+            status="ATENÇÃO"
+          />
+        </GestorDetailLink>
 
-        <ContentCard
-          title="Regularização"
-          description="12 processos de abertura e regularização escolar em andamento."
-          status="PROCESSOS"
-        />
+        <GestorDetailLink
+          target="regularizacao"
+          ariaLabel="Abrir detalhes dos processos de regularização escolar"
+        >
+          <ContentCard
+            title="Regularização"
+            description="12 processos de abertura e regularização escolar em andamento."
+            status="PROCESSOS"
+          />
+        </GestorDetailLink>
       </div>
     </ProfileShell>
   );
