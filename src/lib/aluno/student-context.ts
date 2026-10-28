@@ -3,6 +3,7 @@ import {
   responsavelMockProfile,
   type EstudanteAssociadoMock,
 } from "@/lib/responsavel/mock-data";
+import { getDemoStudentGuardianView131 } from "./student-guardian-bridge-131";
 
 export type StudentMockContext = {
   identifier: string;
@@ -33,12 +34,9 @@ export function getStudentMockContext(
     identifier: estudante.identifier,
     name: estudante.name,
     estudante,
-    responsaveis: [
-      {
-        identifier: responsavelMockProfile.identifier,
-        name: responsavelMockProfile.name,
-      },
-    ],
+    responsaveis: getDemoStudentGuardianView131(
+      estudante.identifier
+    ).responsaveis,
   };
 }
 
