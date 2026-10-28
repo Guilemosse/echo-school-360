@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { validateSupportRequest } from "@/lib/aluno/modelagem-134";
 
 type Periodo = "Manhã" | "Tarde" | "Noite";
 
@@ -106,6 +107,16 @@ export function PsychologyRequestDemo() {
         status: "Registrada localmente",
       };
 
+      validateSupportRequest({
+        id: pedido.id,
+        kind: "psicologia",
+        studentId: null,
+        state: "local",
+        createdAt: pedido.criadoEm,
+        preferredDate: pedido.data,
+        preferredPeriod: pedido.periodo,
+        source: "psychology-demo",
+      });
       const atualizados = [pedido, ...atuais];
       localStorage.setItem(KEY, JSON.stringify(atualizados));
       setPedidos(atualizados);
