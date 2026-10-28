@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ProfileShell } from "@/components/profile/profile-shell";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { gestorMenu } from "@/lib/navigation/gestor";
+
 
 type ApprovalStatus =
   | "PENDENTE"
@@ -85,6 +87,9 @@ export default function MessageApprovalsPage() {
   const [rejectionReason, setRejectionReason] = useState("");
   const [notice, setNotice] = useState("");
   const [ready, setReady] = useState(false);
+  const [confirmation, setConfirmation] = useState<{
+  action: "approve" | "reject" | "publish";
+  } | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -177,6 +182,21 @@ export default function MessageApprovalsPage() {
     // Notifica a página do Responsável quando ela está aberta no mesmo app.
     window.dispatchEvent(new Event("echo-school-messages-updated"));
     setNotice("Comunicado publicado no portal do Responsável. Nenhuma comunicação externa foi enviada.");
+  }
+
+  function executeConfirmedAction() {
+  if (!confirmation) return;
+
+  const action = confirmation.action;
+  setConfirmation(null);
+
+  if (action === "approve") {
+    approveMessage();
+  } else if (action === "reject") {
+    rejectMessage();
+  } else if (action === "publish") {
+    publishMessage();
+  }
   }
 
   function selectMessage(message: ApprovalMessage) {
@@ -274,7 +294,19 @@ export default function MessageApprovalsPage() {
                 <>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
                     <ActionButton onClick={saveReview} variant="secondary">Salvar revisão</ActionButton>
-                    <ActionButton onClick={approveMessage} variant="primary">Aprovar mensagem</ActionButton>
+                    <ActionButton
+                      onClick={() => {
+                        if (!editedContent.trim()) {
+                          setNotice("Escreva o conteúdo da mensagem antes de aprovar.");
+                          return;
+                        }
+
+                        setConfirmation({ action: "approve" });
+                      }}
+                      variant="primary"
+                    >
+                      Aprovar mensagem
+                    </ActionButton>
                   </div>
                   <div style={{ marginTop: 20, paddingTop: 18, borderTop: "1px solid #e8edf3" }}>
                     <label style={{ display: "grid", gap: 8, color: "#344054", fontSize: 12, fontWeight: 700 }}>
@@ -288,7 +320,19 @@ export default function MessageApprovalsPage() {
                       />
                     </label>
                     <div style={{ marginTop: 10 }}>
-                      <ActionButton onClick={rejectMessage} variant="danger">Rejeitar mensagem</ActionButton>
+                      <ActionButton
+                          onClick={() => {
+                            if (!rejectionReason.trim()) {
+                              setNotice("Informe o motivo da rejeição para registrar a decisão.");
+                              return;
+                            }
+
+                            setConfirmation({ action: "reject" });
+                          }}
+                          variant="danger"
+                        >
+                          Rejeitar mensagem
+                      </ActionButton>
                     </div>
                   </div>
                 </>
@@ -299,7 +343,12 @@ export default function MessageApprovalsPage() {
                   <strong style={{ display: "block", color: "#174ea6", fontSize: 12 }}>Aprovação registrada</strong>
                   <p style={{ margin: "7px 0", color: "#475467", fontSize: 11 }}>Aprovada por {selectedMessage.approvedBy ?? APPROVER_NAME} em {selectedMessage.approvedAt ?? "data não disponível"}.</p>
                   <p style={{ margin: "7px 0 12px", color: "#475467", fontSize: 11 }}>A próxima etapa publica o comunicado na página do Responsável dentro do Echo School 360.</p>
-                  <ActionButton onClick={publishMessage} variant="primary">Publicar nos comunicados do Responsável</ActionButton>
+                  <ActionButton
+                    onClick={() => setConfirmation({ action: "publish" })}
+                    variant="primary"
+                  >
+                    Publicar nos comunicados do Responsável
+                  </ActionButton>
                 </div>
               ) : null}
 
@@ -328,6 +377,33 @@ export default function MessageApprovalsPage() {
       <p style={{ marginTop: 18, color: "#667085", fontSize: 11, lineHeight: 1.6 }}>
         Limite do protótipo: a publicação é compartilhada pelo armazenamento local deste navegador. Para que Coordenação e Responsável vejam os mesmos dados em dispositivos diferentes, será necessário um banco de dados compartilhado. Não há integração com e-mail ou WhatsApp.
       </p>
+            <ConfirmDialog
+        open={confirmation !== null}
+        title={
+          confirmation?.action === "approve"
+            ? "Confirmar aprovação?"
+            : confirmation?.action === "reject"
+              ? "Confirmar rejeição?"
+              : "Confirmar publicação?"
+        }
+        message={
+          confirmation?.action === "approve"
+            ? "A mensagem será marcada como aprovada. Isso não envia uma comunicação externa."
+            : confirmation?.action === "reject"
+              ? "A mensagem será marcada como rejeitada e a publicação será bloqueada."
+              : "O comunicado ficará disponível no portal do Responsável destinatário."
+        }
+        confirmLabel={
+          confirmation?.action === "approve"
+            ? "Aprovar"
+            : confirmation?.action === "reject"
+              ? "Rejeitar"
+              : "Publicar"
+        }
+        variant={confirmation?.action === "reject" ? "danger" : "primary"}
+        onCancel={() => setConfirmation(null)}
+        onConfirm={executeConfirmedAction}
+      />
     </ProfileShell>
   );
 }
