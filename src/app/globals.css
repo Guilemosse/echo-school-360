@@ -5712,3 +5712,78 @@ button {
     width: 100%;
   }
 }
+
+.invalid-data-alert {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 70;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  padding: 16px 18px;
+  overflow-y: auto;
+  border: 1px solid #f2cccc;
+  border-left: 4px solid #a93434;
+  border-radius: 12px;
+  background: #fff4f4;
+  color: #a43939;
+  box-shadow: 0 18px 44px rgba(15, 32, 65, 0.18);
+  /* o alerta nunca cobre botões da tela: só o botão de fechar recebe cliques */
+  pointer-events: none;
+}
+
+.invalid-data-alert-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.invalid-data-alert-header strong {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.invalid-data-alert-close {
+  pointer-events: auto;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(169, 52, 52, 0.1);
+  color: #a93434;
+  font-size: 11px;
+}
+
+.invalid-data-alert-close:hover {
+  background: rgba(169, 52, 52, 0.18);
+}
+
+.invalid-data-alert p {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.invalid-data-alert ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+input[data-guard-invalid="true"],
+select[data-guard-invalid="true"],
+textarea[data-guard-invalid="true"] {
+  border-color: #d98f8f !important;
+  box-shadow: 0 0 0 3px rgba(169, 52, 52, 0.12) !important;
+}
+
+@media (max-width: 600px) {
+  .invalid-data-alert {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
