@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/error-state";
+
 import {
   FormEvent,
   useEffect,
@@ -215,7 +217,7 @@ export function RiskRulesManager() {
         {loading ? (
           <p>Carregando regras...</p>
         ) : loadError ? (
-          <p role="alert">{loadError}</p>
+          <ErrorState message={loadError} />
         ) : rules.length === 0 ? (
           <p>Nenhuma regra cadastrada.</p>
         ) : (

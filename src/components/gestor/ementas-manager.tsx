@@ -1,7 +1,9 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -115,14 +117,6 @@ export function EmentasManager() {
     success,
     setSuccess,
   ] = useState("");
-
-  useEffect(() => {
-    if (!dataState.error) {
-      saveEmentas(
-        dataState.items
-      );
-    }
-  }, [dataState]);
 
   function getDisciplinaNomeAtual(
     disciplinaId?: string
@@ -287,89 +281,45 @@ export function EmentasManager() {
     }
 
     try {
-      if (editingId) {
-        const current =
-          ementas.find(
-            (item) =>
-              item.id ===
-              editingId
-          );
-
-        if (!current) {
-          setFormError(
-            "A ementa selecionada para edição não está mais disponível."
-          );
-
-          setSuccess("");
-
-          return;
-        }
-
-        setDataState(
-          (state) => ({
-            ...state,
-            items:
-              state.items.map(
-                (item) =>
-                  item.id ===
-                  editingId
-                    ? {
-                        ...item,
-                        disciplinaId:
-                          form.disciplinaId,
-                        ementa:
-                          form.ementa.trim(),
-                        conteudoProgramatico:
-                          form
-                            .conteudoProgramatico
-                            .trim(),
-                      }
-                    : item
-              ),
-          })
+      if (
+        editingId &&
+        !ementas.some((item) => item.id === editingId)
+      ) {
+        setFormError(
+          "A ementa selecionada para edição não está mais disponível. Atualize os registros e tente novamente."
         );
-
-        setForm(
-          emptyEmentaForm
-        );
-
-        setEditingId(null);
-        setFormError("");
-
-        setSuccess(
-          "Ementa atualizada com sucesso."
-        );
-
+        setSuccess("");
         return;
       }
 
-      const novaEmenta =
-        createEmenta(form);
+      const nextItems = editingId
+        ? ementas.map((item) =>
+            item.id === editingId
+              ? {
+                  ...item,
+                  disciplinaId: form.disciplinaId,
+                  ementa: form.ementa.trim(),
+                  conteudoProgramatico:
+                    form.conteudoProgramatico.trim(),
+                }
+              : item
+          )
+        : [...ementas, createEmenta(form)];
 
-      setDataState(
-        (state) => ({
-          ...state,
-          items: [
-            ...state.items,
-            novaEmenta,
-          ],
-        })
-      );
-
-      setForm(
-        emptyEmentaForm
-      );
-
+      saveEmentas(nextItems);
+      setDataState({ items: nextItems, error: "" });
+      setForm(emptyEmentaForm);
+      setEditingId(null);
       setFormError("");
-
       setSuccess(
-        "Ementa cadastrada com sucesso."
+        editingId
+          ? "Ementa atualizada e salva com sucesso."
+          : "Ementa cadastrada e salva com sucesso."
       );
     } catch {
       setFormError(
-        "Não foi possível processar a alteração. Os dados digitados foram preservados para uma nova tentativa."
+        "Não foi possível salvar a ementa. Seus dados foram preservados; verifique o armazenamento e tente novamente."
       );
-
       setSuccess("");
     }
   }
@@ -642,39 +592,16 @@ export function EmentasManager() {
         </div>
 
         {dataError ? (
-          <div
-            className="ementas-basic-empty"
-            role="alert"
-          >
-            <strong>
-              Não foi possível carregar os registros
-            </strong>
-
-            <p>
-              {dataError}
-            </p>
-
-            <button
-              type="button"
-              className="turmas-button secondary"
-              onClick={
-                retryLoad
-              }
-            >
-              Tentar novamente
-            </button>
-          </div>
+          <ErrorState
+            title="Não foi possível carregar os registros"
+            message={dataError}
+            onRetry={retryLoad}
+          />
         ) : ementas.length === 0 ? (
-          <div className="ementas-basic-empty">
-            <strong>
-              Nenhuma ementa cadastrada.
-            </strong>
-
-            <p>
-              Utilize o formulário acima
-              para criar o primeiro registro.
-            </p>
-          </div>
+          <EmptyState
+            title="Nenhuma ementa cadastrada."
+            description="Utilize o formulário acima para criar o primeiro registro."
+          />
         ) : (
           <div className="ementas-list">
             {ementas.map(
