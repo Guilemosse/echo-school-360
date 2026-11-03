@@ -241,17 +241,9 @@ export function DisciplinasManager() {
         ) ?? null
       : null;
 
-  function persist(
-    next:
-      Disciplina[]
-  ) {
-    setDisciplinas(next);
-    saveDisciplinas(next);
-  }
-
-  function persistEmenta(
+  function buildEmentas(
     disciplinaId: string
-  ) {
+  ): EmentaMock[] {
     const current =
       ementas.find(
         (item) =>
@@ -288,8 +280,7 @@ export function DisciplinasManager() {
             nextItem,
           ];
 
-    setEmentas(next);
-    saveEmentas(next);
+    return next;
   }
 
   function clearMessages() {
@@ -502,61 +493,69 @@ export function DisciplinasManager() {
       "id"
     >;
 
-    if (editingId) {
-      const current =
-        disciplinas.find(
-          (item) =>
-            item.id ===
-            editingId
+    try {
+      let nextDisciplinas: Disciplina[];
+
+      if (editingId) {
+        const current = disciplinas.find(
+          (item) => item.id === editingId
         );
 
-      if (!current) {
-        setError(
-          "Não foi possível localizar a disciplina para edição."
-        );
+        if (!current) {
+          setError(
+            "Não foi possível localizar a disciplina para edição. Atualize os registros e tente novamente."
+          );
+          return;
+        }
 
-        return;
+        nextDisciplinas = disciplinas.map((item) =>
+          item.id === editingId
+            ? { ...current, ...base }
+            : item
+        );
+      } else {
+        nextDisciplinas = [
+          ...disciplinas,
+          { id: disciplinaId, ...base },
+        ];
       }
 
-      persist(
-        disciplinas.map(
-          (item) =>
-            item.id ===
-            editingId
-              ? {
-                  ...current,
-                  ...base,
-                }
-              : item
-        )
-      );
+      const nextEmentas = buildEmentas(disciplinaId);
 
-      persistEmenta(
+      // As duas coleções são armazenadas separadamente.
+      // Se a segunda gravação falhar, tenta restaurar a primeira.
+      saveDisciplinas(nextDisciplinas);
+
+      try {
+        saveEmentas(nextEmentas);
+      } catch (error) {
+        try {
+          saveDisciplinas(disciplinas);
+        } catch {
+          throw new Error(
+            "A gravação da ementa falhou e a restauração das disciplinas também falhou."
+          );
+        }
+        throw error;
+      }
+
+      setDisciplinas(nextDisciplinas);
+      setEmentas(nextEmentas);
+      setSuccess(
         editingId
+          ? "Disciplina e ementa atualizadas e salvas com sucesso."
+          : "Disciplina e ementa cadastradas e salvas com sucesso."
       );
-
-      setSuccess(
-        "Disciplina atualizada com sucesso."
+      resetForm();
+    } catch (error) {
+      setError(
+        error instanceof Error &&
+        error.message.includes("restauração")
+          ? "Falha no armazenamento e na restauração. Confira os registros antes de tentar novamente."
+          : "Não foi possível concluir o salvamento. Os dados preenchidos foram preservados."
       );
-    } else {
-      const id = disciplinaId;
-
-      persist([
-        ...disciplinas,
-        {
-          id,
-          ...base,
-        },
-      ]);
-
-      persistEmenta(id);
-
-      setSuccess(
-        "Disciplina cadastrada com sucesso."
-      );
+      setSuccess(null);
     }
-
-    resetForm();
   }
 
   function edit(

@@ -201,12 +201,12 @@ export function CursosManager() {
     next:
       CursoModalidade[]
   ) {
-    setCursos(next);
-
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify(next)
     );
+
+    setCursos(next);
   }
 
   function clearMessages() {
@@ -331,55 +331,54 @@ export function CursosManager() {
         form.status,
     };
 
-    if (editingId) {
-      const current =
-        cursos.find(
-          (item) =>
-            item.id ===
-            editingId
+    try {
+      if (editingId) {
+        const current =
+          cursos.find(
+            (item) =>
+              item.id === editingId
+          );
+
+        if (!current) {
+          setError(
+            "Não foi possível localizar o registro para edição. Atualize os registros e tente novamente."
+          );
+          return;
+        }
+
+        persist(
+          cursos.map((item) =>
+            item.id === editingId
+              ? { ...current, ...payload }
+              : item
+          )
         );
 
-      if (!current) {
-        setError(
-          "Não foi possível localizar o registro para edição."
+        setSuccess(
+          "Curso/modalidade atualizado e salvo com sucesso."
         );
+      } else {
+        persist([
+          ...cursos,
+          {
+            id: `CUR-${Date.now()}`,
+            ...payload,
+          },
+        ]);
 
-        return;
+        setSuccess(
+          "Curso/modalidade cadastrado e salvo com sucesso."
+        );
       }
 
-      persist(
-        cursos.map(
-          (item) =>
-            item.id ===
-            editingId
-              ? {
-                  ...current,
-                  ...payload,
-                }
-              : item
-        )
+      setEditingId(null);
+      setForm(emptyForm);
+    } catch {
+      setError(
+        "Não foi possível salvar o curso/modalidade. Os dados preenchidos foram preservados; verifique o armazenamento e tente novamente."
       );
-
-      setSuccess(
-        "Curso/modalidade atualizado com sucesso."
-      );
-    } else {
-      persist([
-        ...cursos,
-        {
-          id:
-            `CUR-${Date.now()}`,
-          ...payload,
-        },
-      ]);
-
-      setSuccess(
-        "Curso/modalidade cadastrado com sucesso."
-      );
+      setSuccess(null);
     }
-
-    setEditingId(null);
-    setForm(emptyForm);
   }
 
   function edit(
