@@ -1,5 +1,8 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+
 import {
   useEffect,
   useMemo,
@@ -642,39 +645,16 @@ export function EmentasManager() {
         </div>
 
         {dataError ? (
-          <div
-            className="ementas-basic-empty"
-            role="alert"
-          >
-            <strong>
-              Não foi possível carregar os registros
-            </strong>
-
-            <p>
-              {dataError}
-            </p>
-
-            <button
-              type="button"
-              className="turmas-button secondary"
-              onClick={
-                retryLoad
-              }
-            >
-              Tentar novamente
-            </button>
-          </div>
+          <ErrorState
+            title="Não foi possível carregar os registros"
+            message={dataError}
+            onRetry={retryLoad}
+          />
         ) : ementas.length === 0 ? (
-          <div className="ementas-basic-empty">
-            <strong>
-              Nenhuma ementa cadastrada.
-            </strong>
-
-            <p>
-              Utilize o formulário acima
-              para criar o primeiro registro.
-            </p>
-          </div>
+          <EmptyState
+            title="Nenhuma ementa cadastrada."
+            description="Utilize o formulário acima para criar o primeiro registro."
+          />
         ) : (
           <div className="ementas-list">
             {ementas.map(
