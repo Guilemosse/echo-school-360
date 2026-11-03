@@ -80,6 +80,17 @@ export function simulateRisk(input: RiskInput): RiskResult {
   });
 }
 
+/** Gera um resultado alternativo claramente identificado como simulação. */
+function fallbackRisk(input: RiskInput, reason: string): RiskResult {
+  const simulated = simulateRisk(input);
+
+  return validateRiskResult({
+    ...simulated,
+    modelVersion: "risk-controlled-simulation/fallback/1.0.0",
+    reason: `Fallback utilizado: ${reason} ${simulated.reason}`,
+  });
+}
+
 /** Serviço externo desabilitado por padrão; exige configuração explícita. */
 export async function evaluateRisk(
   input: RiskInput,
@@ -111,15 +122,10 @@ export async function evaluateRisk(
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    return {
-      ...result(
-        parsed,
-        "error",
-        "Tempo limite inválido para o serviço externo.",
-      ),
-      mode: "external_service",
-      modelVersion: "external/error",
-    };
+    return fallbackRisk(
+      parsed,
+      "O tempo limite configurado é inválido.",
+    );
   }
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -149,17 +155,12 @@ export async function evaluateRisk(
 
     return received;
   } catch {
-    return {
-      ...result(
-        parsed,
-        "error",
-        timedOut
-          ? "O serviço externo demorou demais para responder. Tente novamente mais tarde."
-          : "Falha ou resposta inválida do serviço externo.",
-      ),
-      mode: "external_service",
-      modelVersion: timedOut ? "external/timeout" : "external/error",
-    };
+    return fallbackRisk(
+      parsed,
+      timedOut
+        ? "O serviço externo demorou demais para responder."
+        : "O serviço externo apresentou uma falha ou resposta inválida.",
+    );
   } finally {
     if (timeoutId !== undefined) {
       clearTimeout(timeoutId);
