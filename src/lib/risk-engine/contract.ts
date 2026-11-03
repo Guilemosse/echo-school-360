@@ -33,6 +33,23 @@ function plainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) &&
     (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
+function validEvidence(value: unknown): boolean {
+  if (
+    !plainObject(value) ||
+    !["frequency", "grade"].includes(String(value.indicator)) ||
+    typeof value.message !== "string" ||
+    typeof value.observed !== "number" ||
+    !Number.isFinite(value.observed)
+  ) {
+    return false;
+  }
+
+  if (value.indicator === "frequency") {
+    return value.unit === "percent" && value.observed >= 0 && value.observed <= 100;
+  }
+
+  return value.unit === "grade_0_10" && value.observed >= 0 && value.observed <= 10;
+}
 const validId = (value: unknown) => typeof value === "string" && value.length > 0 && value.length <= 128 && /^[a-zA-Z0-9_.:-]+$/.test(value);
 const validMetric = (value: unknown, max: number) => value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max);
 export function validateRiskInput(value: unknown): RiskInput {
@@ -51,9 +68,9 @@ export function validateRiskResult(value: unknown): RiskResult {
   if (!["success", "insufficient_data", "unavailable", "error"].includes(String(value.status))) throw new Error("Status desconhecido.");
   if (!["controlled_simulation", "external_service"].includes(String(value.mode))) throw new Error("Modo inválido.");
   if (typeof value.modelVersion !== "string" || !value.modelVersion || typeof value.reason !== "string" || value.requiresHumanReview !== true || !Array.isArray(value.evidence)) throw new Error("Metadados de resposta inválidos.");
-  if (value.evidence.some((item) => !plainObject(item) || !["frequency", "grade"].includes(String(item.indicator)) || typeof item.message !== "string" || !Number.isFinite(item.observed) || !["percent", "grade_0_10"].includes(String(item.unit)))) throw new Error("Evidências inválidas.");
+  if (value.evidence.some((item) => !validEvidence(item))) throw new Error("Evidências inválidas.");
   if (value.status === "success") {
     if (typeof value.score !== "number" || !Number.isFinite(value.score) || value.score < 0 || value.score > 100 || !["low", "attention", "critical"].includes(String(value.level))) throw new Error("Score/classificação inválidos.");
-  } else if (value.score !== null || value.level !== null) throw new Error("Respostas não concluídas não podem conter score.");
+  } else if (value.score !== null || value.level !== null || value.evidence.length > 0) throw new Error("Respostas não concluídas não podem conter score ou evidências.");
   return value as unknown as RiskResult;
 }

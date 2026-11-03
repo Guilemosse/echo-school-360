@@ -7,10 +7,17 @@ import {
   type RiskResult,
 } from "./contract.ts";
 
-export type RiskProvider = (input: RiskInput) => Promise<unknown>;
+export type RiskProviderContext = {
+  signal: AbortSignal;
+};
+
+export type RiskProvider = (
+  input: RiskInput,
+  context: RiskProviderContext,
+) => Promise<unknown>;
 export type RiskMode = "controlled_simulation" | "external_service";
 
-const DEFAULT_TIMEOUT_MS = 5000;
+export const DEFAULT_RISK_PROVIDER_TIMEOUT_MS = 5000;
 const modelVersion = "risk-controlled-simulation/1.0.0";
 
 function result(
@@ -30,6 +37,29 @@ function result(
     reason,
     requiresHumanReview: true,
   };
+}
+
+function evidenceMatchesInput(result: RiskResult, input: RiskInput): boolean {
+  const expectedEvidence = [
+    ["frequency", input.indicators.frequencyPercent, "percent"],
+    ["grade", input.indicators.averageGrade, "grade_0_10"],
+  ].filter(
+    (entry): entry is [string, number, string] =>
+      typeof entry[1] === "number"
+  );
+
+  return (
+    result.evidence.length === expectedEvidence.length &&
+    expectedEvidence.every(
+      ([indicator, observed, unit]) =>
+        result.evidence.filter(
+          (evidence) =>
+            evidence.indicator === indicator &&
+            evidence.observed === observed &&
+            evidence.unit === unit
+        ).length === 1
+    )
+  );
 }
 
 /** Simulação determinística, sem treino de modelo e sem acesso à rede. */
@@ -119,7 +149,7 @@ export async function evaluateRisk(
     };
   }
 
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_RISK_PROVIDER_TIMEOUT_MS;
 
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     return fallbackRisk(
@@ -128,6 +158,7 @@ export async function evaluateRisk(
     );
   }
 
+  const controller = new AbortController();
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   let timedOut = false;
 
@@ -135,12 +166,13 @@ export async function evaluateRisk(
     const timeout = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(() => {
         timedOut = true;
+        controller.abort();
         reject(new Error("Tempo limite do serviço externo excedido."));
       }, timeoutMs);
     });
 
     const response = await Promise.race([
-      options.provider(parsed),
+      options.provider(parsed, { signal: controller.signal }),
       timeout,
     ]);
 
@@ -148,7 +180,9 @@ export async function evaluateRisk(
 
     if (
       received.requestId !== parsed.requestId ||
-      received.mode !== "external_service"
+      received.mode !== "external_service" ||
+      (received.status === "success" &&
+        !evidenceMatchesInput(received, parsed))
     ) {
       throw new Error("Resposta do provedor não corresponde à solicitação.");
     }
