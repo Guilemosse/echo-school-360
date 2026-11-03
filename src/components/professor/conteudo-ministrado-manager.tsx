@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingState } from "@/components/ui/loading-state";
+
 import { useEffect, useMemo, useState } from "react";
 import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 import {
@@ -317,7 +319,7 @@ export function ConteudoMinistradoManager({
         {!turmaValida ? (
           <p>Selecione uma turma para consultar os registros.</p>
         ) : !ready ? (
-          <p>Carregando registros...</p>
+          <LoadingState message="Carregando registros..." compact />
         ) : registrosVisiveis.length === 0 ? (
           <p>Nenhum conteúdo registrado para esta turma e data.</p>
         ) : (

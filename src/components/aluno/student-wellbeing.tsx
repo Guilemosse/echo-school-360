@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
+
 import { useState, type FormEvent } from "react";
 import {
   MOODS,
@@ -156,9 +158,7 @@ export function StudentWellbeing({ studentId }: Props) {
         </button>
 
         {loaded && history.length === 0 && (
-          <p role="status" style={{ marginTop: 18 }}>
-            Nenhum registro encontrado.
-          </p>
+          <EmptyState title="Nenhum registro encontrado." />
         )}
 
         {loaded && history.length > 0 && (

@@ -1,5 +1,6 @@
-
 "use client";
+
+import { LoadingState } from "@/components/ui/loading-state";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -209,7 +210,7 @@ export default function IntervencoesManager() {
   if (!dados) {
     return (
       <section className="intervencoes-manager">
-        <p>Carregando alertas e registros...</p>
+        <LoadingState message="Carregando alertas e registros..." compact />
       </section>
     );
   }
