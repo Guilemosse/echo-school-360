@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:diagnostico": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/diagnostico/risk-quality-suite.test.mjs tests/risk-engine-contract.test.mjs tests/risk-explanation-236.test.mjs tests/risk-fallback-237.test.mjs"
   },
   "dependencies": {
     "next": "16.3.6",
