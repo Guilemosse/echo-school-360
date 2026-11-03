@@ -87,7 +87,7 @@ export function InvalidDataGuard() {
       }
     }
 
-    
+
     function onClick(event: MouseEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -108,7 +108,7 @@ export function InvalidDataGuard() {
       }
     }
 
-    
+
     function onSubmit(event: Event) {
       const form = event.target;
       if (!(form instanceof HTMLFormElement) || isGuardIgnored(form)) return;
@@ -127,7 +127,7 @@ export function InvalidDataGuard() {
       show(null, []);
     }
 
-    
+
     function onEdit(event: Event) {
       const form = activeForm.current;
       const target = event.target;
