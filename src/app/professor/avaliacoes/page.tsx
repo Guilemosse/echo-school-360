@@ -4,6 +4,8 @@ import { professorMenu } from "@/lib/navigation/professor";
 
 type SearchParams = Promise<{
   turma?: string;
+  data?: string;
+  disciplina?: string;
 }>;
 
 export default async function Page({
@@ -18,10 +20,14 @@ export default async function Page({
       roleLabel="Professor"
       userName="Carlos Almeida"
       title="Avaliações e Notas"
-      subtitle="Cadastre avaliações e acompanhe o lançamento das notas."
+      subtitle="Cadastre avaliações, lance notas individuais e acompanhe os resultados por estudante."
       menu={professorMenu}
     >
-      <AvaliacoesManager initialClassId={params.turma} />
+      <AvaliacoesManager
+        initialClassId={params.turma}
+        initialDate={params.data}
+        initialSubjectId={params.disciplina}
+      />
     </ProfileShell>
   );
 }

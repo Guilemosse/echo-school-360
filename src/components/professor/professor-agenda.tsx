@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-
 import { subscribeAcademicDataChanged } from "@/lib/academico/state-events";
 
 import {
@@ -11,13 +10,16 @@ import {
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+import {
+  loadTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
-import type {
-  ProfessorAula,
-  AjusteAula,
-} from "@/lib/professor/schedule";
+import type { ProfessorAula } from "@/lib/professor/schedule";
 
 import {
+  AJUSTES_STORAGE_KEY,
   PROFESSOR_MOCK_ID,
   PROFESSOR_MOCK_NAME,
   addDays,
@@ -27,16 +29,11 @@ import {
   getProfessorTurmas,
   isoDate,
   ensureProfessorDemoSchedule,
+  ajustesMock,
   loadAjustes,
 } from "@/lib/professor/schedule";
 
-import type {
-  DiaSemana,
-  Turma,
-} from "@/lib/turmas/types";
-
-const TURMAS_STORAGE_KEY =
-  "echo_school_turmas";
+import type { DiaSemana } from "@/lib/turmas/types";
 
 const dias: DiaSemana[] = [
   "Segunda-feira",
@@ -45,49 +42,6 @@ const dias: DiaSemana[] = [
   "Quinta-feira",
   "Sexta-feira",
 ];
-
-function loadTurmas(): Turma[] {
-  if (
-    typeof window ===
-    "undefined"
-  ) {
-    return turmasMock;
-  }
-
-  const raw =
-    window.localStorage.getItem(
-      TURMAS_STORAGE_KEY
-    );
-
-  if (!raw) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed =
-      JSON.parse(raw);
-
-    if (
-      !Array.isArray(parsed)
-    ) {
-      return turmasMock;
-    }
-
-    return parsed.map(
-      (turma) => ({
-        ...turma,
-        horarios:
-          Array.isArray(
-            turma.horarios
-          )
-            ? turma.horarios
-            : [],
-      })
-    );
-  } catch {
-    return turmasMock;
-  }
-}
 
 function initialReferenceDate() {
   const today =
@@ -166,15 +120,38 @@ type ViewMode =
   | "SEMANA";
 
 export function ProfessorAgenda() {
-  const [turmas, setTurmas] =
-    useState<Turma[]>(
+  const { value: storedTurmas } =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
       turmasMock
     );
-
-  const [ajustes, setAjustes] =
-    useState<AjusteAula[]>(
-      []
+  const { value: storedAjustes } =
+    useSharedState(
+      AJUSTES_STORAGE_KEY,
+      loadAjustes,
+      ajustesMock
     );
+
+  // Mantém a atualização compartilhada da main e reage aos
+  // eventos acadêmicos introduzidos na dev.
+  const [academicRevision, setAcademicRevision] = useState(0);
+  useEffect(() =>
+    subscribeAcademicDataChanged(() => {
+      setAcademicRevision((revision) => revision + 1);
+    }),
+  []);
+
+  const turmas = useMemo(
+    () => ensureProfessorDemoSchedule(
+      academicRevision > 0 ? loadTurmas() : storedTurmas
+    ),
+    [academicRevision, storedTurmas]
+  );
+  const ajustes = useMemo(
+    () => academicRevision > 0 ? loadAjustes() : storedAjustes,
+    [academicRevision, storedAjustes]
+  );
 
   const [
     referenceDate,
@@ -188,24 +165,6 @@ export function ProfessorAgenda() {
     useState<ViewMode>(
       "DIA"
     );
-
-  useEffect(() => {
-  function refreshData() {
-          setTurmas(
-            ensureProfessorDemoSchedule(
-              loadTurmas()
-            )
-          );
-
-    setAjustes(loadAjustes());
-  }
-
-  refreshData();
-
-  return subscribeAcademicDataChanged(
-    refreshData
-      );
-  }, []);
 
   const professorTurmas =
     useMemo(
@@ -844,6 +803,8 @@ function AulaCard({
               aula.data
             )}&aula=${encodeURIComponent(
               aula.id
+            )}&disciplina=${encodeURIComponent(
+              aula.disciplinaId ?? ""
             )}`}
           >
             Abrir diário
@@ -919,6 +880,8 @@ function AulaMiniCard({
           aula.turmaId
         )}&data=${encodeURIComponent(
           aula.data
+        )}&disciplina=${encodeURIComponent(
+          aula.disciplinaId ?? ""
         )}`}
       >
         Diário

@@ -308,4 +308,3 @@ export function getMatrizCargaHoraria(
     0
   );
 }
-

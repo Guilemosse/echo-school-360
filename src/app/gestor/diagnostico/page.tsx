@@ -1,4 +1,5 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
+import { DiaryIndicators } from "@/components/academico/diary-indicators";
 import { StudentConditionsDashboard } from "@/components/academico/student-conditions-dashboard";
 import { RiskRulesManager } from "@/components/gestor/risk-rules-manager";
 import { gestorMenu } from "@/lib/navigation/gestor";
@@ -14,6 +15,7 @@ export default function Page() {
     >
       <StudentConditionsDashboard />
       <RiskRulesManager />
+      <DiaryIndicators view="summary" />
     </ProfileShell>
   );
 }

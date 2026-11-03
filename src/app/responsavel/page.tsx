@@ -1,5 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
+import { DiaryIndicators } from "@/components/academico/diary-indicators";
 import { responsavelMenu } from "@/lib/navigation/responsavel";
 import {
   getEstudantePrincipal,
@@ -109,6 +110,11 @@ export default function ResponsavelPage() {
           status="PENDENTE"
         />
       </div>
+      <section aria-label="Indicadores agregados da turma" style={{ marginTop: 20 }}>
+        <h2>Indicadores da turma — visão agregada</h2>
+        <p>Os números a seguir são agregados da turma TUR-001 e não devem ser interpretados como resultados individuais do estudante.</p>
+        <DiaryIndicators view="summary" classId="TUR-001" />
+      </section>
     </ProfileShell>
   );
 }

@@ -8,7 +8,7 @@ export default function Page() {
       roleLabel="Aluno"
       userName="João Pedro Santos"
       title="Notas e Avaliações"
-      subtitle="Acompanhe as notas lançadas pelo professor."
+      subtitle="Consulte suas notas por avaliação, disciplina e data."
       menu={alunoMenu}
     >
       <StudentAcademicRecords section="grades" />

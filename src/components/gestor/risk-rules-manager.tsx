@@ -198,7 +198,7 @@ export function RiskRulesManager() {
   }
 
   return (
-    <div className="turmas-stack">\n
+    <div className="turmas-stack">
       <section className="turmas-panel" aria-label="Ativação de regras">
         <div className="turmas-panel-header">
           <div>

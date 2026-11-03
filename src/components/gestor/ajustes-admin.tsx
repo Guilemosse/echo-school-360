@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -41,46 +40,14 @@ import type {
 import {
   turmasMock,
 } from "@/lib/turmas/mock-data";
+import { loadTurmas } from "@/lib/turmas/storage";
 
 import type {
   Turma,
 } from "@/lib/turmas/types";
 
-const TURMAS_STORAGE_KEY =
-  "echo_school_turmas";
-
-type StatusFilter =
-  | "Todos"
-  | StatusAjusteAula;
-
-type TipoFilter =
-  | "Todos"
-  | TipoAjusteAula;
-
-function loadTurmas(): Turma[] {
-  if (typeof window === "undefined") {
-    return turmasMock;
-  }
-
-  const raw =
-    window.localStorage.getItem(
-      TURMAS_STORAGE_KEY
-    );
-
-  if (!raw) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed = JSON.parse(raw);
-
-    return Array.isArray(parsed)
-      ? parsed
-      : turmasMock;
-  } catch {
-    return turmasMock;
-  }
-}
+type StatusFilter = "Todos" | StatusAjusteAula;
+type TipoFilter = "Todos" | TipoAjusteAula;
 
 function normalizeSearch(
   value: string
@@ -214,17 +181,27 @@ export function AjustesAdmin() {
      * Tentativas bloqueadas por conflito
      * não entram no histórico.
      */
-    appendDecisionHistory({
-      ajusteId: id,
-      fromStatus: target.status,
-      toStatus: status,
-      decidedBy:
-        getCurrentDecisionActor(),
-    });
+    try {
+      saveAjustes(next);
+    } catch (cause) {
+      console.error("Não foi possível salvar a decisão.", cause);
+      setConflictMessage({ id, message: "Não foi possível salvar a decisão. Tente novamente." });
+      return;
+    }
 
     setConflictMessage(null);
     setAjustes(next);
-    saveAjustes(next);
+    try {
+      appendDecisionHistory({
+        ajusteId: id,
+        fromStatus: target.status,
+        toStatus: status,
+        decidedBy: getCurrentDecisionActor(),
+      });
+    } catch (cause) {
+      console.error("Decisão salva, mas o histórico não foi registrado.", cause);
+      setConflictMessage({ id, message: "Decisão salva, mas houve falha ao registrar o histórico." });
+    }
   }
 
   const pending =

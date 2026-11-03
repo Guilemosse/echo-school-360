@@ -2,7 +2,6 @@
 
 import {
   FormEvent,
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -12,14 +11,21 @@ import {
 } from "@/lib/academico/mock-data";
 
 import {
+  AJUSTES_STORAGE_KEY,
   PROFESSOR_MOCK_ID,
   ajustesMock,
   ensureProfessorDemoSchedule,
   formatDateBR,
+  findAjusteConflict,
   getProfessorTurmas,
   loadAjustes,
   saveAjustes,
 } from "@/lib/professor/schedule";
+import {
+  loadTurmas,
+  TURMAS_STORAGE_KEY,
+} from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 import type {
   AjusteAula,
@@ -30,76 +36,33 @@ import {
   turmasMock,
 } from "@/lib/turmas/mock-data";
 
-import type {
-  Turma,
-} from "@/lib/turmas/types";
-
-const TURMAS_STORAGE_KEY =
-  "echo_school_turmas";
-
 type Props = {
   initialTurma?: string;
   initialData?: string;
   initialInicio?: string;
 };
 
-function loadTurmas(): Turma[] {
-  if (
-    typeof window ===
-    "undefined"
-  ) {
-    return turmasMock;
-  }
-
-  const raw =
-    window.localStorage.getItem(
-      TURMAS_STORAGE_KEY
-    );
-
-  if (!raw) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed =
-      JSON.parse(raw);
-
-    if (
-      !Array.isArray(parsed)
-    ) {
-      return turmasMock;
-    }
-
-    return parsed.map(
-      (turma) => ({
-        ...turma,
-        horarios:
-          Array.isArray(
-            turma.horarios
-          )
-            ? turma.horarios
-            : [],
-      })
-    );
-  } catch {
-    return turmasMock;
-  }
-}
-
 export function AulasExcepcionaisManager({
   initialTurma = "",
   initialData = "",
   initialInicio = "",
 }: Props) {
-  const [turmas, setTurmas] =
-    useState<Turma[]>(
+  const { value: storedTurmas } =
+    useSharedState(
+      TURMAS_STORAGE_KEY,
+      loadTurmas,
       turmasMock
     );
-
-  const [ajustes, setAjustes] =
-    useState<AjusteAula[]>(
+  const { value: ajustes } =
+    useSharedState(
+      AJUSTES_STORAGE_KEY,
+      loadAjustes,
       ajustesMock
     );
+  const turmas = useMemo(
+    () => ensureProfessorDemoSchedule(storedTurmas),
+    [storedTurmas]
+  );
 
   const [turmaId, setTurmaId] =
     useState(initialTurma);
@@ -139,30 +102,6 @@ export function AulasExcepcionaisManager({
     useState<string | null>(
       null
     );
-
-  useEffect(() => {
-    const timer =
-      window.setTimeout(
-        () => {
-          setTurmas(
-            ensureProfessorDemoSchedule(
-              loadTurmas()
-            )
-          );
-
-          setAjustes(
-            loadAjustes()
-          );
-        },
-        0
-      );
-
-    return () => {
-      window.clearTimeout(
-        timer
-      );
-    };
-  }, []);
 
   const professorTurmas =
     useMemo(
@@ -282,6 +221,25 @@ export function AulasExcepcionaisManager({
   return;
 }
 
+    const conflict = findAjusteConflict({
+      candidate: {
+        turmaId: selectedTurma.id,
+        professorId: PROFESSOR_MOCK_ID,
+        data,
+        inicio,
+        fim,
+        sala: selectedTurma.sala,
+      },
+      turma: selectedTurma,
+      turmas,
+      ajustes,
+    });
+
+    if (conflict) {
+      setError(conflict);
+      return;
+    }
+
     const novoAjuste:
       AjusteAula = {
         id:
@@ -319,7 +277,6 @@ export function AulasExcepcionaisManager({
       novoAjuste,
     ];
 
-    setAjustes(next);
     saveAjustes(next);
 
     setSuccess(

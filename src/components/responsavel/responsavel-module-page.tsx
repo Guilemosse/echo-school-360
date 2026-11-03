@@ -1,10 +1,11 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { responsavelMenu } from "@/lib/navigation/responsavel";
-import {
-  getEstudantePrincipal,
-  responsavelMockProfile,
-} from "@/lib/responsavel/mock-data";
+import { getEstudantePrincipal, responsavelMockProfile } from "@/lib/responsavel/mock-data";
+import { DiaryIndicators } from "@/components/academico/diary-indicators";
+import type {
+  DiaryIndicatorView,
+} from "@/components/academico/diary-indicators";
 
 type ModuleCard = {
   title: string;
@@ -16,21 +17,21 @@ type Props = {
   title: string;
   subtitle: string;
   cards: ModuleCard[];
+  diaryView?: DiaryIndicatorView;
+  diaryClassId?: string;
 };
 
 export function ResponsavelModulePage({
   title,
   subtitle,
   cards,
+  diaryView,
+  diaryClassId,
 }: Props) {
-  const estudante =
-    getEstudantePrincipal(
-      responsavelMockProfile.identifier
-    );
-
+  const estudante = getEstudantePrincipal(responsavelMockProfile.identifier);
   const scopedSubtitle = estudante
-    ? `Acompanhando ${estudante.name}. ${subtitle}`
-    : "Nenhum estudante está associado a este perfil mockado.";
+    ? `Perfil vinculado a ${estudante.name}. ${subtitle}`
+    : "Nenhum estudante associado a este perfil demonstrativo.";
 
   return (
     <ProfileShell
@@ -40,7 +41,19 @@ export function ResponsavelModulePage({
       subtitle={scopedSubtitle}
       menu={responsavelMenu}
     >
-      {estudante ? (
+      {!estudante ? (
+        <ContentCard
+          title="Nenhum estudante vinculado"
+          description="Este perfil não possui estudantes vinculados nos dados demonstrativos."
+          status="SEM VÍNCULO"
+        />
+      ) : diaryView ? (
+        <DiaryIndicators
+          // Indicadores do Diário são agregados por turma, não notas individuais.
+          view={diaryView}
+          classId={diaryClassId}
+        />
+      ) : (
         <div
           style={{
             display: "grid",
@@ -58,12 +71,6 @@ export function ResponsavelModulePage({
             />
           ))}
         </div>
-      ) : (
-        <ContentCard
-          title="Nenhum estudante vinculado"
-          description="Este perfil de responsável não possui estudantes associados nos dados demonstrativos."
-          status="SEM VÍNCULO"
-        />
       )}
     </ProfileShell>
   );
