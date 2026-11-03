@@ -1,40 +1,168 @@
-import { RISK_CONTRACT_VERSION, validateRiskInput, validateRiskResult, type RiskInput, type RiskResult } from "./contract.ts";
+
+import {
+  RISK_CONTRACT_VERSION,
+  validateRiskInput,
+  validateRiskResult,
+  type RiskInput,
+  type RiskResult,
+} from "./contract.ts";
 
 export type RiskProvider = (input: RiskInput) => Promise<unknown>;
 export type RiskMode = "controlled_simulation" | "external_service";
+
+const DEFAULT_TIMEOUT_MS = 5000;
 const modelVersion = "risk-controlled-simulation/1.0.0";
-function result(input: RiskInput, status: RiskResult["status"], reason: string): RiskResult {
-  return { contractVersion: RISK_CONTRACT_VERSION, requestId: input.requestId, mode: "controlled_simulation", modelVersion, status, score: null, level: null, evidence: [], reason, requiresHumanReview: true };
+
+function result(
+  input: RiskInput,
+  status: RiskResult["status"],
+  reason: string,
+): RiskResult {
+  return {
+    contractVersion: RISK_CONTRACT_VERSION,
+    requestId: input.requestId,
+    mode: "controlled_simulation",
+    modelVersion,
+    status,
+    score: null,
+    level: null,
+    evidence: [],
+    reason,
+    requiresHumanReview: true,
+  };
 }
+
 /** Simulação determinística, sem treino de modelo e sem acesso à rede. */
 export function simulateRisk(input: RiskInput): RiskResult {
   const parsed = validateRiskInput(input);
-  const { frequencyPercent: frequency, averageGrade: grade } = parsed.indicators;
-  if (frequency === undefined || grade === undefined) return result(parsed, "insufficient_data", "Frequência e média são obrigatórias para esta simulação.");
-  // Escore demonstrativo, sem validade preditiva; calibração/classificação definitiva pertence à task #235.
+  const {
+    frequencyPercent: frequency,
+    averageGrade: grade,
+  } = parsed.indicators;
+
+  if (frequency === undefined || grade === undefined) {
+    return result(
+      parsed,
+      "insufficient_data",
+      "Frequência e média são obrigatórias para esta simulação.",
+    );
+  }
+
+  // Escore demonstrativo, sem validade preditiva.
   const frequencyRisk = 100 - frequency;
   const gradeRisk = (10 - grade) * 10;
   const score = Math.round((frequencyRisk + gradeRisk) / 2);
-  const level = score >= 60 ? "critical" : score >= 30 ? "attention" : "low";
+  const level =
+    score >= 60 ? "critical" : score >= 30 ? "attention" : "low";
+
   return validateRiskResult({
-    ...result(parsed, "success", "Resultado demonstrativo baseado exclusivamente em dois indicadores; requer revisão humana."),
-    score, level,
+    ...result(
+      parsed,
+      "success",
+      "Resultado demonstrativo baseado exclusivamente em dois indicadores; requer revisão humana.",
+    ),
+    score,
+    level,
     evidence: [
-      { indicator: "frequency", observed: frequency, unit: "percent", message: "Frequência fornecida à simulação." },
-      { indicator: "grade", observed: grade, unit: "grade_0_10", message: "Média fornecida à simulação." },
+      {
+        indicator: "frequency",
+        observed: frequency,
+        unit: "percent",
+        message: "Frequência fornecida à simulação.",
+      },
+      {
+        indicator: "grade",
+        observed: grade,
+        unit: "grade_0_10",
+        message: "Média fornecida à simulação.",
+      },
     ],
   });
 }
-/** Modo real desabilitado por padrão. Provider somente após autorização/configuração explícita. */
-export async function evaluateRisk(input: RiskInput, options: { mode?: RiskMode; provider?: RiskProvider; externalEnabled?: boolean } = {}): Promise<RiskResult> {
+
+/** Serviço externo desabilitado por padrão; exige configuração explícita. */
+export async function evaluateRisk(
+  input: RiskInput,
+  options: {
+    mode?: RiskMode;
+    provider?: RiskProvider;
+    externalEnabled?: boolean;
+    timeoutMs?: number;
+  } = {},
+): Promise<RiskResult> {
   const parsed = validateRiskInput(input);
-  if ((options.mode ?? "controlled_simulation") === "controlled_simulation") return simulateRisk(parsed);
-  if (!options.externalEnabled || !options.provider) return { ...result(parsed, "unavailable", "Serviço externo não configurado ou não autorizado."), mode: "external_service", modelVersion: "external/unconfigured" };
+
+  if ((options.mode ?? "controlled_simulation") === "controlled_simulation") {
+    return simulateRisk(parsed);
+  }
+
+  if (!options.externalEnabled || !options.provider) {
+    return {
+      ...result(
+        parsed,
+        "unavailable",
+        "Serviço externo não configurado ou não autorizado.",
+      ),
+      mode: "external_service",
+      modelVersion: "external/unconfigured",
+    };
+  }
+
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    return {
+      ...result(
+        parsed,
+        "error",
+        "Tempo limite inválido para o serviço externo.",
+      ),
+      mode: "external_service",
+      modelVersion: "external/error",
+    };
+  }
+
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+
   try {
-    const received = validateRiskResult(await options.provider(parsed));
-    if (received.requestId !== parsed.requestId || received.mode !== "external_service") throw new Error("Resposta do provedor não corresponde à solicitação.");
+    const timeout = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => {
+        timedOut = true;
+        reject(new Error("Tempo limite do serviço externo excedido."));
+      }, timeoutMs);
+    });
+
+    const response = await Promise.race([
+      options.provider(parsed),
+      timeout,
+    ]);
+
+    const received = validateRiskResult(response);
+
+    if (
+      received.requestId !== parsed.requestId ||
+      received.mode !== "external_service"
+    ) {
+      throw new Error("Resposta do provedor não corresponde à solicitação.");
+    }
+
     return received;
   } catch {
-    return { ...result(parsed, "error", "Falha ou resposta inválida do serviço externo."), mode: "external_service", modelVersion: "external/error" };
+    return {
+      ...result(
+        parsed,
+        "error",
+        timedOut
+          ? "O serviço externo demorou demais para responder. Tente novamente mais tarde."
+          : "Falha ou resposta inválida do serviço externo.",
+      ),
+      mode: "external_service",
+      modelVersion: timedOut ? "external/timeout" : "external/error",
+    };
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
   }
 }
