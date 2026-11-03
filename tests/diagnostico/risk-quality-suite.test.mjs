@@ -24,15 +24,15 @@ test("suíte executa cenários-limite e mede somente rótulos sintéticos", asyn
   const report = await runRiskValidationSuite(10);
 
   assert.equal(report.passed, true);
-  assert.equal(report.results.length, 13);
-  assert.equal(report.metrics.truePositives, 3);
-  assert.equal(report.metrics.trueNegatives, 2);
+  assert.equal(report.results.length, 16);
+  assert.equal(report.metrics.truePositives, 4);
+  assert.equal(report.metrics.trueNegatives, 3);
   assert.equal(report.metrics.falsePositives, 1);
   assert.equal(report.metrics.falseNegatives, 1);
-  assert.equal(report.metrics.labeledCases, 7);
-  assert.equal(report.metrics.precision, 3 / 4);
-  assert.equal(report.metrics.recall, 3 / 4);
-  assert.equal(report.metrics.accuracy, 5 / 7);
+  assert.equal(report.metrics.labeledCases, 9);
+  assert.equal(report.metrics.precision, 4 / 5);
+  assert.equal(report.metrics.recall, 4 / 5);
+  assert.equal(report.metrics.accuracy, 7 / 9);
 });
 
 test("limiares inclusivos são validados imediatamente abaixo e acima", async () => {
@@ -49,6 +49,10 @@ test("limiares inclusivos são validados imediatamente abaixo e acima", async ()
   assert.equal(byId.get("below-critical-boundary").level, "attention");
   assert.equal(byId.get("critical-boundary").score, 60);
   assert.equal(byId.get("critical-boundary").level, "critical");
+  assert.equal(byId.get("domain-minimum").score, 100);
+  assert.equal(byId.get("domain-minimum").level, "critical");
+  assert.equal(byId.get("domain-maximum").score, 0);
+  assert.equal(byId.get("domain-maximum").level, "low");
 });
 
 test("explicações preservam score, motivo e valores demonstrados", async () => {
@@ -80,6 +84,12 @@ test("dados ausentes, indisponibilidade e erro nunca produzem score", async () =
         result.level === null &&
         result.evidence.length === 0
     )
+  );
+  assert.equal(
+    report.results.find(
+      ({ scenario }) => scenario.id === "all-data-missing"
+    ).result.status,
+    "insufficient_data"
   );
   assert.ok(
     report.results

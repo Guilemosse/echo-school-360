@@ -768,6 +768,92 @@ button {
   font-weight: 800;
 }
 
+.alert-quality-results {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-quality-results li {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #e0e6ee;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.alert-quality-results li > span:last-child {
+  color: #718096;
+}
+
+.risk-observation-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.risk-observation-form label {
+  display: grid;
+  gap: 6px;
+  color: #52617a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.risk-observation-form input:not([type="checkbox"]),
+.risk-observation-form select,
+.risk-observation-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d9e2ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font-size: 12px;
+}
+
+.risk-observation-form .risk-observation-wide,
+.risk-observation-form .risk-observation-review {
+  grid-column: 1 / -1;
+}
+
+.risk-observation-form .risk-observation-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.risk-observation-form .risk-observation-review input {
+  margin-top: 2px;
+}
+
+.risk-observation-form > button {
+  justify-self: start;
+}
+
+.risk-observation-counts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f5f8fc;
+  color: #52617a;
+  font-size: 11px;
+}
+
+.risk-observation-counts strong {
+  color: #14284c;
+  font-size: 17px;
+}
+
 @media (max-width: 1100px) {
   .turmas-form {
     grid-template-columns:
@@ -795,6 +881,15 @@ button {
 
   .risk-quality-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .risk-observation-form {
+    grid-template-columns: 1fr;
+  }
+
+  .risk-observation-form .risk-observation-wide,
+  .risk-observation-form .risk-observation-review {
+    grid-column: auto;
   }
 
   .turmas-search {
