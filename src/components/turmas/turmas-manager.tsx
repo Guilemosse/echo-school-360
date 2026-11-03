@@ -8,6 +8,8 @@ import {
 } from "react";
 
 import { turmasMock } from "@/lib/turmas/mock-data";
+import { loadTurmas, saveTurmas, TURMAS_STORAGE_KEY } from "@/lib/turmas/storage";
+import { useSharedState } from "@/hooks/use-shared-state";
 
 import {
   loadCursosModalidades,
@@ -37,8 +39,6 @@ import type {
   TurmaStatus,
 } from "@/lib/turmas/types";
 
-const STORAGE_KEY = "echo_school_turmas";
-
 const emptyForm: TurmaFormData = {
   nome: "",
   anoSerie: "",
@@ -53,43 +53,6 @@ const emptyForm: TurmaFormData = {
   limiteVagas: "30",
   matriculados: "0",
 };
-
-function loadTurmas(): Turma[] {
-  if (typeof window === "undefined") {
-    return turmasMock;
-  }
-
-  const stored =
-    window.localStorage.getItem(
-      STORAGE_KEY
-    );
-
-  if (!stored) {
-    return turmasMock;
-  }
-
-  try {
-    const parsed = JSON.parse(stored);
-
-    return Array.isArray(parsed)
-      ? parsed.map((turma) => ({
-          ...turma,
-          horarios: Array.isArray(
-            turma.horarios
-          )
-            ? turma.horarios.filter(
-                (horario: unknown) =>
-                  typeof horario ===
-                    "object" &&
-                  horario !== null
-              )
-            : [],
-        }))
-      : turmasMock;
-  } catch {
-    return turmasMock;
-  }
-}
 
 export function TurmasManager() {
   const [
@@ -106,8 +69,20 @@ export function TurmasManager() {
     MatrizCurricular[]
   >([]);
 
-  const [turmas, setTurmas] =
-    useState<Turma[]>(turmasMock);
+  const { value: sharedTurmas } = useSharedState(
+    TURMAS_STORAGE_KEY, loadTurmas, turmasMock
+  );
+
+  // Preserve legacy records; enrichment is computed, never persisted on read.
+  const turmas = useMemo(() => sharedTurmas.map((turma) => {
+    const curso = cursos.find((item) => item.id === turma.cursoId) ??
+      cursos.find((item) => item.nome === turma.curso);
+    const matriz = matrizes.find((item) => item.id === turma.matrizId) ??
+      matrizes.find((item) => item.cursoId === curso?.id &&
+        item.etapa === turma.anoSerie && item.status === "Ativa");
+    return { ...turma, cursoId: curso?.id ?? turma.cursoId,
+      matrizId: matriz?.id ?? turma.matrizId };
+  }), [sharedTurmas, cursos, matrizes]);
 
   const [form, setForm] =
     useState<TurmaFormData>(
@@ -140,59 +115,12 @@ export function TurmasManager() {
         const loadedMatrizes =
           loadMatrizesCurriculares();
 
-        const loadedTurmas =
-          loadTurmas().map(
-            (turma) => {
-              const curso =
-                loadedCursos.find(
-                  (item) =>
-                    item.id ===
-                    turma.cursoId
-                ) ??
-                loadedCursos.find(
-                  (item) =>
-                    item.nome ===
-                    turma.curso
-                );
-
-              const matriz =
-                loadedMatrizes.find(
-                  (item) =>
-                    item.id ===
-                    turma.matrizId
-                ) ??
-                loadedMatrizes.find(
-                  (item) =>
-                    item.cursoId ===
-                      curso?.id &&
-                    item.etapa ===
-                      turma.anoSerie &&
-                    item.status ===
-                      "Ativa"
-                );
-
-              return {
-                ...turma,
-                cursoId:
-                  curso?.id ??
-                  turma.cursoId,
-                matrizId:
-                  matriz?.id ??
-                  turma.matrizId,
-              };
-            }
-          );
-
         setCursos(
           loadedCursos
         );
 
         setMatrizes(
           loadedMatrizes
-        );
-
-        setTurmas(
-          loadedTurmas
         );
 
         const firstCourse =
@@ -234,12 +162,7 @@ export function TurmasManager() {
   }, []);
 
   function persist(next: Turma[]) {
-    setTurmas(next);
-
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(next)
-    );
+    saveTurmas(next);
   }
 
   function clearMessages() {

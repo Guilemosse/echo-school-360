@@ -28,6 +28,10 @@ function formatScore(score: number) {
 }
 
 function formatDate(date: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return "—";
+    }
+
     return new Date(`${date}T00:00:00`).toLocaleDateString("pt-BR");
 }
 
@@ -46,7 +50,7 @@ export function StudentAcademicRecords({ section }: Props) {
         return () => window.clearTimeout(timer);
     }, []);
 
-    // A projeção é somente leitura: não modifica dados, storage nem IDs legados.
+    // Diagnóstico adicional, somente leitura; não altera notas nem frequência.
     const snapshot122 = projetarModeloAcademico122({
         alunos: demoStudents,
         frequencias: sessions,
@@ -78,7 +82,7 @@ export function StudentAcademicRecords({ section }: Props) {
                 {aviso122 && <p role="alert" className="records-demo-note">{aviso122}</p>}
                 <div className="records-panel-heading">
                     <div>
-                        <span className="turmas-kicker">MATEMÁTICA · {student.name.toUpperCase()}</span>
+                        <span className="turmas-kicker">{student.name.toUpperCase()}</span>
                         <h2>Notas lançadas</h2>
                     </div>
                     <span className="records-context">{grades.length} avaliações com nota</span>
@@ -91,6 +95,8 @@ export function StudentAcademicRecords({ section }: Props) {
                                 <tr>
                                     <th scope="col">Avaliação</th>
                                     <th scope="col">Turma</th>
+                                    <th scope="col">Disciplina</th>
+                                    <th scope="col">Data</th>
                                     <th scope="col">Nota</th>
                                 </tr>
                             </thead>
@@ -99,6 +105,8 @@ export function StudentAcademicRecords({ section }: Props) {
                                     <tr key={assessment.id}>
                                         <th scope="row">{assessment.title}</th>
                                         <td>{assessment.className}</td>
+                                        <td>{assessment.subject}</td>
+                                        <td>{formatDate(assessment.date)}</td>
                                         <td>
                                             <strong>
                                                 {formatScore(assessment.grades[student.id])}

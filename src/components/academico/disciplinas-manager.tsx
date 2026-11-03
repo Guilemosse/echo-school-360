@@ -263,6 +263,7 @@ export function DisciplinasManager() {
       EmentaMock = {
       id:
         current?.id ??
+        disciplinas.find((item) => item.id === disciplinaId)?.ementaId ??
         `EM-${disciplinaId}`,
       disciplinaId,
       ementa:
@@ -450,7 +451,18 @@ export function DisciplinasManager() {
       return;
     }
 
+    // Reaproveita o identificador da ementa existente durante a edição.
+    // Na criação, usa o mesmo ID determinístico adotado por persistEmenta.
+    const disciplinaId = editingId ?? `DISC-${Date.now()}`;
+    const ementaExistente = ementas.find(
+      (item) => item.disciplinaId === disciplinaId
+    );
+    const ementaId = ementaExistente?.id ??
+      disciplinas.find((item) => item.id === disciplinaId)?.ementaId ??
+      `EM-${disciplinaId}`;
+
     const base = {
+      ementaId,
       codigo:
         form.codigo
           .trim()
@@ -527,8 +539,7 @@ export function DisciplinasManager() {
         "Disciplina atualizada com sucesso."
       );
     } else {
-      const id =
-        `DISC-${Date.now()}`;
+      const id = disciplinaId;
 
       persist([
         ...disciplinas,

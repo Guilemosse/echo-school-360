@@ -1,3 +1,4 @@
+import { StudentCare } from "@/components/aluno/student-care";
 import { PsychologyRequestDemo } from "@/components/aluno/psychology-request-demo";
 import Link from "next/link";
 import { ProfileShell } from "@/components/profile/profile-shell";
@@ -14,6 +15,9 @@ export default function Page() {
       menu={alunoMenu}
     >
 
+      <section aria-label="Acompanhamento e acolhimento do estudante" style={{ marginBottom: 24 }}>
+        <StudentCare />
+      </section>
       <section aria-labelledby="servicos-apoio-titulo" style={{ marginBottom: 24 }}>
         <h2 id="servicos-apoio-titulo" style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>
           Serviços de apoio

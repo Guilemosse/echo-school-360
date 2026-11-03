@@ -21,6 +21,11 @@ export default async function Page({ searchParams }: Props) {
       subtitle="Registre e consulte os conteúdos ministrados em suas turmas."
       menu={professorMenu}
     >
+      <div className="mb-4 text-sm">
+        <a href="/professor/conteudo/consulta" className="font-medium underline underline-offset-4">
+          Consultar conteúdos registrados no Diário Eletrônico
+        </a>
+      </div>
       <ConteudoMinistradoManager
         turmaId={params.turma}
         data={params.data}

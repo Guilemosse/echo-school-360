@@ -1,4 +1,3 @@
-
 import { notifyAcademicDataChanged } from "./state-events";
 
 export type DemoStudent = {
@@ -13,6 +12,8 @@ export type AssessmentRecord = {
     classId: string;
     className: string;
     subject: string;
+    subjectId?: string;
+    date: string;
     maxScore: number;
     grades: Record<string, number>;
 };
@@ -92,6 +93,8 @@ export const initialAssessments: AssessmentRecord[] = [
         classId: "TUR-001",
         className: "8º Ano A",
         subject: "Matemática",
+        subjectId: "DISC-MAT",
+        date: "2026-09-28",
         maxScore: 10,
         grades: {
             [DEMO_STUDENT_ID]: 8.2,
@@ -177,7 +180,10 @@ export function loadAssessments() {
     return readStoredArray(
         ASSESSMENTS_STORAGE_KEY,
         initialAssessments
-    );
+    ).map((assessment) => ({
+        ...assessment,
+        date: typeof assessment.date === "string" ? assessment.date : "",
+    }));
 }
 
 export function saveAssessments(
@@ -187,7 +193,6 @@ export function saveAssessments(
         ASSESSMENTS_STORAGE_KEY,
         JSON.stringify(assessments)
     );
-
     notifyAcademicDataChanged();
 }
 
@@ -205,6 +210,5 @@ export function saveAttendanceSessions(
         ATTENDANCE_STORAGE_KEY,
         JSON.stringify(sessions)
     );
-
     notifyAcademicDataChanged();
 }

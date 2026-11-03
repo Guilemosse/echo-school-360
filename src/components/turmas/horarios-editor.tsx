@@ -18,6 +18,8 @@ import {
   loadMatrizesCurriculares,
 } from "@/lib/curriculo/storage";
 
+import { getEmentaDescricao, disciplinasMock } from "@/lib/academico/mock-data";
+
 import {
   findHorarioConflict,
 } from "@/lib/turmas/conflicts";
@@ -513,6 +515,15 @@ export function HorariosEditor({
               )
             )}
           </select>
+          {form.disciplinaId && disciplinasMock.some(
+            (disciplina) => disciplina.id === form.disciplinaId && Boolean(disciplina.ementaId)
+          ) && (
+            <small className="horarios-ementa">
+              {getEmentaDescricao(
+                disciplinasMock.find((disciplina) => disciplina.id === form.disciplinaId)?.ementaId ?? ""
+              )}
+            </small>
+          )}
         </label>
 
         <label>

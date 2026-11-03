@@ -8,7 +8,7 @@ export default function Page() {
       roleLabel="Aluno"
       userName="João Pedro Santos"
       title="Frequência"
-      subtitle="Acompanhe suas chamadas e situações registradas."
+      subtitle="Consulte suas presenças e ausências registradas por data."
       menu={alunoMenu}
     >
       <StudentAcademicRecords section="attendance" />

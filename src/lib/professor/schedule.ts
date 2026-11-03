@@ -8,7 +8,9 @@ import type {
 import {
   getDisciplinaNome,
   getProfessorNome,
-} from "@/lib/curriculo/mock-data";
+} from "@/lib/academico/mock-data";
+import { writeSharedStorage } from "@/lib/shared-state";
+import { findHorarioConflict } from "@/lib/turmas/conflicts";
 
 export const PROFESSOR_MOCK_ID =
   "PROF-001";
@@ -272,13 +274,7 @@ export function loadAjustes():
       );
 
   if (!raw) {
-    window.localStorage
-      .setItem(
-        AJUSTES_STORAGE_KEY,
-        JSON.stringify(
-          ajustesMock
-        )
-      );
+    saveAjustes(ajustesMock);
 
     return ajustesMock;
   }
@@ -551,6 +547,85 @@ export function getProfessorTurmas(
   );
 }
 
+export function findAjusteConflict({
+  candidate,
+  turma,
+  turmas,
+  ajustes,
+  ignoreAjusteId,
+}: {
+  candidate: Pick<
+    AjusteAula,
+    "professorId" | "turmaId" | "data" | "inicio" | "fim" | "sala"
+  >;
+  turma: Turma;
+  turmas: Turma[];
+  ajustes: AjusteAula[];
+  ignoreAjusteId?: string;
+}): string | null {
+  const [year, month, day] = candidate.data.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+
+  if (
+    Number.isNaN(date.getTime()) ||
+    isoDate(date) !== candidate.data ||
+    date.getDay() === 0 ||
+    date.getDay() === 6
+  ) {
+    return "A aula deve ser marcada em uma data letiva válida, de segunda a sexta-feira.";
+  }
+
+  const recurringConflict = findHorarioConflict({
+    turma,
+    turmas,
+    candidate: {
+      diaSemana: indexDia[date.getDay()],
+      inicio: candidate.inicio,
+      fim: candidate.fim,
+      professorId: candidate.professorId,
+    },
+  });
+
+  if (recurringConflict) {
+    return recurringConflict.message;
+  }
+
+  for (const other of ajustes) {
+    if (
+      other.id === ignoreAjusteId ||
+      other.status === "Rejeitada" ||
+      other.data !== candidate.data ||
+      candidate.inicio >= other.fim ||
+      candidate.fim <= other.inicio
+    ) {
+      continue;
+    }
+
+    const otherTurma = turmas.find(
+      (item) => item.id === other.turmaId
+    );
+    const otherRoom = other.sala ?? otherTurma?.sala;
+    const sameRoom = Boolean(
+      otherTurma &&
+      otherRoom &&
+      otherTurma.unidade.trim().toLowerCase() ===
+        turma.unidade.trim().toLowerCase() &&
+      otherRoom.trim().toLowerCase() ===
+        (candidate.sala ?? turma.sala).trim().toLowerCase()
+    );
+
+    if (
+      other.turmaId === candidate.turmaId ||
+      other.professorId === candidate.professorId ||
+      sameRoom
+    ) {
+      return `A solicitação conflita com outra aula excepcional de ${otherTurma?.nome ?? other.turmaId} no mesmo horário.`;
+    }
+  }
+
+  return null;
+}
+
 
 export function ensureProfessorDemoSchedule(
   turmas: Turma[]
@@ -656,7 +731,7 @@ export function saveAjustes(
     return;
   }
 
-  window.localStorage.setItem(
+  writeSharedStorage(
     AJUSTES_STORAGE_KEY,
     JSON.stringify(ajustes)
   );
