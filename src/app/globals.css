@@ -674,10 +674,108 @@ button {
   line-height: 1.6;
 }
 
+.risk-quality-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.risk-quality-panel > .turmas-panel-header {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+.risk-quality-disclaimer {
+  padding: 12px 14px;
+  border: 1px solid #e8d8a8;
+  border-radius: 10px;
+  background: #fff9e9;
+  color: #70551e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.risk-quality-results {
+  display: grid;
+  gap: 14px;
+}
+
+.risk-quality-run-status {
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.risk-quality-run-status.passed {
+  background: #eef9f4;
+  color: #28735a;
+}
+
+.risk-quality-run-status.failed {
+  background: #fff0f0;
+  color: #a93434;
+}
+
+.risk-quality-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.risk-quality-metrics article {
+  min-width: 0;
+  padding: 12px;
+  display: grid;
+  gap: 7px;
+  border: 1px solid #e0e6ee;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.risk-quality-metrics span {
+  color: #718096;
+  font-size: 10px;
+}
+
+.risk-quality-metrics strong {
+  color: #14284c;
+  font-size: 17px;
+}
+
+.risk-quality-table {
+  min-width: 900px;
+}
+
+.risk-quality-table td {
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.risk-quality-table td > span {
+  display: block;
+  margin-top: 5px;
+  color: #718096;
+  font-size: 10px;
+}
+
+.risk-quality-table .risk-quality-error {
+  color: #a93434;
+  font-weight: 800;
+}
+
+.risk-quality-table .risk-quality-ok {
+  color: #28735a;
+  font-weight: 800;
+}
+
 @media (max-width: 1100px) {
   .turmas-form {
     grid-template-columns:
       repeat(2, minmax(0, 1fr));
+  }
+
+  .risk-quality-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -689,6 +787,14 @@ button {
   .turmas-panel-header,
   .turmas-list-header {
     flex-direction: column;
+  }
+
+  .risk-quality-panel > .turmas-panel-header {
+    align-items: stretch;
+  }
+
+  .risk-quality-metrics {
+    grid-template-columns: 1fr;
   }
 
   .turmas-search {
