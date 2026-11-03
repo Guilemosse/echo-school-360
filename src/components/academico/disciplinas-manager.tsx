@@ -241,17 +241,9 @@ export function DisciplinasManager() {
         ) ?? null
       : null;
 
-  function persist(
-    next:
-      Disciplina[]
-  ) {
-    setDisciplinas(next);
-    saveDisciplinas(next);
-  }
-
-  function persistEmenta(
+  function buildEmentas(
     disciplinaId: string
-  ) {
+  ): EmentaMock[] {
     const current =
       ementas.find(
         (item) =>
@@ -287,8 +279,7 @@ export function DisciplinasManager() {
             nextItem,
           ];
 
-    setEmentas(next);
-    saveEmentas(next);
+    return next;
   }
 
   function clearMessages() {
@@ -490,62 +481,55 @@ export function DisciplinasManager() {
       "id"
     >;
 
-    if (editingId) {
-      const current =
-        disciplinas.find(
-          (item) =>
-            item.id ===
-            editingId
+    try {
+      let nextDisciplinas: Disciplina[];
+      let disciplinaId: string;
+
+      if (editingId) {
+        const current = disciplinas.find(
+          (item) => item.id === editingId
         );
 
-      if (!current) {
-        setError(
-          "Não foi possível localizar a disciplina para edição."
-        );
+        if (!current) {
+          setError(
+            "Não foi possível localizar a disciplina para edição. Atualize os registros e tente novamente."
+          );
+          return;
+        }
 
-        return;
+        disciplinaId = editingId;
+        nextDisciplinas = disciplinas.map((item) =>
+          item.id === editingId
+            ? { ...current, ...base }
+            : item
+        );
+      } else {
+        disciplinaId = `DISC-${Date.now()}`;
+        nextDisciplinas = [
+          ...disciplinas,
+          { id: disciplinaId, ...base },
+        ];
       }
 
-      persist(
-        disciplinas.map(
-          (item) =>
-            item.id ===
-            editingId
-              ? {
-                  ...current,
-                  ...base,
-                }
-              : item
-        )
-      );
+      const nextEmentas = buildEmentas(disciplinaId);
 
-      persistEmenta(
+      // Confirma a operação na interface somente após as gravações.
+      saveDisciplinas(nextDisciplinas);
+      saveEmentas(nextEmentas);
+      setDisciplinas(nextDisciplinas);
+      setEmentas(nextEmentas);
+      setSuccess(
         editingId
+          ? "Disciplina e ementa atualizadas e salvas com sucesso."
+          : "Disciplina e ementa cadastradas e salvas com sucesso."
       );
-
-      setSuccess(
-        "Disciplina atualizada com sucesso."
+      resetForm();
+    } catch {
+      setError(
+        "Não foi possível concluir o salvamento da disciplina e da ementa. Os dados preenchidos foram preservados; confira os registros e tente novamente."
       );
-    } else {
-      const id =
-        `DISC-${Date.now()}`;
-
-      persist([
-        ...disciplinas,
-        {
-          id,
-          ...base,
-        },
-      ]);
-
-      persistEmenta(id);
-
-      setSuccess(
-        "Disciplina cadastrada com sucesso."
-      );
+      setSuccess(null);
     }
-
-    resetForm();
   }
 
   function edit(
