@@ -13,3 +13,18 @@ test('dados insuficientes sem score', () => { const r = simulateRisk({ ...input,
 test('externo desabilitado por padrão', async () => { const r = await evaluateRisk(input, {mode:'external_service'}); assert.equal(r.status, 'unavailable'); });
 test('resposta externa inválida produz erro controlado', async () => { const r = await evaluateRisk(input, {mode:'external_service',externalEnabled:true,provider:async()=>({})}); assert.equal(r.status, 'error'); });
 test('resposta externa válida é aceita', async () => { const r = await evaluateRisk(input, {mode:'external_service',externalEnabled:true,provider:async i=>({ ...simulateRisk(i), mode:'external_service', modelVersion:'approved/1' })}); assert.equal(r.status, 'success'); });
+test('timeout do serviço externo produz erro controlado sem score', async () => {
+  const r = await evaluateRisk(input, {
+    mode: 'external_service',
+    externalEnabled: true,
+    timeoutMs: 20,
+    provider: () => new Promise(() => {}),
+  });
+
+  assert.equal(r.status, 'error');
+  assert.equal(r.score, null);
+  assert.equal(r.level, null);
+  assert.equal(r.requiresHumanReview, true);
+  assert.equal(r.modelVersion, 'external/timeout');
+  assert.match(r.reason, /demorou demais/);
+});
