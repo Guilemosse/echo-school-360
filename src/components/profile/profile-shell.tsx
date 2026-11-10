@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FeatureSearch } from "@/components/profile/feature-search";
 import { usePathname, useRouter } from "next/navigation";
 import { useSharedState } from "@/hooks/use-shared-state";
 import {
@@ -342,6 +343,8 @@ export function ProfileShell({
           padding: "38px 42px",
         }}
       >
+        <FeatureSearch menu={menu} pathname={pathname} />
+
         <header
           style={{
             marginBottom: 28,
