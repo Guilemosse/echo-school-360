@@ -6062,3 +6062,102 @@ textarea[data-guard-invalid="true"] {
     width: auto;
   }
 }
+
+
+/* Toggle e gráfico de ocupação do Dashboard Executivo */
+
+.dashboard-chart-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.dashboard-occupancy-chart {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.dashboard-chart-heading {
+  margin-bottom: 22px;
+}
+
+.dashboard-chart-heading h3 {
+  margin: 0;
+  color: #0f2041;
+  font-size: 1.1rem;
+}
+
+.dashboard-chart-heading p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 0.85rem;
+}
+
+.dashboard-chart-list {
+  display: grid;
+  gap: 22px;
+}
+
+.dashboard-chart-item {
+  display: grid;
+  gap: 9px;
+}
+
+.dashboard-chart-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-chart-item-heading > div {
+  display: grid;
+  gap: 4px;
+}
+
+.dashboard-chart-item-heading strong {
+  color: #0f2041;
+  font-size: 0.9rem;
+}
+
+.dashboard-chart-item-heading span,
+.dashboard-chart-detail {
+  color: #718096;
+  font-size: 0.78rem;
+}
+
+.dashboard-chart-track {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.dashboard-chart-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: #0f9d78;
+  transition: width 0.3s ease;
+}
+
+.dashboard-chart-detail {
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .dashboard-chart-toggle {
+    justify-content: stretch;
+  }
+
+  .dashboard-chart-toggle button {
+    width: 100%;
+  }
+
+  .dashboard-occupancy-chart {
+    padding: 15px;
+  }
+}
