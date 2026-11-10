@@ -13,3 +13,5 @@ const outcome = await evaluateRisk({ contractVersion: "1.0.0", requestId: "req-0
 ```
 
 **Pendente para integração:** validar critérios completos das tasks no Taiga e decidir onde o motor será consumido (rota/serviço de backend), sem antecipar os escopos das tasks #235–#238. A suíte da task #272 documenta os resultados sintéticos em [`docs/validacao-explicabilidade-fallback-272.md`](../../../docs/validacao-explicabilidade-fallback-272.md).
+
+As validações relacionadas estão documentadas em [`docs/validacao-casos-borda-266.md`](../../../docs/validacao-casos-borda-266.md) e o registro de observações da task #271 em [`docs/registro-falsos-alertas-271.md`](../../../docs/registro-falsos-alertas-271.md). O registro não é preenchido com ocorrências reais sem evidências fornecidas e revisadas.

@@ -117,6 +117,30 @@ export function createRiskValidationCases(
       externalService: false,
     },
     {
+      id: "domain-minimum",
+      name: "Limites mínimos válidos",
+      purpose:
+        "Exercita os menores valores aceitos pelo contrato para frequência e média.",
+      input: createInput("domain-minimum", {
+        frequencyPercent: 0,
+        averageGrade: 0,
+      }),
+      expectedRisk: true,
+      externalService: false,
+    },
+    {
+      id: "domain-maximum",
+      name: "Limites máximos válidos",
+      purpose:
+        "Exercita os maiores valores aceitos pelo contrato para frequência e média.",
+      input: createInput("domain-maximum", {
+        frequencyPercent: 100,
+        averageGrade: 10,
+      }),
+      expectedRisk: false,
+      externalService: false,
+    },
+    {
       id: "below-attention-boundary",
       name: "Logo abaixo do limiar de atenção",
       purpose: "Confere o resultado imediatamente abaixo do score 30.",
@@ -192,6 +216,16 @@ export function createRiskValidationCases(
       purpose:
         "Não produz score nem classificação quando falta um dos indicadores.",
       input: createInput("missing", { averageGrade: 8 }),
+      expectedRisk: null,
+      expectedStatus: "insufficient_data",
+      externalService: false,
+    },
+    {
+      id: "all-data-missing",
+      name: "Todos os indicadores ausentes",
+      purpose:
+        "Confirma que nenhum indicador disponível resulta em avaliação inconclusiva.",
+      input: createInput("all-missing", {}),
       expectedRisk: null,
       expectedStatus: "insufficient_data",
       externalService: false,

@@ -1,6 +1,8 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { responsavelMenu } from "@/lib/navigation/responsavel";
+import { ChatLauncher } from "@/components/chat/chat-launcher";
+import { CHAT_GUARDIAN_STUDENT } from "@/lib/chat/chat-config";
 import { getEstudantePrincipal, responsavelMockProfile } from "@/lib/responsavel/mock-data";
 import { DiaryIndicators } from "@/components/academico/diary-indicators";
 import type {
@@ -17,6 +19,7 @@ type Props = {
   title: string;
   subtitle: string;
   cards: ModuleCard[];
+  chatCardTitle?: string;
   diaryView?: DiaryIndicatorView;
   diaryClassId?: string;
 };
@@ -25,6 +28,7 @@ export function ResponsavelModulePage({
   title,
   subtitle,
   cards,
+  chatCardTitle,
   diaryView,
   diaryClassId,
 }: Props) {
@@ -68,7 +72,14 @@ export function ResponsavelModulePage({
               title={card.title}
               description={card.description}
               status={card.status}
-            />
+            >
+              {chatCardTitle === card.title && (
+                <ChatLauncher
+                  viewer="responsavel"
+                  studentName={estudante.name}
+                />
+              )}
+            </ContentCard>
           ))}
         </div>
       )}
