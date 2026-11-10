@@ -768,6 +768,92 @@ button {
   font-weight: 800;
 }
 
+.alert-quality-results {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-quality-results li {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #e0e6ee;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.alert-quality-results li > span:last-child {
+  color: #718096;
+}
+
+.risk-observation-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.risk-observation-form label {
+  display: grid;
+  gap: 6px;
+  color: #52617a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.risk-observation-form input:not([type="checkbox"]),
+.risk-observation-form select,
+.risk-observation-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d9e2ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font-size: 12px;
+}
+
+.risk-observation-form .risk-observation-wide,
+.risk-observation-form .risk-observation-review {
+  grid-column: 1 / -1;
+}
+
+.risk-observation-form .risk-observation-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.risk-observation-form .risk-observation-review input {
+  margin-top: 2px;
+}
+
+.risk-observation-form > button {
+  justify-self: start;
+}
+
+.risk-observation-counts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f5f8fc;
+  color: #52617a;
+  font-size: 11px;
+}
+
+.risk-observation-counts strong {
+  color: #14284c;
+  font-size: 17px;
+}
+
 @media (max-width: 1100px) {
   .turmas-form {
     grid-template-columns:
@@ -795,6 +881,15 @@ button {
 
   .risk-quality-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .risk-observation-form {
+    grid-template-columns: 1fr;
+  }
+
+  .risk-observation-form .risk-observation-wide,
+  .risk-observation-form .risk-observation-review {
+    grid-column: auto;
   }
 
   .turmas-search {
@@ -5546,10 +5641,195 @@ button {
   font-size: 8px;
 }
 
+.student-charts-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e0e6ee;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.student-charts-header,
+.student-chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.student-charts-header h2 {
+  margin: 5px 0;
+  color: #10254a;
+  font-size: 19px;
+}
+
+.student-charts-header p,
+.student-chart-heading p {
+  margin: 0;
+  color: #8190a3;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.student-charts-selection {
+  width: min(320px, 42%);
+  display: grid;
+  gap: 6px;
+  color: #485b75;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.student-charts-selection select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #d9e1eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #20334f;
+  font: inherit;
+  font-size: 11px;
+}
+
+.student-charts-context {
+  margin: 0;
+  color: #718097;
+  font-size: 10px;
+}
+
+.student-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.student-chart-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e0e6ee;
+  border-radius: 12px;
+  background: #fafcfe;
+}
+
+.student-chart-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.student-chart-heading h3 {
+  margin: 0 0 4px;
+  color: #203654;
+  font-size: 14px;
+}
+
+.student-chart-summary {
+  flex: 0 0 auto;
+  color: #526780;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.student-chart-visual {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.student-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 190px;
+}
+
+.student-chart-grid {
+  stroke: #e8edf4;
+  stroke-width: 1;
+}
+
+.student-chart-axis {
+  stroke: #aab6c6;
+  stroke-width: 1;
+}
+
+.student-chart-axis-label {
+  fill: #718097;
+  font-size: 10px;
+}
+
+.student-chart-line {
+  fill: none;
+  stroke: #3867a8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.student-chart-line.attendance {
+  stroke: #23856e;
+}
+
+.student-chart-point {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.student-chart-point.grade {
+  fill: #3867a8;
+}
+
+.student-chart-point.present {
+  fill: #23856e;
+}
+
+.student-chart-point.not-present {
+  fill: #c25b4b;
+}
+
+.student-chart-details {
+  max-height: 180px;
+  display: grid;
+  gap: 7px;
+  overflow-y: auto;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-chart-details li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e8edf4;
+  color: #718097;
+  font-size: 9px;
+}
+
+.student-chart-details strong {
+  flex: 0 0 auto;
+  color: #203654;
+}
+
+.student-chart-note {
+  margin: 0;
+  color: #8793a5;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 @media (max-width: 850px) {
   .records-form {
     grid-template-columns:
       repeat(2, minmax(0, 1fr));
+  }
+
+  .student-charts-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -5565,6 +5845,23 @@ button {
 
   .records-panel-heading {
     flex-direction: column;
+  }
+
+  .student-charts-panel {
+    padding: 16px;
+  }
+
+  .student-charts-header {
+    flex-direction: column;
+  }
+
+  .student-charts-selection {
+    width: 100%;
+  }
+
+  .student-chart-heading {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .records-selection {

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:diagnostico": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/diagnostico/risk-quality-suite.test.mjs tests/risk-engine-contract.test.mjs tests/risk-explanation-236.test.mjs tests/risk-fallback-237.test.mjs"
+    "test:diagnostico": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/diagnostico/risk-quality-suite.test.mjs tests/risk-engine-contract.test.mjs tests/risk-explanation-236.test.mjs tests/risk-fallback-237.test.mjs tests/alert-quality-266.test.mjs tests/risk-observations-271.test.mjs",
+    "test:graficos-academicos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/student-charts-380-381.test.mjs"
   },
   "dependencies": {
     "next": "16.3.6",
