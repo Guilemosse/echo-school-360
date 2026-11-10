@@ -2,12 +2,14 @@ type ContentCardProps = {
   title: string;
   description: string;
   status?: string;
+  children?: React.ReactNode;
 };
 
 export function ContentCard({
   title,
   description,
   status,
+  children,
 }: ContentCardProps) {
   return (
     <article
@@ -55,6 +57,9 @@ export function ContentCard({
       >
         {description}
       </p>
+    {children && (
+      <div style={{marginTop: 14}}>{children}</div>
+    )}
     </article>
   );
 }

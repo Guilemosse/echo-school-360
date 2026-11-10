@@ -1,4 +1,5 @@
 import { ProfessorAgenda } from "@/components/professor/professor-agenda";
+import { StudentAcademicCharts } from "@/components/professor/student-academic-charts";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { professorMenu } from "@/lib/navigation/professor";
 
@@ -12,6 +13,7 @@ export default function ProfessorPage() {
       menu={professorMenu}
     >
       <ProfessorAgenda />
+      <StudentAcademicCharts />
     </ProfileShell>
   );
 }

@@ -171,14 +171,15 @@ export function ProfileShell({
 
   return (
     <main
+      className="profile-shell-layout"
       style={{
         minHeight: "100vh",
         display: "grid",
-        gridTemplateColumns: "270px minmax(0, 1fr)",
         background: "#f4f7fb",
       }}
     >
       <aside
+        className="profile-shell-sidebar"
         style={{
           minHeight: "100vh",
           padding: "24px 16px",
@@ -338,12 +339,13 @@ export function ProfileShell({
         </div>
       </aside>
 
-      <section
-        style={{
-          padding: "38px 42px",
-        }}
-      >
-        <FeatureSearch menu={menu} pathname={pathname} />
+<section
+          className="profile-shell-main"
+          style={{
+            padding: "38px 42px",
+          }}
+        >
+          <FeatureSearch menu={menu} pathname={pathname} />
 
         <header
           style={{
@@ -384,12 +386,9 @@ export function ProfileShell({
 
         {currentMetrics.length > 0 && (
           <section
+            className="profile-shell-metrics"
             style={{
               marginBottom: 28,
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(4,minmax(0,1fr))",
-              gap: 14,
             }}
           >
             {currentMetrics.map((metric) => (
