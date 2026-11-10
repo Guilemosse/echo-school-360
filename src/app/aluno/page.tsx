@@ -1,6 +1,6 @@
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
-import { DiaryIndicators } from "@/components/academico/diary-indicators";
+import { StudentProfileCharts } from "@/components/aluno/student-profile-charts";
 import { alunoMenu } from "@/lib/navigation/aluno";
 import { getStudentMockContext } from "@/lib/aluno/student-context";
 
@@ -13,36 +13,11 @@ export default function AlunoPage() {
       title="Minha Página"
       subtitle="Acompanhe sua jornada acadêmica."
       menu={alunoMenu}
-      academicSummaryClassId="TUR-001"
-      metrics={[
-        {
-          label: "Média geral",
-          value: "7,8",
-          description: "Período atual",
-        },
-        {
-          label: "Frequência",
-          value: "92%",
-          description: "Presença acumulada",
-        },
-        {
-          label: "Atividades",
-          value: "3",
-          description: "Pendentes",
-        },
-        {
-          label: "Próxima avaliação",
-          value: "02/10",
-          description: "Matemática",
-        },
-      ]}
     >
       <div
+        className="student-dashboard-cards"
         style={{
           display: "grid",
-          gridTemplateColumns:
-            "repeat(3,minmax(0,1fr))",
-          gap: 14,
         }}
       >
         <ContentCard
@@ -58,10 +33,7 @@ export default function AlunoPage() {
         />
 
       </div>
-      <DiaryIndicators
-        view="summary"
-        classId="TUR-001"
-      />
+      <StudentProfileCharts />
     </ProfileShell>
   );
 }

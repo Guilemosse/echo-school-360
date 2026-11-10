@@ -2740,6 +2740,246 @@ button {
   }
 }
 
+.profile-shell-layout {
+  grid-template-columns: 270px minmax(0, 1fr);
+}
+
+.profile-shell-main {
+  min-width: 0;
+  padding: 38px 42px;
+}
+
+.profile-shell-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.student-dashboard-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.student-charts-panel {
+  margin: 20px 0;
+  padding: 22px;
+  border: 1px solid #e0e6ee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.student-charts-header {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.student-charts-header h2 {
+  margin: 6px 0;
+  color: #10254a;
+  font-size: 20px;
+}
+
+.student-charts-header p {
+  margin: 0;
+  color: #65758b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.student-charts-context,
+.student-chart-summary {
+  color: #5272a4;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.student-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.student-chart-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e4e9f0;
+  border-radius: 11px;
+  background: #fafcfe;
+}
+
+.student-chart-heading {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.student-chart-heading h3 {
+  margin: 0 0 5px;
+  color: #183152;
+  font-size: 14px;
+}
+
+.student-chart-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.student-chart-summary {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.student-profile-chart__visual {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.student-profile-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.student-profile-chart__grid-line {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+}
+
+.student-profile-chart__axis {
+  stroke: #aab6c6;
+  stroke-width: 1;
+}
+
+.student-profile-chart__axis-label {
+  fill: #718096;
+  font-size: 10px;
+}
+
+.student-profile-chart__line {
+  fill: none;
+  stroke: #356196;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.student-profile-chart__line.attendance {
+  stroke: #16877c;
+}
+
+.student-profile-chart__point {
+  fill: #356196;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.student-profile-chart__point.present {
+  fill: #16877c;
+}
+
+.student-profile-chart__point.absent {
+  fill: #c93636;
+}
+
+.student-chart-details {
+  max-height: 190px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.student-chart-details li {
+  padding: 8px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #e4e9f0;
+  color: #65758b;
+  font-size: 10px;
+}
+
+.student-chart-details strong {
+  flex: 0 0 auto;
+  color: #183152;
+}
+
+.student-attendance-summary > p {
+  margin: 8px 0;
+  color: #65758b;
+  font-size: 11px;
+}
+
+.student-attendance-summary > p strong {
+  color: #183152;
+}
+
+.student-chart-note {
+  margin: 14px 0 0;
+  color: #718096;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .profile-shell-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .student-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-shell-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-shell-sidebar {
+    min-height: 0 !important;
+  }
+
+  .profile-shell-main {
+    padding: 26px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-shell-metrics,
+  .student-dashboard-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-charts-panel {
+    padding: 16px;
+  }
+
+  .student-charts-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .student-chart-card {
+    padding: 12px;
+  }
+
+  .student-chart-details li {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
 /* ==========================================================
    DASHBOARD EXECUTIVO - INDICADORES MACRO
 ========================================================== */

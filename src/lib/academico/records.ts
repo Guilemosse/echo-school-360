@@ -1,4 +1,4 @@
-import { notifyAcademicDataChanged } from "./state-events";
+import { notifyAcademicDataChanged } from "./state-events.ts";
 
 export type DemoStudent = {
     id: string;
