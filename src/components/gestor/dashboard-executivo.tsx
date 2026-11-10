@@ -22,6 +22,8 @@ import {
   turmasMock,
 } from "@/lib/turmas/mock-data";
 
+import { getOcupacaoPercentual } from "@/lib/turmas/types";
+
 import type {
   Turma,
 } from "@/lib/turmas/types";
@@ -243,6 +245,7 @@ function AlertChart({
 }
 
 export function DashboardExecutivo() {
+  const [showCharts, setShowCharts] = useState(false);
   const [turmas, setTurmas] =
     useState<Turma[]>(
       turmasMock
@@ -329,6 +332,20 @@ export function DashboardExecutivo() {
         ),
       [filteredTurmas]
     );
+
+  const chartData = useMemo(
+    () =>
+      filteredTurmas
+        .map((turma) => ({
+          ...turma,
+          ocupacao: getOcupacaoPercentual(turma),
+        }))
+        .sort(
+          (a, b) =>
+            b.ocupacao - a.ocupacao
+        ),
+    [filteredTurmas]
+  );
 
   const filteredStudents =
     useMemo(() => {
@@ -611,6 +628,22 @@ export function DashboardExecutivo() {
       </section>
 
       <section className="dashboard-trend-section">
+        <div className="dashboard-chart-toggle">
+          <button
+            type="button"
+            className="dashboard-clear-filters"
+            aria-pressed={showCharts}
+            aria-controls="dashboard-occupancy-chart"
+            onClick={() =>
+              setShowCharts((current) => !current)
+            }
+          >
+            {showCharts
+              ? "Ocultar gráficos"
+              : "Exibir gráficos"}
+          </button>
+        </div>
+
         <div className="dashboard-section-heading">
           <div>
             <span className="turmas-kicker">
@@ -663,6 +696,76 @@ export function DashboardExecutivo() {
                   card={card}
                 />
               )
+            )}
+          </div>
+        )}
+
+        {showCharts && (
+          <div
+            id="dashboard-occupancy-chart"
+            className="dashboard-occupancy-chart"
+          >
+            <div className="dashboard-chart-heading">
+              <h3>Ocupação por turma</h3>
+
+              <p>
+                Percentual de vagas ocupadas
+                em cada turma do recorte.
+              </p>
+            </div>
+
+            {chartData.length === 0 ? (
+              <div className="dashboard-empty-state">
+                <strong>
+                  Não há turmas para exibir
+                </strong>
+
+                <p>
+                  Ajuste os filtros para visualizar
+                  o gráfico de ocupação.
+                </p>
+              </div>
+            ) : (
+              <div className="dashboard-chart-list">
+                {chartData.map((turma) => (
+                  <div
+                    className="dashboard-chart-item"
+                    key={turma.id}
+                  >
+                    <div className="dashboard-chart-item-heading">
+                      <div>
+                        <strong>{turma.nome}</strong>
+                        <span>{turma.unidade}</span>
+                      </div>
+
+                      <strong>
+                        {turma.ocupacao}%
+                      </strong>
+                    </div>
+
+                    <div
+                      className="dashboard-chart-track"
+                      role="progressbar"
+                      aria-label={`Ocupação da turma ${turma.nome}`}
+                      aria-valuenow={turma.ocupacao}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="dashboard-chart-bar"
+                        style={{
+                          width: `${turma.ocupacao}%`,
+                        }}
+                      />
+                    </div>
+
+                    <span className="dashboard-chart-detail">
+                      {turma.matriculados} de{" "}
+                      {turma.limiteVagas} vagas ocupadas
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
