@@ -2,42 +2,40 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const component = readFileSync(
-  "src/components/profile/feature-search.tsx", "utf8"
-);
-const shell = readFileSync(
-  "src/components/profile/profile-shell.tsx", "utf8"
-);
+const component = readFileSync("src/components/profile/feature-search.tsx", "utf8");
+const shell = readFileSync("src/components/profile/profile-shell.tsx", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8");
 
-test("#374: pesquisa integrada ao ProfileShell", () => {
+test("#374: campo compacto integrado ao ProfileShell", () => {
   assert.match(shell, /<FeatureSearch menu=\{menu\} pathname=\{pathname\}/);
+  assert.match(component, /placeholder="Buscar funcionalidade\.\.\."/);
   assert.match(component, /type="search"/);
-  assert.match(component, /normalizeFeatureText\(query\)/);
-  assert.match(component, /normalizeFeatureText\(item\.label\)/);
+  assert.match(component, /feature-search-field/);
 });
-
-test("#374: normalização de acentos e duplicidade", () => {
+test("#374: normalização, deduplicação e isolamento por perfil", () => {
   assert.match(component, /\.normalize\("NFD"\)/);
   assert.match(component, /seen\.has\(item\.href\)/);
-  assert.match(component, /seen\.add\(item\.href\)/);
-});
-
-test("#375: destinos provenientes do menu e restrição por perfil", () => {
   assert.match(component, /item\.href === roleRoot/);
-  assert.match(component, /item\.href\.startsWith/);
-  assert.match(component, /<Link href=\{item\.href\}/);
 });
-
-test("#376: aba de sugestões e exclusão da página atual", () => {
-  assert.match(component, /"sugestoes"/);
+test("#375: links das funcionalidades", () => {
+  assert.match(component, /<Link/);
+  assert.match(component, /href=\{item\.href\}/);
+});
+test("#376: sugestões no dropdown, sem painel permanente", () => {
+  assert.match(component, /term \? "Resultados" : "Sugestões"/);
   assert.match(component, /item\.href !== pathname/);
-  assert.match(component, /setTab\("sugestoes"\)/);
-  assert.match(component, /aria-selected=\{tab === "sugestoes"\}/);
+  assert.match(component, /\{open && \(/);
+  assert.doesNotMatch(component, /feature-search-tabs/);
+  assert.match(css, /position: absolute/);
+});
+test("fechamento e teclado", () => {
+  assert.match(component, /pointerdown/);
+  assert.match(component, /Escape/);
+  assert.match(component, /ArrowDown/);
+  assert.match(component, /Enter/);
 });
 
-test("#374-376: acessibilidade básica e estado vazio", () => {
-  assert.match(component, /aria-label="Pesquisa de funcionalidades"/);
-  assert.match(component, /role="tablist"/);
-  assert.match(component, /role="tabpanel"/);
-  assert.match(component, /Nenhuma funcionalidade encontrada/);
+test("não usa atualização síncrona de estado por efeito", () => {
+  assert.doesNotMatch(component, /useEffect\(\(\) =>\s*\{\s*setOpen/);
+  assert.doesNotMatch(component, /aria-expanded=\{open\}/);
 });
