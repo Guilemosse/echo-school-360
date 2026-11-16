@@ -6,12 +6,15 @@ import {
   type ChatMessage,
   type ChatRole,
 } from "@/lib/chat/chat-config";
+import { getUnreadMessages } from "@/lib/chat/chat-notifications";
 
 // Persistência mockada (sem backend). Para trocar por API, basta reescrever
 // readStore/sendMessage mantendo as mesmas assinaturas.
 const STORAGE_KEY = "echo-school-360:chat:v1";
+const READ_STORAGE_KEY = "echo-school-360:chat-read:v1";
 
 type Store = Record<string, ChatMessage[]>;
+type ReadReceipts = Record<string, Partial<Record<ChatRole, string>>>;
 
 const EMPTY: ChatMessage[] = [];
 const listeners = new Set<() => void>();
@@ -66,6 +69,43 @@ function readStore(): Store {
   return cachedStore;
 }
 
+function readReceipts(): ReadReceipts {
+  if (typeof window === "undefined") return {};
+
+  try {
+    const raw = window.localStorage.getItem(READ_STORAGE_KEY);
+    if (!raw) return {};
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+
+    const receipts: ReadReceipts = {};
+    for (const [threadId, value] of Object.entries(
+      parsed as Record<string, unknown>
+    )) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        continue;
+      }
+
+      const threadReceipts = value as Record<string, unknown>;
+      const validReceipts: Partial<Record<ChatRole, string>> = {};
+      if (typeof threadReceipts.professor === "string") {
+        validReceipts.professor = threadReceipts.professor;
+      }
+      if (typeof threadReceipts.responsavel === "string") {
+        validReceipts.responsavel = threadReceipts.responsavel;
+      }
+      receipts[threadId] = validReceipts;
+    }
+
+    return receipts;
+  } catch {
+    return {};
+  }
+}
+
 function emit() {
   listeners.forEach((listener) => listener());
 }
@@ -75,7 +115,13 @@ function subscribe(listener: () => void) {
 
   // Evento "storage": mensagens enviadas em outra aba/janela do mesmo navegador.
   function onStorage(event: StorageEvent) {
-    if (event.key === null || event.key === STORAGE_KEY) listener();
+    if (
+      event.key === null ||
+      event.key === STORAGE_KEY ||
+      event.key === READ_STORAGE_KEY
+    ) {
+      listener();
+    }
   }
   window.addEventListener("storage", onStorage);
 
@@ -91,6 +137,60 @@ export function useThread(threadId: string): ChatMessage[] {
     () => readStore()[threadId] ?? EMPTY,
     () => EMPTY
   );
+}
+
+export function useUnreadMessageCount(
+  threadId: string,
+  viewer: ChatRole
+): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const messages = readStore()[threadId] ?? EMPTY;
+      const lastReadMessageId =
+        readReceipts()[threadId]?.[viewer] ?? null;
+
+      return getUnreadMessages(
+        messages,
+        viewer,
+        lastReadMessageId
+      ).length;
+    },
+    () => 0
+  );
+}
+
+export function markThreadRead(
+  threadId: string,
+  viewer: ChatRole
+): boolean {
+  const messages = readStore()[threadId] ?? EMPTY;
+  const lastMessage = messages[messages.length - 1];
+
+  if (!lastMessage) return true;
+
+  const receipts = readReceipts();
+  if (receipts[threadId]?.[viewer] === lastMessage.id) {
+    return true;
+  }
+
+  try {
+    window.localStorage.setItem(
+      READ_STORAGE_KEY,
+      JSON.stringify({
+        ...receipts,
+        [threadId]: {
+          ...receipts[threadId],
+          [viewer]: lastMessage.id,
+        },
+      })
+    );
+  } catch {
+    return false;
+  }
+
+  emit();
+  return true;
 }
 
 function newId() {
