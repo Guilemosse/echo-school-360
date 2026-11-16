@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -5,6 +6,13 @@ import {
   useMemo,
   useState,
 } from "react";
+
+import { RequestChat } from "@/components/chat/request-chat";
+
+import {
+  CHAT_MANAGER_NAME,
+  CHAT_TEACHER_NAME,
+} from "@/lib/chat/chat-config";
 
 import {
   getDisciplinaNome,
@@ -21,10 +29,12 @@ import {
   loadAjustes,
   saveAjustes,
 } from "@/lib/professor/schedule";
+
 import {
   loadTurmas,
   TURMAS_STORAGE_KEY,
 } from "@/lib/turmas/storage";
+
 import { useSharedState } from "@/hooks/use-shared-state";
 
 import type {
@@ -53,12 +63,14 @@ export function AulasExcepcionaisManager({
       loadTurmas,
       turmasMock
     );
+
   const { value: ajustes } =
     useSharedState(
       AJUSTES_STORAGE_KEY,
       loadAjustes,
       ajustesMock
     );
+
   const turmas = useMemo(
     () => ensureProfessorDemoSchedule(storedTurmas),
     [storedTurmas]
@@ -83,8 +95,7 @@ export function AulasExcepcionaisManager({
 
   const [inicio, setInicio] =
     useState(
-      initialInicio ||
-        "08:00"
+      initialInicio || "08:00"
     );
 
   const [fim, setFim] =
@@ -94,14 +105,10 @@ export function AulasExcepcionaisManager({
     useState("");
 
   const [error, setError] =
-    useState<string | null>(
-      null
-    );
+    useState<string | null>(null);
 
   const [success, setSuccess] =
-    useState<string | null>(
-      null
-    );
+    useState<string | null>(null);
 
   const professorTurmas =
     useMemo(
@@ -115,8 +122,7 @@ export function AulasExcepcionaisManager({
 
   const selectedTurma =
     professorTurmas.find(
-      (turma) =>
-        turma.id === turmaId
+      (turma) => turma.id === turmaId
     ) ?? null;
 
   const disciplinas =
@@ -131,7 +137,7 @@ export function AulasExcepcionaisManager({
             .filter(
               (horario) =>
                 horario.professorId ===
-                PROFESSOR_MOCK_ID &&
+                  PROFESSOR_MOCK_ID &&
                 horario.disciplinaId
             )
             .map(
@@ -153,16 +159,12 @@ export function AulasExcepcionaisManager({
           )
           .sort(
             (a, b) =>
-              b.data.localeCompare(
-                a.data
-              )
+              b.data.localeCompare(a.data)
           ),
       [ajustes]
     );
 
-  function handleTurma(
-    value: string
-  ) {
+  function handleTurma(value: string) {
     setTurmaId(value);
     setDisciplinaId("");
     setError(null);
@@ -185,41 +187,37 @@ export function AulasExcepcionaisManager({
     }
 
     if (!disciplinaId) {
-      setError(
-        "Selecione a disciplina."
-      );
+      setError("Selecione a disciplina.");
       return;
     }
 
     if (!data) {
       setError(
-        "Informe a data da alteração."
+        "Informe a data da alteraÃ§Ã£o."
       );
       return;
     }
 
-    if (
-      !inicio ||
-      !fim
-    ) {
+    if (!inicio || !fim) {
       setError(
-        "Informe o horário inicial e final."
+        "Informe o horÃ¡rio inicial e final."
       );
       return;
     }
 
     if (fim <= inicio) {
       setError(
-        "O horário final deve ser posterior ao horário inicial."
+        "O horÃ¡rio final deve ser posterior ao horÃ¡rio inicial."
       );
       return;
     }
+
     if (!observacao.trim()) {
-  setError(
-    "Informe o motivo da solicitação."
-  );
-  return;
-}
+      setError(
+        "Informe o motivo da solicitaÃ§Ã£o."
+      );
+      return;
+    }
 
     const conflict = findAjusteConflict({
       candidate: {
@@ -240,37 +238,19 @@ export function AulasExcepcionaisManager({
       return;
     }
 
-    const novoAjuste:
-      AjusteAula = {
-        id:
-          `AJUSTE-${Date.now()}`,
-
-        tipo,
-
-        status:
-          "Pendente",
-
-        professorId:
-          PROFESSOR_MOCK_ID,
-
-        turmaId:
-          selectedTurma.id,
-
-        disciplinaId,
-
-        data,
-
-        inicio,
-
-        fim,
-
-        sala:
-          selectedTurma.sala,
-
-        observacao:
-          observacao.trim() ||
-          undefined,
-      };
+    const novoAjuste: AjusteAula = {
+      id: `AJUSTE-${Date.now()}`,
+      tipo,
+      status: "Pendente",
+      professorId: PROFESSOR_MOCK_ID,
+      turmaId: selectedTurma.id,
+      disciplinaId,
+      data,
+      inicio,
+      fim,
+      sala: selectedTurma.sala,
+      observacao: observacao.trim() || undefined,
+    };
 
     const next = [
       ...ajustes,
@@ -280,7 +260,7 @@ export function AulasExcepcionaisManager({
     saveAjustes(next);
 
     setSuccess(
-      "Solicitação enviada para análise administrativa."
+      "SolicitaÃ§Ã£o enviada para anÃ¡lise administrativa."
     );
 
     setObservacao("");
@@ -291,17 +271,17 @@ export function AulasExcepcionaisManager({
       <section className="exception-form-panel">
         <div className="exception-heading">
           <span className="turmas-kicker">
-            SOLICITAÇÃO DOCENTE
+            SOLICITAÃ‡ÃƒO DOCENTE
           </span>
 
           <h2>
-            Nova alteração de aula
+            Nova alteraÃ§Ã£o de aula
           </h2>
 
           <p>
-            Solicite uma reposição ou antecipação.
-            A mudança só entra no calendário
-            após aprovação administrativa.
+            Solicite uma reposiÃ§Ã£o ou antecipaÃ§Ã£o.
+            A mudanÃ§a sÃ³ entra no calendÃ¡rio
+            apÃ³s aprovaÃ§Ã£o administrativa.
           </p>
         </div>
 
@@ -315,17 +295,16 @@ export function AulasExcepcionaisManager({
               value={tipo}
               onChange={(event) =>
                 setTipo(
-                  event.target
-                    .value as TipoAjusteAula
+                  event.target.value as TipoAjusteAula
                 )
               }
             >
               <option>
-                Reposição
+                ReposiÃ§Ã£o
               </option>
 
               <option>
-                Antecipação
+                AntecipaÃ§Ã£o
               </option>
             </select>
           </label>
@@ -335,67 +314,45 @@ export function AulasExcepcionaisManager({
             <select
               value={turmaId}
               onChange={(event) =>
-                handleTurma(
-                  event.target.value
-                )
+                handleTurma(event.target.value)
               }
             >
               <option value="">
                 Selecione...
               </option>
 
-              {professorTurmas.map(
-                (turma) => (
-                  <option
-                    key={
-                      turma.id
-                    }
-                    value={
-                      turma.id
-                    }
-                  >
-                    {
-                      turma.nome
-                    }
-                  </option>
-                )
-              )}
+              {professorTurmas.map((turma) => (
+                <option
+                  key={turma.id}
+                  value={turma.id}
+                >
+                  {turma.nome}
+                </option>
+              ))}
             </select>
           </label>
 
           <label>
             Disciplina *
             <select
-              value={
-                disciplinaId
-              }
-              disabled={
-                !selectedTurma
-              }
+              value={disciplinaId}
+              disabled={!selectedTurma}
               onChange={(event) =>
-                setDisciplinaId(
-                  event.target.value
-                )
+                setDisciplinaId(event.target.value)
               }
             >
               <option value="">
                 Selecione...
               </option>
 
-              {disciplinas.map(
-                (id) => (
-                  <option
-                    key={id}
-                    value={id}
-                  >
-                    {
-                      getDisciplinaNome(
-                        id
-                      )
-                    }
-                  </option>
-                )
-              )}
+              {disciplinas.map((id) => (
+                <option
+                  key={id}
+                  value={id}
+                >
+                  {getDisciplinaNome(id)}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -405,22 +362,18 @@ export function AulasExcepcionaisManager({
               type="date"
               value={data}
               onChange={(event) =>
-                setData(
-                  event.target.value
-                )
+                setData(event.target.value)
               }
             />
           </label>
 
           <label>
-            Início *
+            InÃcio *
             <input
               type="time"
               value={inicio}
               onChange={(event) =>
-                setInicio(
-                  event.target.value
-                )
+                setInicio(event.target.value)
               }
             />
           </label>
@@ -431,19 +384,17 @@ export function AulasExcepcionaisManager({
               type="time"
               value={fim}
               onChange={(event) =>
-                setFim(
-                  event.target.value
-                )
+                setFim(event.target.value)
               }
             />
           </label>
 
           <label className="exception-observation">
-            Motivo da solicitação *
+            Motivo da solicitaÃ§Ã£o *
             <textarea
               required
               value={observacao}
-              placeholder="Descreva o motivo da solicitação..."
+              placeholder="Descreva o motivo da solicitaÃ§Ã£o..."
               onChange={(event) =>
                 setObservacao(event.target.value)
               }
@@ -473,7 +424,7 @@ export function AulasExcepcionaisManager({
               type="submit"
               className="turmas-button primary"
             >
-              Enviar solicitação
+              Enviar solicitaÃ§Ã£o
             </button>
           </div>
         </form>
@@ -487,98 +438,73 @@ export function AulasExcepcionaisManager({
             </span>
 
             <h2>
-              Minhas solicitações
+              Minhas solicitaÃ§Ãµes
             </h2>
           </div>
 
           <span>
-            {
-              meusAjustes.length
-            }
+            {meusAjustes.length}
           </span>
         </div>
 
-        {meusAjustes.length ===
-        0 ? (
+        {meusAjustes.length === 0 ? (
           <div className="agenda-empty">
-            Nenhuma solicitação registrada.
+            Nenhuma solicitaÃ§Ã£o registrada.
           </div>
         ) : (
           <div className="exception-list">
-            {meusAjustes.map(
-              (ajuste) => {
-                const turma =
-                  turmas.find(
-                    (item) =>
-                      item.id ===
-                      ajuste.turmaId
-                  );
+            {meusAjustes.map((ajuste) => {
+              const turma = turmas.find(
+                (item) => item.id === ajuste.turmaId
+              );
 
-                return (
-                  <article
-                    key={
-                      ajuste.id
-                    }
-                    className="exception-card"
-                  >
-                    <div>
-                      <span
-                        className={
-                          "exception-status " +
-                          ajuste.status
-                            .toLowerCase()
-                        }
-                      >
-                        {
-                          ajuste.status
-                        }
-                      </span>
+              return (
+                <article
+                  key={ajuste.id}
+                  className="exception-card"
+                >
+                  <div>
+                    <span
+                      className={
+                        "exception-status " +
+                        ajuste.status.toLowerCase()
+                      }
+                    >
+                      {ajuste.status}
+                    </span>
 
-                      <strong>
-                        {
-                          ajuste.tipo
-                        }
-                        {" · "}
-                        {
-                          getDisciplinaNome(
-                            ajuste.disciplinaId
-                          )
-                        }
-                      </strong>
+                    <strong>
+                      {ajuste.tipo}
+                      {" Â· "}
+                      {getDisciplinaNome(ajuste.disciplinaId)}
+                    </strong>
 
-                      <p>
-                        {
-                          turma?.nome ??
-                          ajuste.turmaId
-                        }
-                        {" · "}
-                        {
-                          formatDateBR(
-                            ajuste.data
-                          )
-                        }
-                        {" · "}
-                        {
-                          ajuste.inicio
-                        }
-                        {"–"}
-                        {
-                          ajuste.fim
-                        }
-                      </p>
+                    <p>
+                      {turma?.nome ?? ajuste.turmaId}
+                      {" Â· "}
+                      {formatDateBR(ajuste.data)}
+                      {" Â· "}
+                      {ajuste.inicio}
+                      {"â€“"}
+                      {ajuste.fim}
+                    </p>
 
-                      {ajuste.observacao && (
-                        <small>
-                          {
-                            ajuste.observacao
-                          }
-                        </small>
-                      )}
-                    </div>
-                  </article>
-                );
-              }
-            )}
+                    {ajuste.observacao && (
+                      <small>
+                        {ajuste.observacao}
+                      </small>
+                    )}
+
+                    <RequestChat
+                      solicitacaoId={ajuste.id}
+                      viewer="professor"
+                      author={CHAT_TEACHER_NAME}
+                      otherParticipantName={CHAT_MANAGER_NAME}
+                    />
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

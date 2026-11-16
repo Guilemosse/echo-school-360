@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 
+import { RequestChat } from "@/components/chat/request-chat";
+import { CHAT_MANAGER_NAME } from "@/lib/chat/chat-config";
+
 import {
   useEffect,
   useState,
@@ -369,7 +372,32 @@ export function SolicitacaoDetail({
         </p>
       </section>
 
+      <section className="request-observation-panel">
+        <span className="turmas-kicker">
+          COMUNICAÇÃO
+        </span>
+
+        <h3>
+          Conversa com o professor
+        </h3>
+
+        <p>
+          Utilize este espaço para esclarecer dúvidas
+          sobre a solicitação de aula excepcional.
+        </p>
+
+        <RequestChat
+          solicitacaoId={solicitacao.id}
+          viewer="gestor"
+          author={CHAT_MANAGER_NAME}
+          otherParticipantName={
+            getProfessorNome(solicitacao.professorId) ?? "Professor"
+          }
+        />
+      </section>
+
       <section className="request-decision-placeholder">
+
         <div>
           <span className="turmas-kicker">
             DECISÃO ADMINISTRATIVA

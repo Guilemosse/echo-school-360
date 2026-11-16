@@ -1,4 +1,4 @@
-export type ChatRole = "professor" | "responsavel";
+export type ChatRole = "professor" | "responsavel" | "gestor"
 
 export type ChatTopicId =
   | "frequencia"

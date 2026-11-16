@@ -6,6 +6,8 @@ import { gestorMenu } from "@/lib/navigation/gestor";
 import { DashboardExecutivo } from "@/components/gestor/dashboard-executivo";
 import { DashboardMacroIndicators } from "@/components/dashboard/dashboard-macro-indicators";
 import { DashboardAlertasPriorizados } from "@/components/gestor/dashboard-alertas-priorizados";
+import { ChatLauncher } from "@/components/chat/chat-launcher";
+import { CHAT_GUARDIAN_STUDENT } from "@/lib/chat/chat-config";
 
 
 
@@ -42,6 +44,16 @@ export default function GestorPage() {
     >
       <DashboardMacroIndicators />
       <DashboardExecutivo />
+      <section style={{ marginBlock: 16 }}>
+        <h2 style={{ marginBottom: 8, fontWeight: 700 }}>
+          Comunica??o com respons?veis
+        </h2>
+        <ChatLauncher
+          viewer="gestor"
+          studentName={CHAT_GUARDIAN_STUDENT}
+          channel="gestor"
+        />
+      </section>
       <DashboardAlertasPriorizados />
         <AlertFollowupManager />
       <div
