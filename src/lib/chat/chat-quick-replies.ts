@@ -126,6 +126,7 @@ export const QUICK_MESSAGES: Record<ChatRole, QuickCategory[]> = {
       ],
     },
   ],
+  gestor: [],
 };
 
 export function fillQuickText(text: string, studentName: string) {

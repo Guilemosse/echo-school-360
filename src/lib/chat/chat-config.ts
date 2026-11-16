@@ -1,9 +1,9 @@
 
-export type ChatRole = "professor" | "responsavel";
+export type ChatRole = "professor" | "responsavel" | "gestor";
 
 export type RequestChatRole = "gestor" | "professor";
 
-export type ChatParticipantRole = ChatRole | "gestor";
+export type ChatParticipantRole = ChatRole;
 
 export type ChatMessage = {
   id: string;
@@ -37,6 +37,11 @@ export function threadIdForStudent(studentName: string) {
 }
 
 // Uma conversa independente para cada solicitação de aula excepcional.
+// Conversa independente entre Gestor e Respons?vel.
+export function threadIdForManagerGuardian(studentName: string) {
+  return `gestor-responsavel-${slugify(studentName)}`;
+}
+
 export function threadIdForRequest(solicitacaoId: string) {
   return `solicitacao-${slugify(solicitacaoId)}`;
 }

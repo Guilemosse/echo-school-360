@@ -13,13 +13,16 @@ import {
   CHAT_GUARDIAN_NAME,
   CHAT_MAX_LENGTH,
   CHAT_TEACHER_NAME,
+  CHAT_MANAGER_NAME,
   threadIdForStudent,
+  threadIdForManagerGuardian,
   type ChatRole,
 } from "@/lib/chat/chat-config";
 
 type Props = {
   viewer: ChatRole;
   studentName: string;
+  channel?: "professor" | "gestor";
   onClose: () => void;
 };
 
@@ -32,8 +35,10 @@ function formatDate(iso: string) {
   });
 }
 
-export function ChatPanel({ viewer, studentName, onClose }: Props) {
-  const threadId = threadIdForStudent(studentName);
+export function ChatPanel({ viewer, studentName, channel = "professor", onClose }: Props) {
+  const threadId = channel === "gestor"
+    ? threadIdForManagerGuardian(studentName)
+    : threadIdForStudent(studentName);
   const messages = useThread(threadId);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -45,21 +50,29 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
     ? getChatMessageTemplates(selectedTopic, viewer)
     : [];
 
-  const author =
-    viewer === "professor" ? CHAT_TEACHER_NAME : CHAT_GUARDIAN_NAME;
+  const author = viewer === "professor"
+    ? CHAT_TEACHER_NAME
+    : viewer === "gestor"
+      ? CHAT_MANAGER_NAME
+      : CHAT_GUARDIAN_NAME;
 
-  const kicker =
-    viewer === "professor"
-      ? "COMUNICAÇÃO COM O RESPONSÁVEL"
+  const kicker = viewer === "professor"
+    ? "COMUNICA\u00c7\u00c3O COM O RESPONS\u00c1VEL"
+    : channel === "gestor"
+      ? "CONTATO COM A GEST\u00c3O ESCOLAR"
       : "CONTATO COM A ESCOLA";
-  const heading =
-    viewer === "professor"
-      ? `Responsável de ${studentName}`
-      : `Professor · ${CHAT_TEACHER_NAME}`;
-  const subheading =
-    viewer === "professor"
-      ? "As mensagens ficam salvas e o responsável pode responder depois."
-      : `Assunto: acompanhamento de ${studentName}. O professor responde assim que possível.`;
+  const heading = viewer === "professor" || viewer === "gestor"
+    ? `Respons\u00e1vel de ${studentName}`
+    : channel === "gestor"
+      ? `Gest\u00e3o escolar \u00b7 ${CHAT_MANAGER_NAME}`
+      : `Professor \u00b7 ${CHAT_TEACHER_NAME}`;
+  const subheading = viewer === "professor"
+    ? "As mensagens ficam salvas e o respons\u00e1vel pode responder depois."
+    : viewer === "gestor"
+      ? "Conversa com o respons\u00e1vel sobre o acompanhamento escolar."
+      : channel === "gestor"
+        ? "As mensagens ficam salvas e a Gest\u00e3o escolar pode responder depois."
+        : `Assunto: acompanhamento de ${studentName}. O professor responde assim que poss\u00edvel.`;
 
   useEffect(() => {
     const el = listRef.current;

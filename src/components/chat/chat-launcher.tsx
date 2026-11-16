@@ -4,17 +4,21 @@ import { useCallback, useState } from "react";
 import "./chat-styles.css";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { useThread } from "@/lib/chat/chat-store";
-import { threadIdForStudent, type ChatRole } from "@/lib/chat/chat-config";
+import { threadIdForStudent, threadIdForManagerGuardian, type ChatRole } from "@/lib/chat/chat-config";
 import { getChatTriggers } from "@/lib/chat/chat-triggers";
 
 type Props = {
   viewer: ChatRole;
   studentName: string;
+  channel?: "professor" | "gestor";
 };
 
-export function ChatLauncher({ viewer, studentName }: Props) {
+export function ChatLauncher({ viewer, studentName, channel = "professor" }: Props) {
   const [open, setOpen] = useState(false);
-  const count = useThread(threadIdForStudent(studentName)).length;
+  const threadId = channel === "gestor"
+    ? threadIdForManagerGuardian(studentName)
+    : threadIdForStudent(studentName);
+  const count = useThread(threadId).length;
   const close = useCallback(() => setOpen(false), []);
   const trigger = getChatTriggers(viewer)[0];
 
@@ -40,6 +44,7 @@ export function ChatLauncher({ viewer, studentName }: Props) {
         <ChatPanel
           viewer={viewer}
           studentName={studentName}
+          channel={channel}
           onClose={close}
         />
       )}
