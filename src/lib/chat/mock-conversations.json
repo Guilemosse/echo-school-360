@@ -1,0 +1,35 @@
+{
+  "threads": [
+    {
+      "id": "chat-joao-pedro",
+      "studentId": "ALU-001",
+      "studentName": "João Pedro Santos",
+      "classId": "TUR-001",
+      "className": "8º Ano A",
+      "teacherId": "PROF-001",
+      "teacherName": "Carlos Almeida",
+      "guardianId": "RESP-001",
+      "guardianName": "Ana Santos",
+      "messages": [
+        {
+          "id": "msg-001",
+          "from": "professor",
+          "text": "Olá, Ana! Estou entrando em contato para compartilhar um retorno sobre o desenvolvimento do João nas aulas de Matemática.",
+          "sentAt": "2026-11-16T09:15:00.000Z"
+        },
+        {
+          "id": "msg-002",
+          "from": "responsavel",
+          "text": "Olá, professor Carlos! Obrigada pelo contato. Como ele está se saindo nas atividades?",
+          "sentAt": "2026-11-16T10:02:00.000Z"
+        },
+        {
+          "id": "msg-003",
+          "from": "professor",
+          "text": "Ele tem demonstrado interesse e participado das aulas. Recomendo apenas manter uma rotina de revisão dos conteúdos em casa.",
+          "sentAt": "2026-11-16T10:20:00.000Z"
+        }
+      ]
+    }
+  ]
+}

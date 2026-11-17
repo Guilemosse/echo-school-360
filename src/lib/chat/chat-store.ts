@@ -1,14 +1,15 @@
+
 "use client";
 
 import { useSyncExternalStore } from "react";
 import {
   CHAT_MAX_LENGTH,
+  initialChatMessages,
   type ChatMessage,
   type ChatRole,
 } from "@/lib/chat/chat-config";
 
-// Persistência mockada (sem backend). Para trocar por API, basta reescrever
-// readStore/sendMessage mantendo as mesmas assinaturas.
+// Persistência mockada (sem backend).
 const STORAGE_KEY = "echo-school-360:chat:v1";
 
 type Store = Record<string, ChatMessage[]>;
@@ -22,6 +23,7 @@ let cachedStore: Store = {};
 function isMessage(value: unknown): value is ChatMessage {
   if (!value || typeof value !== "object") return false;
   const m = value as Record<string, unknown>;
+
   return (
     typeof m.id === "string" &&
     typeof m.threadId === "string" &&
@@ -34,25 +36,36 @@ function isMessage(value: unknown): value is ChatMessage {
 
 function parseStore(raw: string | null): Store {
   if (!raw) return {};
+
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    const result: Store = {};
-    for (const [key, list] of Object.entries(parsed as Record<string, unknown>)) {
-      if (Array.isArray(list)) result[key] = list.filter(isMessage);
+
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
     }
+
+    const result: Store = {};
+
+    for (const [key, list] of Object.entries(
+      parsed as Record<string, unknown>
+    )) {
+      if (Array.isArray(list)) {
+        result[key] = list.filter(isMessage);
+      }
+    }
+
     return result;
   } catch {
     return {};
   }
 }
 
-// Retorna sempre a mesma referência enquanto o conteúdo salvo não mudar
-// (requisito do useSyncExternalStore).
+// Retorna sempre a mesma referência enquanto o conteúdo salvo não mudar.
 function readStore(): Store {
   if (typeof window === "undefined") return cachedStore;
 
   let raw: string | null;
+
   try {
     raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
@@ -62,7 +75,16 @@ function readStore(): Store {
   if (raw === cachedRaw) return cachedStore;
 
   cachedRaw = raw;
-  cachedStore = parseStore(raw);
+
+  // Carrega as mensagens iniciais do JSON.
+  const savedStore = parseStore(raw);
+
+  // O histórico já salvo tem prioridade sobre as mensagens iniciais.
+  cachedStore = {
+    ...initialChatMessages,
+    ...savedStore,
+  };
+
   return cachedStore;
 }
 
@@ -73,10 +95,13 @@ function emit() {
 function subscribe(listener: () => void) {
   listeners.add(listener);
 
-  // Evento "storage": mensagens enviadas em outra aba/janela do mesmo navegador.
+  // Atualiza quando outra aba/janela modificar o armazenamento.
   function onStorage(event: StorageEvent) {
-    if (event.key === null || event.key === STORAGE_KEY) listener();
+    if (event.key === null || event.key === STORAGE_KEY) {
+      listener();
+    }
   }
+
   window.addEventListener("storage", onStorage);
 
   return () => {
@@ -97,6 +122,7 @@ function newId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
+
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
@@ -107,6 +133,7 @@ export function sendMessage(input: {
   text: string;
 }): boolean {
   const text = input.text.trim();
+
   if (!text || text.length > CHAT_MAX_LENGTH) return false;
 
   const message: ChatMessage = {
@@ -119,6 +146,7 @@ export function sendMessage(input: {
   };
 
   const current = readStore();
+
   const next: Store = {
     ...current,
     [input.threadId]: [...(current[input.threadId] ?? []), message],
