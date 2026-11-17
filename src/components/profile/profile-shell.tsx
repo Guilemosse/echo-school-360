@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { FeatureSearch } from "@/components/profile/feature-search";
+import { ChatMessageNotifications } from "@/components/chat/chat-message-notifications";
+import type { ChatRole } from "@/lib/chat/chat-config";
 import { usePathname, useRouter } from "next/navigation";
 import { useSharedState } from "@/hooks/use-shared-state";
 import {
@@ -53,6 +55,12 @@ export function ProfileShell({
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const chatViewer: ChatRole | null =
+    roleLabel === "Professor"
+      ? "professor"
+      : roleLabel === "Responsável"
+        ? "responsavel"
+        : null;
   const diaryState =
     useSharedState(
       DIARY_STORAGE_KEY,
@@ -346,6 +354,11 @@ export function ProfileShell({
           }}
         >
           <FeatureSearch menu={menu} pathname={pathname} />
+          {chatViewer && (
+            <ChatMessageNotifications
+              viewer={chatViewer}
+            />
+          )}
 
         <header
           style={{
