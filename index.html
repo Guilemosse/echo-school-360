@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de edição e gestão de unidades escolares Echo School 360.">
+  <title>Echo School 360 | Gestão de Unidades</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+<aside class="sidebar">
+ <div>
+  <div class="brand"><div class="brand-icon">🎓</div><div><strong>Echo School <span style="color:#a5b4fc">360</span></strong><small>Gestão de Rede Escolar</small></div></div>
+  <nav class="nav">
+   <button class="active" id="nav-units" onclick="resetFilters()">▦ Unidades Escolares <span id="nav-count">6</span></button>
+   <button onclick="openEditor()">＋ Cadastrar Unidade</button>
+   <button onclick="exportCSV()">⇩ Exportar Relatório CSV</button>
+   <button onclick="exportJSON()">▤ Backup de Dados JSON</button>
+  </nav>
+ </div>
+ <div class="side-note"><b>✓ Censo Escolar INEP</b>Dados demonstrativos para gestão da rede escolar. As alterações são armazenadas neste navegador.</div>
+</aside>
+<main class="main">
+ <header class="topbar"><div><div class="crumb">Echo School 360　›　<b>Administração de Unidades</b></div><h1>Edição e Gestão de Unidades Escolares</h1></div><div class="top-actions"><button class="btn" onclick="exportCSV()">⇩ Exportar CSV</button><button class="btn primary" onclick="openEditor()">＋ Nova Unidade</button></div></header>
+ <div class="content">
+  <section class="metrics" id="metrics"></section>
+  <section class="toolbar">
+   <div class="search"><input id="search" placeholder="Buscar por nome, INEP, cidade ou diretor..." oninput="render()"></div>
+   <select id="statusFilter" onchange="render()"><option>Todos</option><option>Ativa</option><option>Em Reforma</option><option>Inativa</option></select>
+   <select id="modalityFilter" onchange="render()"><option>Todos</option><option>Infantil</option><option>Fundamental</option><option>Médio</option><option>Técnico/Integral</option></select>
+   <div class="view-toggle"><button id="gridBtn" class="active" onclick="setView('grid')">▦ Cards</button><button id="tableBtn" onclick="setView('table')">☷ Lista</button></div>
+  </section>
+  <div class="result-line"><span id="resultCount"></span><button class="btn" style="padding:5px 9px" onclick="resetFilters()">Limpar filtros</button></div>
+  <section id="unitsContainer"></section>
+ </div>
+</main>
+</div>
+<div id="editorRoot"></div><div id="previewRoot"></div><div id="confirmRoot"></div><div id="toastRoot"></div>
+</body>
+</html>
