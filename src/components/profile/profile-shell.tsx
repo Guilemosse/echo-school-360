@@ -16,6 +16,22 @@ import {
   TURMAS_STORAGE_KEY,
 } from "@/lib/turmas/storage";
 
+// Tasks #420–#425: somente estas páginas exibem o retorno.
+const BACK_ROUTES: Record<string, string> = {
+  "/professor/planejamento": "/professor",
+  "/professor/ocorrencias": "/professor",
+  "/aluno/apoio": "/aluno",
+  "/aluno/horarios": "/aluno",
+  "/aluno/comunicados": "/aluno",
+  "/aluno/documentos": "/aluno",
+  "/responsavel/atividades": "/responsavel",
+  "/responsavel/calendario": "/responsavel",
+  "/responsavel/comunicados": "/responsavel",
+  "/responsavel/ocorrencias": "/responsavel",
+  "/responsavel/feedback": "/responsavel",
+  "/responsavel/documentos": "/responsavel",
+};
+
 const EMPTY_DIARY_RECORDS: DiaryRecord[] = [];
 
 type MenuItem = {
@@ -157,6 +173,30 @@ export function ProfileShell({
 
     return metric;
   });
+
+  const backFallback = BACK_ROUTES[pathname];
+
+  function navigateBack() {
+    if (!backFallback) return;
+    // Só volta pelo histórico se a origem conhecida for interna e do mesmo perfil.
+    // Caso contrário, navega ao painel do próprio perfil.
+    let safeHistory = false;
+    try {
+      const previous = document.referrer ? new URL(document.referrer) : null;
+      safeHistory = Boolean(
+        previous &&
+        previous.origin === window.location.origin &&
+        (previous.pathname === backFallback ||
+          previous.pathname.startsWith(`${backFallback}/`)) &&
+        previous.pathname !== pathname &&
+        window.history.length > 1
+      );
+    } catch {
+      safeHistory = false;
+    }
+    if (safeHistory) router.back();
+    else router.push(backFallback);
+  }
 
   function logout() {
     document.cookie =
@@ -346,6 +386,31 @@ export function ProfileShell({
           }}
         >
           <FeatureSearch menu={menu} pathname={pathname} />
+
+          {backFallback && (
+            <button
+              type="button"
+              onClick={navigateBack}
+              aria-label="Voltar"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 18,
+                padding: "9px 14px",
+                border: "1px solid #cbd5e1",
+                borderRadius: 8,
+                background: "#fff",
+                color: "#0f2041",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              <span aria-hidden="true">←</span> Voltar
+            </button>
+          )}
+
+
 
         <header
           style={{
