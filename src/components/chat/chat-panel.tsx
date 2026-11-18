@@ -58,8 +58,8 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
       : `Professor · ${CHAT_TEACHER_NAME}`;
   const subheading =
     viewer === "professor"
-      ? "As mensagens ficam salvas e o responsável pode responder depois."
-      : `Assunto: acompanhamento de ${studentName}. O professor responde assim que possível.`;
+      ? "Demonstração: mensagens salvas apenas neste navegador, sem envio ao responsável."
+      : `Assunto: acompanhamento de ${studentName}. Demonstração: mensagens locais, sem envio ao professor.`;
 
   useEffect(() => {
     const el = listRef.current;
