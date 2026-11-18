@@ -3,7 +3,11 @@
 import { QuickReplyPicker } from "@/components/chat/quick-reply-picker";
 
 import { useEffect, useRef, useState } from "react";
-import { sendMessage, useThread } from "@/lib/chat/chat-store";
+import {
+  markThreadRead,
+  sendMessage,
+  useThread,
+} from "@/lib/chat/chat-store";
 import {
   CHAT_TOPICS,
   getChatMessageTemplates,
@@ -65,6 +69,10 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length]);
+
+  useEffect(() => {
+    markThreadRead(threadId, viewer);
+  }, [messages, threadId, viewer]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
