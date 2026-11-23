@@ -289,7 +289,7 @@ export function ProfileShell({
       style={{
         minHeight: "100vh",
         display: "grid",
-        background: "#f4f7fb",
+        background: "var(--echo-v2-canvas)",
       }}
     >
       {mobileMenuOpen && (
@@ -306,16 +306,16 @@ export function ProfileShell({
         className={`profile-shell-sidebar${mobileMenuOpen ? " profile-shell-sidebar-open" : ""}`}
         style={{
           minHeight: "100vh",
-          padding: "24px 16px",
+          padding: "28px 18px",
           display: "flex",
           flexDirection: "column",
-          background: "#0f2041",
+          background: "var(--echo-v2-sidebar, #112d3c)",
           color: "#fff",
         }}
       >
         <div
           style={{
-            padding: "0 10px 24px",
+            padding: "0 12px 26px",
             borderBottom:
               "1px solid rgba(255,255,255,.12)",
           }}
@@ -323,7 +323,7 @@ export function ProfileShell({
           <strong
             style={{
               display: "block",
-              fontSize: 18,
+              fontSize: 19,
             }}
           >
             Echo School 360°
@@ -333,7 +333,7 @@ export function ProfileShell({
             style={{
               display: "block",
               marginTop: 4,
-              color: "#98afd0",
+              color: "var(--echo-v2-mint)",
               fontSize: 11,
             }}
           >
@@ -347,7 +347,7 @@ export function ProfileShell({
             paddingTop: 22,
             display: "grid",
             alignContent: "start",
-            gap: 6,
+            gap: 8,
           }}
         >
           {menu.map((item) => {
@@ -374,16 +374,16 @@ export function ProfileShell({
               gridTemplateColumns: "28px 1fr",
               alignItems: "center",
               border: 0,
-              borderRadius: 8,
+              borderRadius: 12,
               background: active
-                ? "rgba(103,232,214,.14)"
+                ? "rgba(184,233,221,.17)"
                 : "transparent",
               boxShadow: active
-                ? "inset 3px 0 0 #67e8d6"
+                ? "inset 3px 0 0 var(--echo-v2-mint)"
                 : "none",
               color: active
                 ? "#fff"
-                : "#c3cee0",
+                : "#d4e1e6",
               textDecoration: "none",
               textAlign: "left" as const,
               fontSize: 12,
@@ -440,7 +440,7 @@ export function ProfileShell({
             style={{
               display: "block",
               marginTop: 3,
-              color: "#8fa4c4",
+              color: "#b2c8ce",
               fontSize: 9,
             }}
           >
@@ -454,7 +454,7 @@ export function ProfileShell({
               marginTop: 12,
               border: 0,
               background: "transparent",
-              color: "#67e8d6",
+              color: "var(--echo-v2-mint)",
               fontSize: 11,
               fontWeight: 700,
             }}
@@ -509,15 +509,23 @@ export function ProfileShell({
 
         <header
           style={{
-            marginBottom: 28,
+            marginBottom: 30,
+            padding: "4px 0 2px",
           }}
         >
           <span
             style={{
-              color: "#5272a4",
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 28,
+              padding: "5px 11px",
+              border: "1px solid var(--echo-v2-border, #dce7e7)",
+              borderRadius: 999,
+              background: "var(--echo-v2-surface, #ffffff)",
+              color: "var(--echo-v2-teal, #237c80)",
               fontSize: 10,
               fontWeight: 800,
-              letterSpacing: ".15em",
+              letterSpacing: ".11em",
             }}
           >
             {roleLabel.toUpperCase()}
@@ -525,9 +533,12 @@ export function ProfileShell({
 
           <h1
             style={{
-              margin: "8px 0 7px",
-              color: "#0f2041",
-              fontSize: 32,
+              margin: "15px 0 8px",
+              color: "var(--echo-v2-ink, #1d3341)",
+              fontSize: "clamp(27px, 3vw, 36px)",
+              fontWeight: 800,
+              lineHeight: 1.18,
+              letterSpacing: "-.035em",
             }}
           >
             {title}
@@ -536,8 +547,9 @@ export function ProfileShell({
           <p
             style={{
               margin: 0,
-              color: "#667085",
-              fontSize: 13,
+              color: "var(--echo-v2-muted, #586d77)",
+              fontSize: 14,
+              lineHeight: 1.65,
             }}
           >
             {subtitle}
@@ -548,23 +560,28 @@ export function ProfileShell({
           <section
             className="profile-shell-metrics"
             style={{
-              marginBottom: 28,
+              marginBottom: 30,
             }}
           >
             {currentMetrics.map((metric) => (
               <article
                 key={metric.label}
                 style={{
-                  padding: 18,
-                  border: "1px solid #e0e6ee",
-                  borderRadius: 12,
-                  background: "#fff",
+                  minWidth: 0,
+                  padding: "22px 22px 20px",
+                  border: "1px solid var(--echo-v2-border, #dce7e7)",
+                  borderRadius: "var(--echo-v2-radius-md, 18px)",
+                  background: "var(--echo-v2-surface, #ffffff)",
+                  boxShadow: "var(--echo-v2-shadow, 0 14px 38px rgba(24,55,66,.055))",
                 }}
               >
                 <span
                   style={{
-                    color: "#78869c",
-                    fontSize: 10,
+                    display: "block",
+                    color: "var(--echo-v2-muted, #586d77)",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: ".015em",
                   }}
                 >
                   {metric.label}
@@ -572,10 +589,14 @@ export function ProfileShell({
 
                 <strong
                   style={{
-                    margin: "8px 0 4px",
+                    margin: "12px 0 7px",
                     display: "block",
-                    color: "#172e55",
-                    fontSize: 26,
+                    color: "var(--echo-v2-ink, #1d3341)",
+                    fontSize: "clamp(25px, 2.5vw, 33px)",
+                    fontWeight: 800,
+                    lineHeight: 1.15,
+                    letterSpacing: "-.035em",
+                    overflowWrap: "anywhere",
                   }}
                 >
                   {metric.value}
@@ -584,8 +605,9 @@ export function ProfileShell({
                 <p
                   style={{
                     margin: 0,
-                    color: "#98a2b3",
-                    fontSize: 10,
+                    color: "var(--echo-v2-muted, #586d77)",
+                    fontSize: 11,
+                    lineHeight: 1.5,
                   }}
                 >
                   {metric.description}
