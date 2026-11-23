@@ -6959,6 +6959,7 @@ section[aria-labelledby="alert-followup-title"] {
 section[aria-labelledby="alert-followup-title"] label {
   min-width: 0;
   max-width: 100%;
+  overflow-x: clip;
 }
 section[aria-labelledby="alert-followup-title"] label select {
   min-width: 0;
