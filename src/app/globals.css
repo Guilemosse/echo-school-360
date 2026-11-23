@@ -6985,3 +6985,49 @@ section[aria-labelledby="alert-followup-title"] label select {
   .echo-gestor-approvals-metrics { grid-template-columns: 1fr; }
   .echo-gestor-approvals-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ECHO-360 MOBILE TURMAS FASE 1.4E */
+@media (max-width: 700px) {
+  .turmas-stack {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .turmas-stack > .turmas-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .turmas-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .turmas-form > label,
+  .turmas-form input,
+  .turmas-form select,
+  .turmas-search {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .turmas-table-wrap {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .turmas-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .turmas-form-actions {
+    flex-wrap: wrap;
+  }
+}
