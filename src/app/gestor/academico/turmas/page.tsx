@@ -1,3 +1,4 @@
+import { AcademicBackLink } from "@/components/academico/academic-back-link";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { TurmasManager } from "@/components/turmas/turmas-manager";
 import { gestorMenu } from "@/lib/navigation/gestor";
@@ -11,6 +12,7 @@ export default function TurmasPage() {
       subtitle="Crie e edite as turmas da rede escolar."
       menu={gestorMenu}
     >
+      <AcademicBackLink />
       <TurmasManager />
     </ProfileShell>
   );

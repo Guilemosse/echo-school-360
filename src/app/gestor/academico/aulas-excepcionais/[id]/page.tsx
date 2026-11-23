@@ -1,3 +1,4 @@
+import { AcademicBackLink } from "@/components/academico/academic-back-link";
 import {
   SolicitacaoDetail,
 } from "@/components/gestor/solicitacao-detail";
@@ -30,6 +31,7 @@ export default async function SolicitacaoPage({
       subtitle="Consulte os dados enviados pelo professor antes da decisão administrativa."
       menu={gestorMenu}
     >
+      <AcademicBackLink />
       <SolicitacaoDetail
         solicitacaoId={
           decodeURIComponent(

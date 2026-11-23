@@ -1,3 +1,4 @@
+import { AcademicBackLink } from "@/components/academico/academic-back-link";
 import {
   CursosManager,
 } from "@/components/academico/cursos-manager";
@@ -19,6 +20,7 @@ export default function CursosPage() {
       subtitle="Cadastre e mantenha a estrutura de cursos, modalidades e etapas acadêmicas."
       menu={gestorMenu}
     >
+      <AcademicBackLink />
       <CursosManager />
     </ProfileShell>
   );
