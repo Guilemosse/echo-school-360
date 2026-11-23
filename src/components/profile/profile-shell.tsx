@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FeatureSearch } from "@/components/profile/feature-search";
 import { usePathname, useRouter } from "next/navigation";
 import { useSharedState } from "@/hooks/use-shared-state";
@@ -71,14 +71,77 @@ export function ProfileShell({
   const router = useRouter();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setMobileMenuOpen(false);
+
+    const sidebar = sidebarRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const firstLink = sidebar?.querySelector<HTMLAnchorElement>(
+      'nav a[href]'
+    );
+
+    function focusFirstLink() {
+      if (
+        sidebar &&
+        firstLink &&
+        getComputedStyle(sidebar).visibility === "visible"
+      ) {
+        firstLink.focus();
+      }
     }
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+
+    focusFirstLink();
+
+    function handleTransitionEnd(event: TransitionEvent) {
+      if (event.target === sidebar) {
+        focusFirstLink();
+      }
+    }
+
+    sidebar?.addEventListener("transitionend", handleTransitionEnd);
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMobileMenu();
+        return;
+      }
+
+      if (event.key !== "Tab" || !sidebar) return;
+
+      const focusable = Array.from(
+        sidebar.querySelectorAll<HTMLElement>(focusableSelector)
+      ).filter((element) => element.getClientRects().length > 0);
+
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      sidebar?.removeEventListener("transitionend", handleTransitionEnd);
+    };
   }, [mobileMenuOpen]);
   const diaryState =
     useSharedState(
@@ -234,10 +297,11 @@ export function ProfileShell({
           type="button"
           className="profile-shell-backdrop"
           aria-label="Fechar menu de navegação"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={closeMobileMenu}
         />
       )}
       <aside
+        ref={sidebarRef}
         id="echo-profile-navigation"
         className={`profile-shell-sidebar${mobileMenuOpen ? " profile-shell-sidebar-open" : ""}`}
         style={{
@@ -406,6 +470,7 @@ export function ProfileShell({
             <button
               type="button"
               className="profile-shell-menu-toggle"
+              ref={menuButtonRef}
               aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
               aria-controls="echo-profile-navigation"
               aria-expanded={mobileMenuOpen}

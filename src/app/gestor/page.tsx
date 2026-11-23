@@ -40,10 +40,23 @@ export default function GestorPage() {
         },
       ]}
     >
-      <DashboardMacroIndicators />
-      <DashboardExecutivo />
-      <DashboardAlertasPriorizados />
-        <AlertFollowupManager />
+      <div className="gestor-fase2-dashboard">
+        <a className="gestor-fase2-alert-shortcut" href="#gestor-alertas-prioritarios">
+          Consultar alertas prioritários
+        </a>
+        <div id="gestor-alertas-prioritarios" className="gestor-fase2-alertas">
+          <DashboardAlertasPriorizados />
+        </div>
+        <div className="gestor-fase2-indicadores">
+          <DashboardMacroIndicators />
+        </div>
+        <div className="gestor-fase2-analises">
+          <DashboardExecutivo />
+        </div>
+        <div className="gestor-fase2-acompanhamento">
+          <AlertFollowupManager />
+        </div>
+      </div>
       <div className="gestor-dashboard-detail-grid">
         <GestorDetailLink
           target="diagnostico"
