@@ -6949,3 +6949,19 @@ textarea[data-guard-invalid="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Echo School 360 - Fase 1.2: largura do seletor de alertas */
+section[aria-labelledby="alert-followup-title"] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+section[aria-labelledby="alert-followup-title"] label {
+  min-width: 0;
+  max-width: 100%;
+}
+section[aria-labelledby="alert-followup-title"] label select {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
