@@ -214,13 +214,13 @@ export default function MessageApprovalsPage() {
       subtitle="Revise, aprove e publique comunicados na página dos responsáveis dentro da plataforma."
       menu={gestorMenu}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 14, marginBottom: 20 }}>
+      <div className="echo-gestor-approvals-metrics">
         <MetricCard label="Aguardando aprovação" value={String(pendingCount)} detail="Mensagens pendentes" />
         <MetricCard label="Aprovadas" value={String(messages.filter((message) => message.status === "APROVADA").length)} detail="Aguardando publicação" />
         <MetricCard label="Concluídas" value={String(messages.filter((message) => message.status === "PUBLICADA NO PORTAL").length)} detail="Comunicados publicados" />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(240px, 0.8fr) minmax(0, 1.6fr)", gap: 18, alignItems: "start" }}>
+      <div className="echo-gestor-approvals-layout">
         <section style={panelStyle}>
           <h2 style={sectionTitleStyle}>Fila de aprovação</h2>
           <p style={mutedStyle}>Selecione uma mensagem para revisar.</p>

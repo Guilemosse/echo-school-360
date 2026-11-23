@@ -44,14 +44,7 @@ export default function GestorPage() {
       <DashboardExecutivo />
       <DashboardAlertasPriorizados />
         <AlertFollowupManager />
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(3,minmax(0,1fr))",
-          gap: 14,
-        }}
-      >
+      <div className="gestor-dashboard-detail-grid">
         <GestorDetailLink
           target="diagnostico"
           ariaLabel="Abrir detalhes do diagnóstico de infraestrutura e desempenho"

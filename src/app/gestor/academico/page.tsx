@@ -18,9 +18,12 @@ export default function Page() {
           marginBottom: 18,
           display: "flex",
           justifyContent: "flex-end",
+          minWidth: 0,
+          maxWidth: "100%",
         }}
       >
         <div
+          className="academic-mobile-actions"
           style={{
             display: "flex",
             gap: 10,
@@ -125,10 +128,9 @@ export default function Page() {
       </div>
 
       <div
+        className="academic-mobile-cards"
         style={{
           display: "grid",
-          gridTemplateColumns:
-            "repeat(2,minmax(0,1fr))",
           gap: 14,
         }}
       >
