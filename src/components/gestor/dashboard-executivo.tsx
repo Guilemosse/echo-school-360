@@ -245,7 +245,7 @@ function AlertChart({
 }
 
 export function DashboardExecutivo() {
-  const [showCharts, setShowCharts] = useState(false);
+  const [showCharts, setShowCharts] = useState(true);
   const [turmas, setTurmas] =
     useState<Turma[]>(
       turmasMock
@@ -666,40 +666,6 @@ export function DashboardExecutivo() {
           </span>
         </div>
 
-        {filteredTurmas.length ===
-        0 ? (
-          <div className="dashboard-empty-state">
-            <strong>
-              Nenhum dado encontrado
-            </strong>
-
-            <p>
-              Ajuste ou limpe os
-              filtros para visualizar
-              os indicadores.
-            </p>
-
-            <button
-              type="button"
-              className="dashboard-clear-filters"
-              onClick={clearFilters}
-            >
-              Limpar filtros
-            </button>
-          </div>
-        ) : (
-          <div className="dashboard-trend-grid">
-            {cards.map(
-              (card) => (
-                <TrendCard
-                  key={card.id}
-                  card={card}
-                />
-              )
-            )}
-          </div>
-        )}
-
         {showCharts && (
           <div
             id="dashboard-occupancy-chart"
@@ -766,6 +732,40 @@ export function DashboardExecutivo() {
                   </div>
                 ))}
               </div>
+            )}
+          </div>
+        )}
+
+        {filteredTurmas.length ===
+        0 ? (
+          <div className="dashboard-empty-state">
+            <strong>
+              Nenhum dado encontrado
+            </strong>
+
+            <p>
+              Ajuste ou limpe os
+              filtros para visualizar
+              os indicadores.
+            </p>
+
+            <button
+              type="button"
+              className="dashboard-clear-filters"
+              onClick={clearFilters}
+            >
+              Limpar filtros
+            </button>
+          </div>
+        ) : (
+          <div className="dashboard-trend-grid">
+            {cards.map(
+              (card) => (
+                <TrendCard
+                  key={card.id}
+                  card={card}
+                />
+              )
             )}
           </div>
         )}
