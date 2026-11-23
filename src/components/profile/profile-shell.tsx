@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { FeatureSearch } from "@/components/profile/feature-search";
 import { usePathname, useRouter } from "next/navigation";
 import { useSharedState } from "@/hooks/use-shared-state";
@@ -69,6 +70,16 @@ export function ProfileShell({
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    }
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobileMenuOpen]);
   const diaryState =
     useSharedState(
       DIARY_STORAGE_KEY,
@@ -218,8 +229,17 @@ export function ProfileShell({
         background: "#f4f7fb",
       }}
     >
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="profile-shell-backdrop"
+          aria-label="Fechar menu de navegação"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
       <aside
-        className="profile-shell-sidebar"
+        id="echo-profile-navigation"
+        className={`profile-shell-sidebar${mobileMenuOpen ? " profile-shell-sidebar-open" : ""}`}
         style={{
           minHeight: "100vh",
           padding: "24px 16px",
@@ -314,6 +334,7 @@ export function ProfileShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
                   style={itemStyle}
                 >
                   <span>{item.icon}</span>
@@ -379,12 +400,21 @@ export function ProfileShell({
         </div>
       </aside>
 
-<section
-          className="profile-shell-main"
-          style={{
-            padding: "38px 42px",
-          }}
-        >
+<section className="profile-shell-main">
+          <div className="profile-shell-mobile-header">
+            <strong>Echo School 360°</strong>
+            <button
+              type="button"
+              className="profile-shell-menu-toggle"
+              aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-controls="echo-profile-navigation"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+            >
+              <span aria-hidden="true">{mobileMenuOpen ? "✕" : "☰"}</span>
+              <span>Menu</span>
+            </button>
+          </div>
           <FeatureSearch menu={menu} pathname={pathname} />
 
           {backFallback && (
