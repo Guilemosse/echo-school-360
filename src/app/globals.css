@@ -7117,3 +7117,179 @@ section[aria-labelledby="alert-followup-title"] label select {
     overscroll-behavior-x: contain;
   }
 }
+
+
+/* ECHO 360 FASE 2.5 - GESTOR DASHBOARD */
+.gestor-fase2-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.gestor-fase2-dashboard > div {
+  min-width: 0;
+}
+
+.gestor-fase2-alert-shortcut {
+  display: none;
+}
+
+.gestor-fase2-alertas {
+  scroll-margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-dashboard {
+    gap: 14px;
+  }
+
+  .gestor-fase2-alert-shortcut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #0f2041;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .gestor-fase2-alert-shortcut:focus-visible {
+    outline: 3px solid #16877c;
+    outline-offset: 3px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-macro-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gestor-fase2-dashboard .dashboard-macro-card {
+    min-height: 0;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .gestor-fase2-dashboard .dashboard-macro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ECHO 360 FASE 2 - PATCH 03.1 - ALERTAS MOBILE */
+@media (max-width: 700px) {
+  .gestor-fase2-alertas .dashboard-alerts-section {
+    margin: 8px 0 12px;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-header {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-header p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-list {
+    gap: 8px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-item {
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-rank {
+    width: 26px;
+    height: 26px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-content strong {
+    margin: 6px 0 4px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-content p {
+    margin: 4px 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-priority {
+    min-height: 22px;
+    padding: 3px 8px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-indicator {
+    margin-top: 6px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-footnote {
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+}
+
+/* ECHO 360 FASE 2 - PATCH 03.2 - TABLET */
+@media (min-width: 701px) and (max-width: 900px) {
+  .profile-shell-layout { display: block !important; min-width: 0; }
+  .profile-shell-main { min-width: 0; padding: 24px 24px !important; }
+  .profile-shell-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 10px 0;
+    color: #0f2041;
+    font-size: 16px;
+  }
+  .profile-shell-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f2041;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .profile-shell-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1002;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    min-height: 0 !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 180ms ease, visibility 180ms ease;
+    box-shadow: 12px 0 30px rgba(15, 32, 65, .12);
+  }
+  .profile-shell-sidebar-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .profile-shell-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    border: 0;
+    background: rgba(15, 32, 65, .38);
+  }
+}
