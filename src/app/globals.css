@@ -6966,3 +6966,22 @@ section[aria-labelledby="alert-followup-title"] label select {
   max-width: 100%;
   box-sizing: border-box;
 }
+
+/* Gestor: layout responsivo da aprovação de mensagens */
+.echo-gestor-approvals-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.echo-gestor-approvals-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr);
+  gap: 18px;
+  align-items: start;
+}
+.echo-gestor-approvals-layout > * { min-width: 0; }
+@media (max-width: 800px) {
+  .echo-gestor-approvals-metrics { grid-template-columns: 1fr; }
+  .echo-gestor-approvals-layout { grid-template-columns: minmax(0, 1fr); }
+}
