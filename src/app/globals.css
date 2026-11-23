@@ -7031,3 +7031,27 @@ section[aria-labelledby="alert-followup-title"] label select {
     flex-wrap: wrap;
   }
 }
+
+/* ECHO-360 MOBILE ACADEMICO FASE 1.4G */
+.academic-mobile-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+  .academic-mobile-actions {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+  }
+
+  .academic-mobile-actions > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .academic-mobile-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
