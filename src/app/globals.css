@@ -7055,3 +7055,65 @@ section[aria-labelledby="alert-followup-title"] label select {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* ECHO-360 FASE 1.5 RESPONSIVIDADE ACADEMICA */
+@media (max-width: 900px) {
+  .cursos-stack,
+  .disciplinas-stack,
+  .matrizes-stack,
+  .turmas-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cursos-panel,
+  .disciplinas-panel,
+  .matrizes-panel,
+  .turmas-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cursos-form,
+  .disciplinas-form,
+  .matrizes-form,
+  .turmas-form {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cursos-form label,
+  .disciplinas-form label,
+  .matrizes-form label,
+  .turmas-form label,
+  .cursos-form input,
+  .disciplinas-form input,
+  .matrizes-form input,
+  .turmas-form input,
+  .cursos-form select,
+  .disciplinas-form select,
+  .matrizes-form select,
+  .turmas-form select,
+  .cursos-form textarea,
+  .disciplinas-form textarea,
+  .matrizes-form textarea,
+  .turmas-search {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .turmas-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+}

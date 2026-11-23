@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { ProfileShell } from "@/components/profile/profile-shell";
-import { alunoMenu } from "@/lib/navigation/aluno";
 
 const moods = [
   { value: "muito-bem", label: "Muito bem", icon: "😊" },
@@ -296,13 +294,7 @@ export function StudentCare() {
   }
 
   return (
-    <ProfileShell
-      roleLabel="Aluno"
-      userName="João Pedro Santos"
-      title="Cuidado estudantil"
-      subtitle="Acompanhe como você está e encontre caminhos para pedir apoio."
-      menu={alunoMenu}
-    >
+    <>
       <div style={{ display: "grid", gap: 18 }}>
         <section style={cardStyle} aria-labelledby="humor-title">
           <h2 id="humor-title" style={{ margin: "0 0 8px", fontSize: 20 }}>
@@ -581,6 +573,6 @@ export function StudentCare() {
           </p>
         </section>
       </div>
-    </ProfileShell>
+    </>
   );
 }

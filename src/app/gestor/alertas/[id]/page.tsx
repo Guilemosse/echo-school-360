@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProfileShell } from "@/components/profile/profile-shell";
-import { gestorMenu } from "@/lib/navigation/gestor";
 import { dashboardAlertsMock } from "@/lib/dashboard/alerts-data";
 import { getAlertEvidence } from "@/lib/dashboard/alert-evidence";
 
@@ -37,14 +35,7 @@ export default async function AlertEvidencePage({
   const detail = getAlertEvidence(alert);
 
   return (
-    <ProfileShell
-      roleLabel="Gestor / Secretaria / Coordenação"
-      userName="Gestor demonstrativo"
-      title="Detalhe e evidências do alerta"
-      subtitle={`Consulta demonstrativa: ${detail.id}`}
-      menu={gestorMenu}
-      metrics={[]}
-    >
+    <>
       <section
         aria-labelledby="alert-evidence-title"
         style={{
@@ -53,6 +44,10 @@ export default async function AlertEvidencePage({
           borderRadius: 16,
           padding: 24,
           display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          minWidth: 0,
+          maxWidth: "100%",
+          boxSizing: "border-box",
           gap: 18,
           color: "#17253d",
         }}
@@ -87,6 +82,9 @@ export default async function AlertEvidencePage({
           <div
             style={{
               display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr)",
+              minWidth: 0,
+              maxWidth: "100%",
               gap: 12,
             }}
           >
@@ -98,6 +96,10 @@ export default async function AlertEvidencePage({
                   border: "1px solid #dbe3ef",
                   borderRadius: 10,
                   background: "#f8fafc",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  boxSizing: "border-box",
+                  overflowWrap: "anywhere",
                 }}
               >
                 <h4 style={{ margin: "0 0 8px" }}>
@@ -140,6 +142,6 @@ export default async function AlertEvidencePage({
           </p>
         </section>
       </section>
-    </ProfileShell>
+    </>
   );
 }
