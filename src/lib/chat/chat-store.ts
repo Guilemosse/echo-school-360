@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import {
   CHAT_MAX_LENGTH,
   type ChatMessage,
@@ -245,15 +245,14 @@ export function markThreadRead(threadId: string, viewer: ChatRole): void {
   }
 }
 export function useUnreadCount(threadId: string, viewer: ChatRole): number {
-  // O evento local de leitura também precisa invalidar a contagem.
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    const unsubscribe = subscribe(() => setRevision((value) => value + 1));
-    queueMicrotask(() => setRevision((value) => value + 1));
-    return unsubscribe;
-  }, []);
-  void revision;
-  if (typeof window === "undefined") return 0;
-  const seen = new Set(readMarkers()[`${viewer}:${threadId}`] ?? []);
-  return (readStore()[threadId] ?? []).filter((m) => m.from !== viewer && !seen.has(m.id)).length;
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const seen = new Set(readMarkers()[`${viewer}:${threadId}`] ?? []);
+      return (readStore()[threadId] ?? EMPTY).filter(
+        (message) => message.from !== viewer && !seen.has(message.id)
+      ).length;
+    },
+    () => 0
+  );
 }
