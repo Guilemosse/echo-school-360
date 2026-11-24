@@ -11,7 +11,7 @@
     "test:graficos-academicos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/student-charts-380-381.test.mjs"
   },
   "dependencies": {
-    "next": "16.3.6",
+    "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "react": "19.2.8",
     "react-dom": "19.2.8"
