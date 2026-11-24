@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AcademicBackLink } from "@/components/academico/academic-back-link";
 
 import {
   EmentasManager,
@@ -21,23 +21,7 @@ export default function EmentasPage() {
       subtitle="Cadastre e valide ementas vinculadas às disciplinas."
       menu={gestorMenu}
     >
-      <div
-        style={{
-          marginBottom: 18,
-        }}
-      >
-        <Link
-          href="/gestor/academico"
-          className="turmas-button secondary"
-          style={{
-            display: "inline-grid",
-            placeItems: "center",
-            textDecoration: "none",
-          }}
-        >
-          ← Gestão Acadêmica
-        </Link>
-      </div>
+      <AcademicBackLink />
 
       <EmentasManager />
     </ProfileShell>

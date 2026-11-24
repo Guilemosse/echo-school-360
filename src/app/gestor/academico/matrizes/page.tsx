@@ -1,3 +1,5 @@
+import { AcademicBackLink } from "@/components/academico/academic-back-link";
+
 import {
   MatrizesManager,
 } from "@/components/academico/matrizes-manager";
@@ -19,6 +21,8 @@ export default function MatrizesPage() {
       subtitle="Organize cursos, etapas, disciplinas e cargas horárias em uma estrutura curricular integrada."
       menu={gestorMenu}
     >
+      <AcademicBackLink />
+
       <MatrizesManager />
     </ProfileShell>
   );
