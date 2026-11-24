@@ -74,10 +74,6 @@ export function ChatPanel({ viewer, studentName, onClose, channel }: Props) {
   }, [messages.length]);
 
   useEffect(() => {
-    markThreadRead(threadId, viewer);
-  }, [messages, threadId, viewer]);
-
-  useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
