@@ -10,9 +10,10 @@ import { getChatTriggers } from "@/lib/chat/chat-triggers";
 type Props = {
   viewer: ChatRole;
   studentName: string;
+  floating?: boolean;
 };
 
-export function ChatLauncher({ viewer, studentName }: Props) {
+export function ChatLauncher({ viewer, studentName, floating = false }: Props) {
   const [open, setOpen] = useState(false);
   const count = useThread(threadIdForStudent(studentName)).length;
   const close = useCallback(() => setOpen(false), []);
@@ -29,11 +30,13 @@ export function ChatLauncher({ viewer, studentName }: Props) {
     <>
       <button
         type="button"
-        className="chat-open-button"
+        className={floating ? "chat-open-button chat-floating-button" : "chat-open-button"}
+        aria-label={label}
+        aria-expanded={open}
         title={trigger?.description}
         onClick={() => setOpen(true)}
       >
-        {label}
+        {floating ? <span aria-hidden="true" className="chat-floating-icon">💬</span> : label}
       </button>
 
       {open && (

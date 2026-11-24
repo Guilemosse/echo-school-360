@@ -3,11 +3,7 @@
 import { QuickReplyPicker } from "@/components/chat/quick-reply-picker";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  markThreadRead,
-  sendMessage,
-  useThread,
-} from "@/lib/chat/chat-store";
+import { markThreadRead, sendMessage, useThread } from "@/lib/chat/chat-store";
 import {
   CHAT_TOPICS,
   getChatMessageTemplates,
@@ -18,6 +14,8 @@ import {
   CHAT_MAX_LENGTH,
   CHAT_TEACHER_NAME,
   threadIdForStudent,
+  threadIdForChannel,
+  type ChatChannel,
   type ChatRole,
 } from "@/lib/chat/chat-config";
 
@@ -25,6 +23,7 @@ type Props = {
   viewer: ChatRole;
   studentName: string;
   onClose: () => void;
+  channel?: ChatChannel;
 };
 
 function formatDate(iso: string) {
@@ -36,8 +35,8 @@ function formatDate(iso: string) {
   });
 }
 
-export function ChatPanel({ viewer, studentName, onClose }: Props) {
-  const threadId = threadIdForStudent(studentName);
+export function ChatPanel({ viewer, studentName, onClose, channel }: Props) {
+  const threadId = channel ? threadIdForChannel(channel, studentName) : threadIdForStudent(studentName);
   const messages = useThread(threadId);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -50,20 +49,24 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
     : [];
 
   const author =
-    viewer === "professor" ? CHAT_TEACHER_NAME : CHAT_GUARDIAN_NAME;
+    viewer === "gestor" ? "Gestão escolar" : viewer === "professor" ? CHAT_TEACHER_NAME : CHAT_GUARDIAN_NAME;
 
-  const kicker =
+  const kicker = channel ? "CHAT ESCOLAR · DEMONSTRAÇÃO" :
     viewer === "professor"
       ? "COMUNICAÇÃO COM O RESPONSÁVEL"
       : "CONTATO COM A ESCOLA";
-  const heading =
+  const heading = channel === "gestor-professor" ? "Gestor ↔ Professor" : channel === "gestor-responsavel" ? "Gestor ↔ Responsável" : channel === "professor-responsavel" ? "Professor ↔ Responsável" :
     viewer === "professor"
       ? `Responsável de ${studentName}`
       : `Professor · ${CHAT_TEACHER_NAME}`;
-  const subheading =
+  const subheading = channel ? "Mensagens demonstrativas salvas somente neste navegador; não são entregues a outros usuários." :
     viewer === "professor"
-      ? "As mensagens ficam salvas e o responsável pode responder depois."
-      : `Assunto: acompanhamento de ${studentName}. O professor responde assim que possível.`;
+      ? "Demonstração: mensagens salvas apenas neste navegador, sem envio ao responsável."
+      : `Assunto: acompanhamento de ${studentName}. Demonstração: mensagens locais, sem envio ao professor.`;
+
+  useEffect(() => {
+    markThreadRead(threadId, viewer);
+  }, [threadId, viewer, messages]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -165,7 +168,7 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
         </div>
 
         <div className="border-t border-[var(--echo-border)] bg-white px-4 py-2.5">
-          <button
+          {viewer !== "gestor" && <button
             type="button"
             className="rounded-lg border border-[var(--echo-border)] bg-white px-3 py-2 text-xs font-bold text-[var(--echo-primary-light)] hover:bg-[var(--echo-bg)]"
             aria-expanded={quickMessagesOpen}
@@ -173,9 +176,9 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
             onClick={() => setQuickMessagesOpen((previous) => !previous)}
           >
             Mensagem rápida {quickMessagesOpen ? "▴" : "▾"}
-          </button>
+          </button>}
 
-          {quickMessagesOpen && (
+          {viewer !== "gestor" && quickMessagesOpen && (
             <div id="chat-quick-messages" className="mt-3 grid max-h-44 gap-2 overflow-y-auto">
               <label htmlFor="chat-topic" className="text-xs font-bold text-[var(--echo-text)]">
                 Tema da mensagem
@@ -214,11 +217,11 @@ export function ChatPanel({ viewer, studentName, onClose }: Props) {
           )}
         </div>
 
-        <QuickReplyPicker
+        {viewer !== "gestor" && <QuickReplyPicker
         viewer={viewer}
         studentName={studentName}
         onSelect={applyTemplate}
-      />
+      />}
       <form
           className="chat-form"
           onSubmit={(event) => {

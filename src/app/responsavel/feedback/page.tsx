@@ -52,6 +52,7 @@ export default function Page() {
         <ChatLauncher
           viewer="responsavel"
           studentName={estudante.name}
+          floating
         />
       )}
     </>

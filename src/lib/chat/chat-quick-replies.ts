@@ -13,7 +13,7 @@ export type QuickCategory = {
 
 // "{aluno}" é substituído pelo nome do aluno. O texto vai para o campo de
 // mensagem e pode ser editado antes do envio (ex.: para informar data e horário).
-export const QUICK_MESSAGES: Record<ChatRole, QuickCategory[]> = {
+export const QUICK_MESSAGES: Partial<Record<ChatRole, QuickCategory[]>> = {
   professor: [
     {
       id: "alertar",

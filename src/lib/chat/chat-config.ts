@@ -1,4 +1,4 @@
-export type ChatRole = "professor" | "responsavel";
+export type ChatRole = "gestor" | "professor" | "responsavel";
 
 export type ChatMessage = {
   id: string;
@@ -26,6 +26,11 @@ function slugify(value: string) {
 }
 
 // Uma conversa por aluno: professor e responsável compartilham o mesmo threadId.
+export type ChatChannel = "professor-responsavel" | "gestor-professor" | "gestor-responsavel";
+export function threadIdForChannel(channel: ChatChannel, studentName: string) {
+  return `${channel}-${slugify(studentName)}`;
+}
+
 export function threadIdForStudent(studentName: string) {
   return `aluno-${slugify(studentName)}`;
 }

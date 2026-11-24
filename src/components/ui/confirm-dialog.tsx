@@ -52,7 +52,7 @@ export function ConfirmDialog({
         alignItems: "center",
         justifyContent: "center",
         padding: 20,
-        background: "rgba(15, 23, 42, 0.55)",
+        background: "rgba(11, 31, 42, 0.65)",
       }}
     >
       <section
@@ -62,12 +62,12 @@ export function ConfirmDialog({
         aria-describedby="confirm-dialog-message"
         style={{
           width: "100%",
-          maxWidth: 440,
+          maxWidth: 460,
           padding: 24,
-          borderRadius: 14,
-          background: "#FFFFFF",
-          color: "#172033",
-          boxShadow: "0 20px 60px rgba(0, 0, 0, 0.25)",
+          borderRadius: 24,
+          background: "var(--echo-v2-surface, #ffffff)",
+          color: "var(--echo-v2-ink, #1d3341)",
+          boxShadow: "0 28px 80px rgba(9, 32, 43, 0.28)",
         }}
       >
         <h2
@@ -81,7 +81,7 @@ export function ConfirmDialog({
           id="confirm-dialog-message"
           style={{
             margin: "0 0 24px",
-            color: "#475467",
+            color: "var(--echo-v2-muted, #586d77)",
             fontSize: 14,
             lineHeight: 1.6,
           }}
@@ -102,10 +102,10 @@ export function ConfirmDialog({
             onClick={onCancel}
             style={{
               padding: "10px 16px",
-              border: "1px solid #D0D5DD",
-              borderRadius: 8,
+              border: "1px solid var(--echo-v2-border, #dce7e7)",
+              borderRadius: 12,
               background: "#FFFFFF",
-              color: "#344054",
+              color: "var(--echo-v2-ink, #1d3341)",
               cursor: "pointer",
             }}
           >
@@ -118,8 +118,8 @@ export function ConfirmDialog({
             style={{
               padding: "10px 16px",
               border: "1px solid transparent",
-              borderRadius: 8,
-              background: variant === "danger" ? "#B42318" : "#175CD3",
+              borderRadius: 12,
+              background: variant === "danger" ? "#B42318" : "var(--echo-v2-teal, #237c80)",
               color: "#FFFFFF",
               fontWeight: 600,
               cursor: "pointer",

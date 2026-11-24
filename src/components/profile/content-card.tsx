@@ -1,3 +1,5 @@
+import styles from "./content-card.module.css";
+
 type ContentCardProps = {
   title: string;
   description: string;
@@ -12,54 +14,22 @@ export function ContentCard({
   children,
 }: ContentCardProps) {
   return (
-    <article
-      style={{
-        padding: 20,
-        border: "1px solid #e0e6ee",
-        borderRadius: 12,
-        background: "#fff",
-      }}
-    >
+    <article className={styles.card}>
       {status && (
-        <span
-          style={{
-            display: "inline-block",
-            marginBottom: 12,
-            padding: "5px 8px",
-            borderRadius: 20,
-            background: "#eef7f3",
-            color: "#36765f",
-            fontSize: 9,
-            fontWeight: 800,
-          }}
-        >
+        <span className={styles.status}>
           {status}
         </span>
       )}
 
-      <h3
-        style={{
-          margin: "0 0 8px",
-          color: "#14284c",
-          fontSize: 15,
-        }}
-      >
-        {title}
-      </h3>
+      <h3 className={styles.title}>{title}</h3>
 
-      <p
-        style={{
-          margin: 0,
-          color: "#718096",
-          fontSize: 12,
-          lineHeight: 1.6,
-        }}
-      >
+      <p className={styles.description}>
         {description}
       </p>
-    {children && (
-      <div style={{marginTop: 14}}>{children}</div>
-    )}
+
+      {children && (
+        <div className={styles.content}>{children}</div>
+      )}
     </article>
   );
 }
