@@ -23,7 +23,7 @@ export default function Page() {
       {!estudante ? (
         <ContentCard title="Nenhum estudante vinculado" description="Não há dados individuais disponíveis para este perfil demonstrativo." status="SEM VÍNCULO" />
       ) : (
-        <div style={{ display: "grid", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20 }}>
           <section aria-label="Registros individuais de demonstração">
             <h2>Registros individuais — demonstração</h2>
             {correspondeAoDemo ? (

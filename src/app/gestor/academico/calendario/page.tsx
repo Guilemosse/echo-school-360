@@ -1,3 +1,4 @@
+import { AcademicBackLink } from "@/components/academico/academic-back-link";
 import {
   AcademicCalendar,
 } from "@/components/gestor/academic-calendar";
@@ -23,6 +24,7 @@ export default function AcademicCalendarPage() {
       subtitle="Visão administrativa das aulas, turmas, disciplinas e horários."
       menu={gestorMenu}
     >
+      <AcademicBackLink />
       <AcademicRemanejamentoSimulator />
       <AcademicCalendar />
     </ProfileShell>

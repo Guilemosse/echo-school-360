@@ -131,10 +131,7 @@ function GradeChart({ points }: {
                 r="5"
                 className="student-chart-point grade"
               >
-                <title>
-                  {point.title} · {point.subject}: {formatGrade(point.grade)} /{" "}
-                  {formatGrade(point.maxScore)} · {formatDate(point.date)}
-                </title>
+                <title>{`${point.title} · ${point.subject}: ${formatGrade(point.grade)} / ${formatGrade(point.maxScore)} · ${formatDate(point.date)}`}</title>
               </circle>
               {(points.length <= 6 ||
                 index === 0 ||
@@ -230,9 +227,7 @@ function AttendanceChart({ points }: {
                   point.status === "Presente" ? "present" : "not-present"
                 }`}
               >
-                <title>
-                  {formatDate(point.date)} · {point.status}
-                </title>
+                <title>{`${formatDate(point.date)} · ${point.status}`}</title>
               </circle>
               {(points.length <= 6 ||
                 index === 0 ||

@@ -1,11 +1,9 @@
-import { AlertFollowupManager } from "@/components/gestor/alert-followup-manager";
 import { ProfileShell } from "@/components/profile/profile-shell";
 import { ContentCard } from "@/components/profile/content-card";
 import { GestorDetailLink } from "@/components/gestor/gestor-detail-link";
 import { gestorMenu } from "@/lib/navigation/gestor";
 import { DashboardExecutivo } from "@/components/gestor/dashboard-executivo";
 import { DashboardMacroIndicators } from "@/components/dashboard/dashboard-macro-indicators";
-import { DashboardAlertasPriorizados } from "@/components/gestor/dashboard-alertas-priorizados";
 
 
 
@@ -17,41 +15,17 @@ export default function GestorPage() {
       title="Dashboard Executivo"
       subtitle="Visão integrada da rede educacional."
       menu={gestorMenu}
-      metrics={[
-        {
-          label: "Escolas",
-          value: "127",
-          description: "Unidades monitoradas",
-        },
-        {
-          label: "Alunos",
-          value: "45.832",
-          description: "Matrículas ativas",
-        },
-        {
-          label: "Alertas",
-          value: "18",
-          description: "4 em situação crítica",
-        },
-        {
-          label: "Frequência",
-          value: "91%",
-          description: "Média da rede",
-        },
-      ]}
+
     >
-      <DashboardMacroIndicators />
-      <DashboardExecutivo />
-      <DashboardAlertasPriorizados />
-        <AlertFollowupManager />
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(3,minmax(0,1fr))",
-          gap: 14,
-        }}
-      >
+      <div className="gestor-fase2-dashboard">
+        <div className="gestor-fase2-indicadores">
+          <DashboardMacroIndicators />
+        </div>
+        <div className="gestor-fase2-analises">
+          <DashboardExecutivo />
+        </div>
+      </div>
+      <div className="gestor-dashboard-detail-grid">
         <GestorDetailLink
           target="diagnostico"
           ariaLabel="Abrir detalhes do diagnóstico de infraestrutura e desempenho"

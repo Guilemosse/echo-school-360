@@ -12,6 +12,7 @@ import { getUnreadMessages } from "@/lib/chat/chat-notifications";
 // readStore/sendMessage mantendo as mesmas assinaturas.
 const STORAGE_KEY = "echo-school-360:chat:v1";
 const READ_STORAGE_KEY = "echo-school-360:chat-read:v1";
+const READ_KEY = "echo-school-360:chat:read:v1";
 
 type Store = Record<string, ChatMessage[]>;
 type ReadReceipts = Record<string, Partial<Record<ChatRole, string>>>;
@@ -28,7 +29,7 @@ function isMessage(value: unknown): value is ChatMessage {
   return (
     typeof m.id === "string" &&
     typeof m.threadId === "string" &&
-    (m.from === "professor" || m.from === "responsavel") &&
+    (m.from === "gestor" || m.from === "professor" || m.from === "responsavel") &&
     typeof m.author === "string" &&
     typeof m.text === "string" &&
     typeof m.sentAt === "string"
@@ -118,7 +119,8 @@ function subscribe(listener: () => void) {
     if (
       event.key === null ||
       event.key === STORAGE_KEY ||
-      event.key === READ_STORAGE_KEY
+      event.key === READ_STORAGE_KEY ||
+      event.key === READ_KEY
     ) {
       listener();
     }
@@ -160,38 +162,7 @@ export function useUnreadMessageCount(
   );
 }
 
-export function markThreadRead(
-  threadId: string,
-  viewer: ChatRole
-): boolean {
-  const messages = readStore()[threadId] ?? EMPTY;
-  const lastMessage = messages[messages.length - 1];
 
-  if (!lastMessage) return true;
-
-  const receipts = readReceipts();
-  if (receipts[threadId]?.[viewer] === lastMessage.id) {
-    return true;
-  }
-
-  try {
-    window.localStorage.setItem(
-      READ_STORAGE_KEY,
-      JSON.stringify({
-        ...receipts,
-        [threadId]: {
-          ...receipts[threadId],
-          [viewer]: lastMessage.id,
-        },
-      })
-    );
-  } catch {
-    return false;
-  }
-
-  emit();
-  return true;
-}
 
 function newId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -232,4 +203,56 @@ export function sendMessage(input: {
 
   emit();
   return true;
+}
+
+// Marcadores locais de leitura por perfil e conversa (demonstração).
+type ReadMarkers = Record<string, string[]>;
+function readMarkers(): ReadMarkers {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(READ_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every((item: unknown) => typeof item === "string")));
+  } catch { return {}; }
+}
+export function markThreadRead(threadId: string, viewer: ChatRole): void {
+  if (typeof window === "undefined") return;
+  const messages = readStore()[threadId] ?? EMPTY;
+  const key = `${viewer}:${threadId}`;
+  const ids = messages.filter((message) => message.from !== viewer).map((message) => message.id);
+  const lastMessage = messages[messages.length - 1];
+  const currentMarkers = readMarkers();
+  const currentReceipts = readReceipts();
+
+  try {
+    window.localStorage.setItem(
+      READ_KEY,
+      JSON.stringify({ ...currentMarkers, [key]: ids })
+    );
+    if (lastMessage) {
+      window.localStorage.setItem(
+        READ_STORAGE_KEY,
+        JSON.stringify({
+          ...currentReceipts,
+          [threadId]: { ...currentReceipts[threadId], [viewer]: lastMessage.id },
+        })
+      );
+    }
+    emit();
+  } catch {
+    // Armazenamento indisponível.
+  }
+}
+export function useUnreadCount(threadId: string, viewer: ChatRole): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const seen = new Set(readMarkers()[`${viewer}:${threadId}`] ?? []);
+      return (readStore()[threadId] ?? EMPTY).filter(
+        (message) => message.from !== viewer && !seen.has(message.id)
+      ).length;
+    },
+    () => 0
+  );
 }

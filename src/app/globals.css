@@ -27,6 +27,7 @@ body {
   background: var(--echo-bg);
   color: var(--echo-text);
   font-family:
+    var(--font-geist-sans),
     Arial,
     Helvetica,
     sans-serif;
@@ -6868,5 +6869,1497 @@ textarea[data-guard-invalid="true"] {
 
   .dashboard-occupancy-chart {
     padding: 15px;
+  }
+}
+
+/* Echo School 360 - Navegacao responsiva compartilhada */
+.profile-shell-mobile-header,
+.profile-shell-backdrop { display: none; }
+
+@media (max-width: 700px) {
+  .profile-shell-layout { display: block !important; min-width: 0; }
+  .profile-shell-main { min-width: 0; padding: 20px 16px !important; }
+  .profile-shell-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 10px 0;
+    color: #0f2041;
+    font-size: 16px;
+  }
+  .profile-shell-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f2041;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .profile-shell-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1002;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    min-height: 0 !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 180ms ease, visibility 180ms ease;
+    box-shadow: 12px 0 30px rgba(15, 32, 65, .12);
+  }
+  .profile-shell-sidebar-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .profile-shell-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    border: 0;
+    background: rgba(15, 32, 65, .38);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-shell-sidebar { transition: none; }
+}
+
+/* Echo School 360 - Grade responsiva dos detalhes do Gestor */
+.gestor-dashboard-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .gestor-dashboard-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .gestor-dashboard-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Echo School 360 - Fase 1.2: largura do seletor de alertas */
+section[aria-labelledby="alert-followup-title"] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+section[aria-labelledby="alert-followup-title"] label {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+section[aria-labelledby="alert-followup-title"] label select {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Gestor: layout responsivo da aprovação de mensagens */
+.echo-gestor-approvals-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.echo-gestor-approvals-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr);
+  gap: 18px;
+  align-items: start;
+}
+.echo-gestor-approvals-layout > * { min-width: 0; }
+@media (max-width: 800px) {
+  .echo-gestor-approvals-metrics { grid-template-columns: 1fr; }
+  .echo-gestor-approvals-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ECHO-360 MOBILE TURMAS FASE 1.4E */
+@media (max-width: 700px) {
+  .turmas-stack {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .turmas-stack > .turmas-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .turmas-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .turmas-form > label,
+  .turmas-form input,
+  .turmas-form select,
+  .turmas-search {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .turmas-table-wrap {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .turmas-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .turmas-form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ECHO-360 MOBILE ACADEMICO FASE 1.4G */
+.academic-mobile-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+  .academic-mobile-actions {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+  }
+
+  .academic-mobile-actions > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .academic-mobile-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ECHO-360 FASE 1.5 RESPONSIVIDADE ACADEMICA */
+@media (max-width: 900px) {
+  .cursos-stack,
+  .disciplinas-stack,
+  .matrizes-stack,
+  .turmas-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cursos-panel,
+  .disciplinas-panel,
+  .matrizes-panel,
+  .turmas-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cursos-form,
+  .disciplinas-form,
+  .matrizes-form,
+  .turmas-form {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cursos-form label,
+  .disciplinas-form label,
+  .matrizes-form label,
+  .turmas-form label,
+  .cursos-form input,
+  .disciplinas-form input,
+  .matrizes-form input,
+  .turmas-form input,
+  .cursos-form select,
+  .disciplinas-form select,
+  .matrizes-form select,
+  .turmas-form select,
+  .cursos-form textarea,
+  .disciplinas-form textarea,
+  .matrizes-form textarea,
+  .turmas-search {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .turmas-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+}
+
+
+/* ECHO 360 FASE 2.5 - GESTOR DASHBOARD */
+.gestor-fase2-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.gestor-fase2-dashboard > div {
+  min-width: 0;
+}
+
+.gestor-fase2-alert-shortcut {
+  display: none;
+}
+
+.gestor-fase2-alertas {
+  scroll-margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-dashboard {
+    gap: 14px;
+  }
+
+  .gestor-fase2-alert-shortcut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #0f2041;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .gestor-fase2-alert-shortcut:focus-visible {
+    outline: 3px solid #16877c;
+    outline-offset: 3px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-macro-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gestor-fase2-dashboard .dashboard-macro-card {
+    min-height: 0;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .gestor-fase2-dashboard .dashboard-macro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ECHO 360 FASE 2 - PATCH 03.1 - ALERTAS MOBILE */
+@media (max-width: 700px) {
+  .gestor-fase2-alertas .dashboard-alerts-section {
+    margin: 8px 0 12px;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-header {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-header p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-list {
+    gap: 8px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-item {
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-rank {
+    width: 26px;
+    height: 26px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-content strong {
+    margin: 6px 0 4px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-content p {
+    margin: 4px 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-priority {
+    min-height: 22px;
+    padding: 3px 8px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-indicator {
+    margin-top: 6px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-footnote {
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+}
+
+/* ECHO 360 FASE 2 - PATCH 03.2 - TABLET */
+@media (min-width: 701px) and (max-width: 900px) {
+  .profile-shell-layout { display: block !important; min-width: 0; }
+  .profile-shell-main { min-width: 0; padding: 24px 24px !important; }
+  .profile-shell-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 10px 0;
+    color: #0f2041;
+    font-size: 16px;
+  }
+  .profile-shell-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f2041;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .profile-shell-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1002;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    min-height: 0 !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 180ms ease, visibility 180ms ease;
+    box-shadow: 12px 0 30px rgba(15, 32, 65, .12);
+  }
+  .profile-shell-sidebar-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .profile-shell-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    border: 0;
+    background: rgba(15, 32, 65, .38);
+  }
+}
+
+
+/* ECHO 360 - FASE 3 - DESIGN SYSTEM V2 */
+:root {
+  --echo-v2-canvas: #f3f6f7;
+  --echo-v2-surface: #ffffff;
+  --echo-v2-ink: #1d3341;
+  --echo-v2-muted: #586d77;
+  --echo-v2-border: #dce7e7;
+  --echo-v2-sidebar: #112d3c;
+  --echo-v2-teal: #237c80;
+  --echo-v2-mint: #b8e9dd;
+  --echo-v2-purple: #7379ad;
+  --echo-v2-radius-sm: 12px;
+  --echo-v2-radius-md: 18px;
+  --echo-v2-radius-lg: 24px;
+  --echo-v2-shadow: 0 14px 38px rgba(24, 55, 66, 0.055);
+  --echo-v2-focus: #237c80;
+}
+
+.echo-v2-surface {
+  min-width: 0;
+  background: var(--echo-v2-surface);
+  color: var(--echo-v2-ink);
+  border: 1px solid var(--echo-v2-border);
+  border-radius: var(--echo-v2-radius-md);
+  box-shadow: var(--echo-v2-shadow);
+}
+
+.echo-v2-focusable:focus-visible {
+  outline: 3px solid var(--echo-v2-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .echo-v2-surface,
+  .echo-v2-focusable {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ECHO 360 - FASE 3 - PATCH 03A - GESTOR PREMIUM */
+.gestor-fase2-dashboard {
+  gap: 26px;
+}
+
+.gestor-fase2-dashboard > div {
+  min-width: 0;
+}
+
+.gestor-fase2-alertas .dashboard-alerts-section {
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 24px;
+  background: var(--echo-v2-surface, #ffffff);
+  box-shadow: var(--echo-v2-shadow, 0 14px 38px rgba(24,55,66,.055));
+}
+
+.gestor-fase2-alertas .dashboard-alerts-eyebrow,
+.gestor-fase2-dashboard .dashboard-section-kicker,
+.gestor-fase2-dashboard .turmas-kicker {
+  color: var(--echo-v2-teal, #237c80);
+  letter-spacing: .11em;
+  font-weight: 800;
+}
+
+.gestor-fase2-alertas .dashboard-alert-item {
+  border-radius: 16px;
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.gestor-fase2-dashboard .dashboard-macro-card,
+.gestor-fase2-dashboard .dashboard-trend-card {
+  min-width: 0;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 20px;
+  background: var(--echo-v2-surface, #ffffff);
+  box-shadow: 0 8px 28px rgba(24,55,66,.045);
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.gestor-fase2-dashboard .dashboard-macro-value,
+.gestor-fase2-dashboard .dashboard-trend-value {
+  color: var(--echo-v2-ink, #1d3341);
+  letter-spacing: -.035em;
+}
+
+.gestor-fase2-dashboard .dashboard-filter-panel,
+.gestor-fase2-dashboard .dashboard-trend-section,
+.gestor-fase2-dashboard .dashboard-occupancy-chart {
+  border-radius: 22px;
+}
+
+.gestor-fase2-dashboard .dashboard-filter-panel {
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  background: var(--echo-v2-surface, #ffffff);
+  box-shadow: 0 8px 28px rgba(24,55,66,.04);
+}
+
+.gestor-fase2-dashboard .dashboard-section-heading h2,
+.gestor-fase2-dashboard .dashboard-filter-heading h2,
+.gestor-fase2-alertas .dashboard-alerts-header h2 {
+  color: var(--echo-v2-ink, #1d3341);
+  letter-spacing: -.025em;
+}
+
+.gestor-fase2-dashboard .dashboard-alert-chart {
+  border-radius: 18px;
+}
+
+.gestor-fase2-dashboard .dashboard-macro-card-link:focus-visible,
+.gestor-fase2-dashboard .dashboard-clear-filters:focus-visible,
+.gestor-fase2-alertas a:focus-visible {
+  outline: 3px solid var(--echo-v2-focus, #237c80);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gestor-fase2-dashboard .dashboard-macro-card-link:hover .dashboard-macro-card,
+  .gestor-fase2-dashboard .dashboard-trend-card:hover,
+  .gestor-fase2-alertas .dashboard-alert-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(24,55,66,.10);
+  }
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-dashboard {
+    gap: 18px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alerts-section {
+    border-radius: 16px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-macro-card,
+  .gestor-fase2-dashboard .dashboard-trend-card,
+  .gestor-fase2-dashboard .dashboard-filter-panel {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestor-fase2-dashboard .dashboard-macro-card,
+  .gestor-fase2-dashboard .dashboard-trend-card,
+  .gestor-fase2-alertas .dashboard-alert-item {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ECHO 360 - FASE 3 - PATCH 03B.1 - ALERTAS PREMIUM */
+
+.gestor-fase2-alertas .dashboard-alert-item {
+  padding: 18px 20px;
+  gap: 14px;
+  align-items: center;
+  min-height: 0;
+}
+
+.gestor-fase2-alertas .dashboard-alert-content {
+  min-width: 0;
+}
+
+.gestor-fase2-alertas .dashboard-alert-content strong {
+  color: var(--echo-v2-ink, #1d3341);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.gestor-fase2-alertas .dashboard-alert-content p {
+  color: var(--echo-v2-muted, #586d77);
+  line-height: 1.55;
+}
+
+.gestor-fase2-alertas .dashboard-alert-rank {
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.gestor-fase2-alertas .dashboard-alert-indicator {
+  min-width: 120px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--echo-v2-canvas, #f3f6f7);
+}
+
+.gestor-fase2-alertas .dashboard-alert-indicator strong {
+  color: var(--echo-v2-ink, #1d3341);
+  overflow-wrap: anywhere;
+}
+
+.gestor-fase2-alertas .dashboard-alert-item a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 10px;
+  background: #fff;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .gestor-fase2-alertas .dashboard-alert-item {
+    align-items: start;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-indicator {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-alertas .dashboard-alert-item {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-item a {
+    white-space: normal;
+  }
+}
+
+/* ECHO 360 - FASE 3 - PATCH 03B.2 - INDICADOR COMPACTO */
+
+.gestor-fase2-alertas .dashboard-alert-indicator {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: auto;
+  padding: 8px 12px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  background: var(--echo-v2-canvas, #f3f6f7);
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 12px;
+}
+
+.gestor-fase2-alertas .dashboard-alert-indicator strong {
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-alertas .dashboard-alert-indicator {
+    margin-left: 0;
+    align-items: flex-start;
+  }
+
+  .gestor-fase2-alertas .dashboard-alert-indicator strong {
+    text-align: left;
+  }
+}
+
+/* ECHO 360 - FASE 3 - PATCH 03C.4 - KPIS COMPACTOS */
+
+.gestor-fase2-indicadores .dashboard-section-heading {
+  margin-bottom: 12px;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-grid {
+  gap: 10px;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-card {
+  min-height: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-card-top {
+  gap: 8px;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-value {
+  margin: 6px 0 2px;
+  font-size: clamp(22px, 2vw, 27px);
+  line-height: 1.15;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-description {
+  min-height: 0;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-trend {
+  margin-top: 5px;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-link {
+  margin-top: 5px;
+}
+
+.gestor-fase2-indicadores .dashboard-macro-status {
+  padding: 4px 7px;
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-indicadores .dashboard-macro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gestor-fase2-indicadores .dashboard-macro-card {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestor-fase2-indicadores .dashboard-macro-card {
+    transition: none;
+  }
+}
+
+/* ECHO 360 - FASE 3 - PATCH 3D.1C.1 */
+
+.gestor-fase2-dashboard .dashboard-filter-grid select {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 12px;
+  background-color: var(--echo-v2-surface, #ffffff);
+  color: var(--echo-v2-ink, #1d3341);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.gestor-fase2-dashboard .dashboard-filter-grid label {
+  gap: 8px;
+  color: var(--echo-v2-muted, #586d77);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gestor-fase2-dashboard .dashboard-filter-grid select:focus-visible {
+  border-color: var(--echo-v2-teal, #237c80);
+  outline: 3px solid rgba(35, 124, 128, .18);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.gestor-fase2-dashboard .dashboard-filter-grid select:disabled {
+  background-color: #f1f5f6;
+  color: #73858e;
+  cursor: not-allowed;
+}
+
+.gestor-fase2-dashboard .dashboard-clear-filters {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+
+.gestor-fase2-dashboard .dashboard-clear-filters:not(:disabled):hover {
+  border-color: var(--echo-v2-teal, #237c80);
+}
+
+.gestor-fase2-dashboard .dashboard-clear-filters:focus-visible {
+  outline: 3px solid var(--echo-v2-focus, #237c80);
+  outline-offset: 3px;
+}
+
+.gestor-fase2-dashboard .dashboard-clear-filters:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-dashboard .dashboard-filter-grid select {
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  .gestor-fase2-dashboard .dashboard-clear-filters {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestor-fase2-dashboard .dashboard-filter-grid select,
+  .gestor-fase2-dashboard .dashboard-clear-filters {
+    transition: none;
+  }
+}
+
+/* ECHO 360 - PATCH 3D.1C.2 - ACADEMICO */
+
+:is(
+  .turmas-panel,
+  .disciplinas-panel,
+  .cursos-panel,
+  .matrizes-panel
+) {
+  border-color: var(--echo-v2-border, #dce7e7);
+  border-radius: var(--echo-v2-radius-md, 18px);
+  background: var(--echo-v2-surface, #ffffff);
+  box-shadow: var(--echo-v2-shadow, 0 14px 38px rgba(24,55,66,.055));
+}
+
+:is(
+  .turmas-form,
+  .disciplinas-form,
+  .cursos-form,
+  .matrizes-form
+) label {
+  color: var(--echo-v2-muted, #586d77);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+:is(
+  .turmas-form,
+  .disciplinas-form,
+  .cursos-form,
+  .matrizes-form
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+),
+.turmas-search {
+  min-width: 0;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 12px;
+  background-color: var(--echo-v2-surface, #ffffff);
+  color: var(--echo-v2-ink, #1d3341);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+:is(
+  .turmas-form,
+  .disciplinas-form,
+  .cursos-form,
+  .matrizes-form
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select
+),
+.turmas-search {
+  min-height: 46px;
+  padding-inline: 14px;
+}
+
+:is(
+  .turmas-form,
+  .disciplinas-form,
+  .cursos-form,
+  .matrizes-form
+) textarea {
+  padding: 12px 14px;
+  line-height: 1.55;
+}
+
+:is(
+  .turmas-form,
+  .disciplinas-form,
+  .cursos-form,
+  .matrizes-form
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+):focus-visible,
+.turmas-search:focus-visible {
+  border-color: var(--echo-v2-teal, #237c80);
+  outline: 3px solid rgba(35,124,128,.18);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+:is(
+  .turmas-form,
+  .disciplinas-form,
+  .cursos-form,
+  .matrizes-form
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+):disabled {
+  background-color: #f1f5f6;
+  color: #73858e;
+  cursor: not-allowed;
+}
+
+.turmas-button {
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 750;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.turmas-button.primary {
+  background: var(--echo-v2-sidebar, #112d3c);
+  color: #ffffff;
+}
+
+.turmas-button.secondary {
+  border-color: var(--echo-v2-border, #dce7e7);
+  background: #ffffff;
+  color: var(--echo-v2-ink, #1d3341);
+}
+
+.turmas-button:focus-visible {
+  outline: 3px solid var(--echo-v2-focus, #237c80);
+  outline-offset: 3px;
+}
+
+.turmas-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  :is(
+    .turmas-panel,
+    .disciplinas-panel,
+    .cursos-panel,
+    .matrizes-panel
+  ) {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .turmas-form,
+    .disciplinas-form,
+    .cursos-form,
+    .matrizes-form
+  ) :is(input, select, textarea),
+  .turmas-search,
+  .turmas-button {
+    transition: none;
+  }
+}
+
+/* ECHO 360 - PATCH 3D.2 - TABELAS ACADEMICAS */
+
+.turmas-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.turmas-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: 16px;
+  background: var(--echo-v2-surface, #fff);
+  -webkit-overflow-scrolling: touch;
+}
+
+.turmas-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--echo-v2-ink, #1d3341);
+  font-size: 13px;
+}
+
+.turmas-table thead {
+  background: #f1f6f6;
+}
+
+.turmas-table th {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--echo-v2-border, #dce7e7);
+  color: var(--echo-v2-muted, #586d77);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.turmas-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eaf0f1;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.turmas-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.turmas-table tbody tr {
+  transition: background-color .16s ease;
+}
+
+.turmas-table tbody tr:hover {
+  background: #f7faf9;
+}
+
+.turmas-table :is(a, button):focus-visible {
+  outline: 3px solid var(--echo-v2-focus, #237c80);
+  outline-offset: 3px;
+}
+
+.turmas-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.turmas-row-actions :is(button, a) {
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+:is(
+  .turmas-empty,
+  .disciplinas-empty,
+  .cursos-empty,
+  .matrizes-empty
+) {
+  padding: 30px 20px;
+  border: 1px dashed var(--echo-v2-border, #dce7e7);
+  border-radius: 14px;
+  background: #f8fbfa;
+  color: var(--echo-v2-muted, #586d77);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .turmas-list-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .turmas-table th,
+  .turmas-table td {
+    padding: 12px;
+  }
+
+  .turmas-table {
+    font-size: 12px;
+  }
+
+  .turmas-row-actions {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turmas-table tbody tr {
+    transition: none;
+  }
+}
+
+/* ECHO 360 - PATCH 3D.3A REV2 */
+
+/* Identidade visual compartilhada */
+.profile-shell-main > header {
+  margin-bottom: 24px;
+  padding-bottom: 8px;
+}
+
+.profile-shell-main > header h1 {
+  color: var(--echo-v2-ink, #1d3341);
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.profile-shell-main > header p {
+  color: var(--echo-v2-muted, #586d77);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.profile-shell-metrics > article {
+  min-width: 0;
+  border: 1px solid var(--echo-v2-border, #dce7e7);
+  border-radius: var(--echo-v2-radius-md, 18px);
+  background: var(--echo-v2-surface, #ffffff);
+  box-shadow: var(
+    --echo-v2-shadow,
+    0 14px 38px rgba(24,55,66,.055)
+  );
+}
+
+.profile-shell-metrics > article strong {
+  color: var(--echo-v2-ink, #1d3341);
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: -0.025em;
+}
+
+.profile-shell-metrics > article p {
+  color: var(--echo-v2-muted, #586d77);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-shell-metrics > article {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ECHO 360 - PATCH 3D.3B.1 */
+
+/* Harmonizacao conservadora de superficies academicas */
+:is(
+.records-attendance-form,
+.records-attendance-table,
+.records-attendance-table-wrap,
+.records-context,
+.records-demo-note,
+.records-empty,
+.records-feedback,
+.records-form,
+.records-form-actions,
+.records-grade-input,
+.records-panel,
+.records-panel-heading,
+.records-selection,
+.records-stack,
+.records-status,
+.records-summary-grid,
+.records-table,
+.records-table-wrap
+) {
+  box-sizing: border-box;
+}
+
+:is(
+.records-attendance-form,
+.records-attendance-table,
+.records-attendance-table-wrap,
+.records-context,
+.records-demo-note,
+.records-empty,
+.records-feedback,
+.records-form,
+.records-form-actions,
+.records-grade-input,
+.records-panel,
+.records-panel-heading,
+.records-selection,
+.records-stack,
+.records-status,
+.records-summary-grid,
+.records-table,
+.records-table-wrap
+) :is(input, select, textarea) {
+  max-width: 100%;
+  font: inherit;
+  accent-color: var(--echo-v2-teal, #237c80);
+}
+
+:is(
+.records-attendance-form,
+.records-attendance-table,
+.records-attendance-table-wrap,
+.records-context,
+.records-demo-note,
+.records-empty,
+.records-feedback,
+.records-form,
+.records-form-actions,
+.records-grade-input,
+.records-panel,
+.records-panel-heading,
+.records-selection,
+.records-stack,
+.records-status,
+.records-summary-grid,
+.records-table,
+.records-table-wrap
+) :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--echo-v2-focus, #237c80);
+  outline-offset: 2px;
+}
+
+:is(
+.records-attendance-form,
+.records-attendance-table,
+.records-attendance-table-wrap,
+.records-context,
+.records-demo-note,
+.records-empty,
+.records-feedback,
+.records-form,
+.records-form-actions,
+.records-grade-input,
+.records-panel,
+.records-panel-heading,
+.records-selection,
+.records-stack,
+.records-status,
+.records-summary-grid,
+.records-table,
+.records-table-wrap
+) :is(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+:is(
+.records-attendance-form,
+.records-attendance-table,
+.records-attendance-table-wrap,
+.records-context,
+.records-demo-note,
+.records-empty,
+.records-feedback,
+.records-form,
+.records-form-actions,
+.records-grade-input,
+.records-panel,
+.records-panel-heading,
+.records-selection,
+.records-stack,
+.records-status,
+.records-summary-grid,
+.records-table,
+.records-table-wrap
+) :is(th, td) {
+  vertical-align: middle;
+}
+
+@media (max-width: 760px) {
+  :is(
+.records-attendance-form,
+.records-attendance-table,
+.records-attendance-table-wrap,
+.records-context,
+.records-demo-note,
+.records-empty,
+.records-feedback,
+.records-form,
+.records-form-actions,
+.records-grade-input,
+.records-panel,
+.records-panel-heading,
+.records-selection,
+.records-stack,
+.records-status,
+.records-summary-grid,
+.records-table,
+.records-table-wrap
+  ) :is(table) {
+    min-width: 520px;
+  }
+}
+
+/* ECHO 360 - PATCH 3D.3B.2 - PROFESSOR */
+
+:is(
+.diario-action-link,
+.diario-context,
+.diario-context-actions,
+.diario-date-field,
+.diario-entry-form,
+.diario-entry-grid,
+.diario-grid,
+.diario-stack,
+.diario-turmas
+) :is(input, select, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+  font: inherit;
+  accent-color: var(--echo-v2-teal, #237c80);
+}
+
+:is(
+.diario-action-link,
+.diario-context,
+.diario-context-actions,
+.diario-date-field,
+.diario-entry-form,
+.diario-entry-grid,
+.diario-grid,
+.diario-stack,
+.diario-turmas
+) :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--echo-v2-focus, #237c80);
+  outline-offset: 2px;
+}
+
+:is(
+.diario-action-link,
+.diario-context,
+.diario-context-actions,
+.diario-date-field,
+.diario-entry-form,
+.diario-entry-grid,
+.diario-grid,
+.diario-stack,
+.diario-turmas
+) :is(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:is(
+.diario-action-link,
+.diario-context,
+.diario-context-actions,
+.diario-date-field,
+.diario-entry-form,
+.diario-entry-grid,
+.diario-grid,
+.diario-stack,
+.diario-turmas
+) :is(th, td) {
+  vertical-align: middle;
+}
+
+:is(
+.diario-action-link,
+.diario-context,
+.diario-context-actions,
+.diario-date-field,
+.diario-entry-form,
+.diario-entry-grid,
+.diario-grid,
+.diario-stack,
+.diario-turmas
+) :is(button) {
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  :is(
+.diario-action-link,
+.diario-context,
+.diario-context-actions,
+.diario-date-field,
+.diario-entry-form,
+.diario-entry-grid,
+.diario-grid,
+.diario-stack,
+.diario-turmas
+  ) :is(table) {
+    min-width: 520px;
+  }
+}
+
+
+/* ECHO 360 - FASE 3 - PATCH 3D.7A.2 */
+
+.gestor-fase2-dashboard .dashboard-trend-section {
+  padding-top: 16px;
+}
+
+.gestor-fase2-dashboard .dashboard-chart-toggle {
+  margin-bottom: 8px;
+}
+
+.gestor-fase2-dashboard .dashboard-trend-section
+.dashboard-section-heading {
+  margin-bottom: 14px;
+}
+
+.gestor-fase2-dashboard .dashboard-occupancy-chart {
+  margin-top: 14px;
+}
+
+.gestor-fase2-dashboard .dashboard-trend-card {
+  background: #f7fafb;
+  border-color: #dbe6e9;
+}
+
+.gestor-fase2-dashboard .dashboard-trend-value {
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  .gestor-fase2-dashboard {
+    gap: 14px;
+  }
+
+  .gestor-fase2-indicadores .dashboard-macro-grid {
+    gap: 8px;
+  }
+
+  .gestor-fase2-indicadores .dashboard-macro-card {
+    padding: 10px 12px;
+  }
+
+  .gestor-fase2-indicadores .dashboard-macro-value {
+    margin: 4px 0 2px;
+    font-size: 23px;
+  }
+
+  .gestor-fase2-indicadores .dashboard-macro-trend,
+  .gestor-fase2-indicadores .dashboard-macro-link {
+    margin-top: 4px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-filter-panel,
+  .gestor-fase2-dashboard .dashboard-trend-section {
+    padding: 14px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-chart-toggle {
+    margin-bottom: 6px;
+  }
+
+  /* ECHO 360 - FASE 3 - PATCH 3D.7C.2 */
+  .gestor-fase2-dashboard .dashboard-filter-grid {
+    gap: 8px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-trend-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-trend-card {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-trend-card * {
+    overflow-wrap: anywhere;
+  }
+
+  .gestor-fase2-dashboard .dashboard-trend-value {
+    margin-top: 10px;
+  }
+
+  .gestor-fase2-dashboard .dashboard-occupancy-chart {
+    margin-top: 12px;
+    padding: 12px;
+  }
+}
+
+
+/* ECHO 360 - FASE 3 - PATCH 3D.7E.1 */
+@media (max-width: 700px) {
+  .gestor-fase2-dashboard
+  .dashboard-trend-grid
+  .dashboard-trend-card
+  .dashboard-trend-badge {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 }
