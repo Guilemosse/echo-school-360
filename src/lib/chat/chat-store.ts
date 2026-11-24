@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CHAT_MAX_LENGTH,
   type ChatMessage,
@@ -25,7 +25,7 @@ function isMessage(value: unknown): value is ChatMessage {
   return (
     typeof m.id === "string" &&
     typeof m.threadId === "string" &&
-    (m.from === "professor" || m.from === "responsavel") &&
+    (m.from === "gestor" || m.from === "professor" || m.from === "responsavel") &&
     typeof m.author === "string" &&
     typeof m.text === "string" &&
     typeof m.sentAt === "string"
@@ -132,4 +132,37 @@ export function sendMessage(input: {
 
   emit();
   return true;
+}
+
+// Marcadores locais de leitura por perfil e conversa (demonstração).
+const READ_KEY = "echo-school-360:chat:read:v1";
+type ReadMarkers = Record<string, string[]>;
+function readMarkers(): ReadMarkers {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(READ_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every((item: unknown) => typeof item === "string")));
+  } catch { return {}; }
+}
+export function markThreadRead(threadId: string, viewer: ChatRole): void {
+  if (typeof window === "undefined") return;
+  const key = `${viewer}:${threadId}`;
+  const current = readMarkers();
+  const ids = (readStore()[threadId] ?? []).filter((m) => m.from !== viewer).map((m) => m.id);
+  try { window.localStorage.setItem(READ_KEY, JSON.stringify({ ...current, [key]: ids })); emit(); } catch { /* armazenamento indisponível */ }
+}
+export function useUnreadCount(threadId: string, viewer: ChatRole): number {
+  // O evento local de leitura também precisa invalidar a contagem.
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const unsubscribe = subscribe(() => setRevision((value) => value + 1));
+    queueMicrotask(() => setRevision((value) => value + 1));
+    return unsubscribe;
+  }, []);
+  void revision;
+  if (typeof window === "undefined") return 0;
+  const seen = new Set(readMarkers()[`${viewer}:${threadId}`] ?? []);
+  return (readStore()[threadId] ?? []).filter((m) => m.from !== viewer && !seen.has(m.id)).length;
 }
