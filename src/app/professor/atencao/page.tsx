@@ -14,7 +14,7 @@ export default function Page() {
       menu={professorMenu}
     >
       <StudentConditionsDashboard />
-      <ChatLauncher viewer="professor" studentName={CHAT_GUARDIAN_STUDENT} floating />
+      <ChatLauncher viewer="professor" studentName={CHAT_GUARDIAN_STUDENT} />
     </ProfileShell>
   );
 }
