@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ResponsavelModulePage } from "@/components/responsavel/responsavel-module-page";
 
 const STORAGE_KEY = "echo-school-message-approvals-v1";
@@ -39,6 +40,7 @@ const initialCards = [
 ];
 
 export default function Page() {
+  const router = useRouter();
   const [publishedCards, setPublishedCards] = useState<
     { title: string; description: string; status: string }[]
   >([]);
@@ -76,8 +78,6 @@ export default function Page() {
       }
     }
 
-    // Carrega ao abrir a página e atualiza quando a publicação ocorre
-    // em outra aba ou na própria aplicação.
     loadPublishedMessages();
     window.addEventListener("storage", loadPublishedMessages);
     window.addEventListener("echo-school-messages-updated", loadPublishedMessages);
@@ -91,10 +91,20 @@ export default function Page() {
   }, []);
 
   return (
-    <ResponsavelModulePage
-      title="Comunicados"
-      subtitle="Consulte informações oficiais enviadas pela escola."
-      cards={[...publishedCards, ...initialCards]}
-    />
+    <div className="p-4">
+      <button
+        onClick={() => router.back()}
+        className="mb-4 px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm font-medium transition text-black dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
+      >
+        ← Voltar
+      </button>
+
+      <ResponsavelModulePage
+        title="Comunicados"
+        subtitle="Consulte informações oficiais enviadas pela escola."
+        cards={[...publishedCards, ...initialCards]}
+      />
+    </div>
   );
 }
+
