@@ -12,6 +12,7 @@ import { getUnreadMessages } from "@/lib/chat/chat-notifications";
 // readStore/sendMessage mantendo as mesmas assinaturas.
 const STORAGE_KEY = "echo-school-360:chat:v1";
 const READ_STORAGE_KEY = "echo-school-360:chat-read:v1";
+const READ_KEY = "echo-school-360:chat:read:v1";
 
 type Store = Record<string, ChatMessage[]>;
 type ReadReceipts = Record<string, Partial<Record<ChatRole, string>>>;
@@ -118,7 +119,8 @@ function subscribe(listener: () => void) {
     if (
       event.key === null ||
       event.key === STORAGE_KEY ||
-      event.key === READ_STORAGE_KEY
+      event.key === READ_STORAGE_KEY ||
+      event.key === READ_KEY
     ) {
       listener();
     }
@@ -204,7 +206,6 @@ export function sendMessage(input: {
 }
 
 // Marcadores locais de leitura por perfil e conversa (demonstração).
-const READ_KEY = "echo-school-360:chat:read:v1";
 type ReadMarkers = Record<string, string[]>;
 function readMarkers(): ReadMarkers {
   if (typeof window === "undefined") return {};
@@ -217,10 +218,31 @@ function readMarkers(): ReadMarkers {
 }
 export function markThreadRead(threadId: string, viewer: ChatRole): void {
   if (typeof window === "undefined") return;
+  const messages = readStore()[threadId] ?? EMPTY;
   const key = `${viewer}:${threadId}`;
-  const current = readMarkers();
-  const ids = (readStore()[threadId] ?? []).filter((m) => m.from !== viewer).map((m) => m.id);
-  try { window.localStorage.setItem(READ_KEY, JSON.stringify({ ...current, [key]: ids })); emit(); } catch { /* armazenamento indisponível */ }
+  const ids = messages.filter((message) => message.from !== viewer).map((message) => message.id);
+  const lastMessage = messages[messages.length - 1];
+  const currentMarkers = readMarkers();
+  const currentReceipts = readReceipts();
+
+  try {
+    window.localStorage.setItem(
+      READ_KEY,
+      JSON.stringify({ ...currentMarkers, [key]: ids })
+    );
+    if (lastMessage) {
+      window.localStorage.setItem(
+        READ_STORAGE_KEY,
+        JSON.stringify({
+          ...currentReceipts,
+          [threadId]: { ...currentReceipts[threadId], [viewer]: lastMessage.id },
+        })
+      );
+    }
+    emit();
+  } catch {
+    // Armazenamento indisponível.
+  }
 }
 export function useUnreadCount(threadId: string, viewer: ChatRole): number {
   // O evento local de leitura também precisa invalidar a contagem.
